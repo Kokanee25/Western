@@ -1,0 +1,1358 @@
+er_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_cpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_cpu (servers/rendering/rendering_server_default.h:802)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:151)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to viewport_get_measured_render_time_gpu causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: viewport_get_measured_render_time_gpu (servers/rendering/rendering_server_default.h:803)
+     GDScript backtrace (most recent call first):
+         [0] sample (res://src/debug/perf_ring.gd:152)
+         [1] _process (res://src/debug/bug_recorder.gd:119)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+WARNING: Call to mesh_get_surface causing RenderingServer synchronizations on every frame. This significantly affects performance.
+     at: mesh_get_surface (servers/rendering/rendering_server_default.h:408)
+     GDScript backtrace (most recent call first):
+         [0] arrays_of (res://src/structures/member_mesh.gd:245)
+         [1] made_arrays (res://src/structures/member_mesh.gd:275)
+         [2] _part (res://src/structures/rubble_rest.gd:405)
+         [3] _join (res://src/structures/rubble_rest.gd:356)
+         [4] _physics_process (res://src/structures/rubble_rest.gd:269)
+ERROR: This function (finalize) can only be called from the render thread. 
+   at: finalize (servers/rendering/rendering_device.cpp:8862)
+WARNING: 258 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 13 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
