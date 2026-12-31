@@ -218,7 +218,7 @@ func _wait_step() -> void:
 		return
 	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
 	if clock and clock.day != _sat_told_day and hours_to_pass(clock.time_of_day) > 0.0 and why_not_wait() == "":
-		if player.wounds.hint("Z: let the time pass till evening", 3.0):
+		if player.wounds.hint("Z: let the time pass till %s" % wait_now(clock).till, 3.0):
 			_sat_told_day = clock.day
 
 
@@ -373,6 +373,17 @@ static func hours_to_pass(hour: float) -> float:
 	return 0.0
 
 
+## What Z would let pass now: {hours, till}: till evening, or the story's next thing if it comes first
+## (FolkDayBook.wait_stop, #1879: the burying, Doc's man).
+func wait_now(clock: DayCycle) -> Dictionary:
+	var h := hours_to_pass(clock.time_of_day if clock else 12.0)
+	var folk := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	var stop := folk.daybook.wait_stop(clock.day, clock.time_of_day, h) if folk != null and clock != null else {}
+	if stop.is_empty():
+		return {"hours": h, "till": "evening"}
+	return {"hours": minf(h, float(stop.ahead)), "till": String(stop.till) if String(stop.till) != "" else "evening"}
+
+
 ## Why the time can't be let pass now ("" if it can): sat, and nothing going on (as a sleep's).
 func why_not_wait() -> String:
 	if player == null or player.seat == null or not player.seat.seated():
@@ -382,6 +393,8 @@ func why_not_wait() -> String:
 	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
 	if clock and hours_to_pass(clock.time_of_day) <= 0.0:
 		return "It's evening already."
+	if clock and float(wait_now(clock).hours) <= 0.05:
+		return "Not now: there's somewhere to be."
 	if player.wounds and player.wounds.physiology.total_bleed_rate() > 0.01:
 		return "You're bleeding."
 	if _t - _shot_at < SHOT_S:
@@ -402,7 +415,7 @@ func pass_time_from_seat() -> bool:
 			player.wounds.say(refused, 2.0)
 		return false
 	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	var h := hours_to_pass(clock.time_of_day if clock else 12.0)
+	var h := float(wait_now(clock).hours)
 	var ok: bool = await pass_time(h, &"wait")
 	if ok and player.wounds and clock:
 		player.wounds.say("You let the time go by. %s." % clock.get_clock_text(), 3.0)

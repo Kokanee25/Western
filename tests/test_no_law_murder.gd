@@ -405,6 +405,38 @@ func test_a_murder_over_before_it_played_writes_nothing_and_comes_again() -> voi
 		m.reset()
 
 
+## The first night slept through (#1879: #1847's blind runs lost it to the fast clock): nothing written, and
+## the next night, a Sunday, the clock left to run at x1 to its hour, it comes with you away from the table.
+func test_a_first_night_missed_comes_the_next_night_at_x1() -> void:
+	var f := _folk()
+	var c := _clock()
+	await _at(19.0)
+	c.pass_hours(PlayerSleep.hours_to_dawn(c.time_of_day))
+	Events.hours_passed.emit(11.0, &"sleep")
+	f._look = 0.0
+	await physics_frames(60)
+	check_eq(c.day, 2, "day 2 (%s)" % c.get_clock_text())
+	check(not StoryState.has_fact("nolaw.murder"), "nobody murdered while you slept (%s)" % f.report())
+	for h: float in [9.0, 14.0, 19.6]:
+		await _at(h)
+		check(f.murder == null, "not at %.1f" % h)
+	var earl := f.folk_man(&"earl")
+	var sat := await wait_until(func() -> bool: return _chair("w").seated == earl, 60 * 60)
+	check(sat, "Earl back at the table the second night (%s)" % f.state.get(&"earl"))
+	await _at(21.9)
+	var was_held := c.held
+	c.held = false
+	c.time_scale = 1.0  # a player's clock: 11 s of play to the hour
+	var came := await wait_until(func() -> bool: return f.murder != null, 60 * 40)
+	check(came and c.time_of_day >= 22.0 and c.time_of_day < 22.2, "it comes at its hour at x1 (%.2f, %s)" % [c.time_of_day, f.report()])
+	var m := f.murder as NoLawMurder
+	if m != null:
+		var shot := await wait_until(func() -> bool: return m.done or m.shots > 0, 60 * 120)
+		check(shot and m.shots > 0, "and plays to Cody's shot (%s)" % m.result())
+		check_eq(int((StoryState.when.get("nolaw.murder", [0, 0.0]) as Array)[0]), 2, "written on day 2")
+	c.held = was_held
+
+
 # --- The hold (SceneHold, #1050) ---------------------------------------------------------------
 
 ## An armed man by the table, spoiling for it: while the scene holds, he never takes Cody on (Sean's

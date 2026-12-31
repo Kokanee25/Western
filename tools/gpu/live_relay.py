@@ -3,7 +3,7 @@ GitHub runner, called by runpod_job.py for a request whose first command is `@li
 
     @live claude/play-<name>          the channel (tools/gpu/play_channel.py): turns in, answers out
     @game-args --world=valley,--missions
-    @start opening|found|packed|carried|door  where the game starts (tools/play_starts/<start>.txt)
+    @start opening|found|packed|carried|door|evening  where the game starts (tools/play_starts/<start>.txt)
     @idle 15                          minutes with no turn before the run ends itself
     @max 40                           minutes the pod may live in all (Sean, #1860: a 30-min play)
 
@@ -389,7 +389,7 @@ def self_test():
     assert body[0] == "pause off" and body[-1] == "pause on" and "read screen 30" in body, body
     assert shots[0] == ("x", "/job/shots/0003/x.png") and shots[-1][0] == "last", shots
     assert dirs == ["@end"], dirs
-    for s in ("opening", "found", "packed", "carried", "door"):
+    for s in ("opening", "found", "packed", "carried", "door", "evening"):
         assert start_lines(s), s
     # A game that dies at its start still has its log copied off the pod.
     r = Relay.__new__(Relay)

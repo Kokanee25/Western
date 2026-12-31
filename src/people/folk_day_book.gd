@@ -838,6 +838,31 @@ func beats_due(day: int, h: float, hours: float) -> Array:
 	return out
 
 
+## The next thing in the `hours` after `h` a man sat letting the time pass gets up for (PlayerSleep's Z, #1879:
+## sat down on the funeral's morning, Z ran to half past seven and the sheriff was buried without him):
+## {ahead, till}, {} if there's none. `till` names it when Harlan knows it's coming ("" when it comes for him: Doc's runner).
+func wait_stop(day: int, h: float, hours: float) -> Dictionary:
+	var best := {}
+	var md: Dictionary = vf.data.get("morning", {})
+	for b: Dictionary in beats_due(day, h, hours):
+		var ahead := fposmod(float(b.hour) - h, 24.0)
+		var till := ""
+		if String(b.what) == "nolaw.funeral":
+			ahead = maxf(ahead - float(md.get("funeral_walk_h", 0.75)), 0.0)
+			till = "it's time to go up for the burying"
+		elif String(b.what) != "nolaw.sheriff_dies":
+			continue
+		if best.is_empty() or ahead < float(best.ahead):
+			best = {"ahead": ahead, "till": till}
+	# Doc's man to hear out (No Justice's camp), from the day after the burying.
+	var camp := Missions.act(&"no_justice_camp")
+	if ValleyFolk.murder_auto and not camp.is_empty() and Missions.ready(camp, day):
+		var from := float((camp.get("hours", [10.5, 18.0]) as Array)[0])
+		if from >= h and from - h <= hours and (best.is_empty() or from - h < float(best.ahead)):
+			best = {"ahead": from - h, "till": "the middle of the morning"}
+	return best
+
+
 ## Does the clock's `hour` come in the `hours` after `h` (round midnight too)?
 static func _within(h: float, hours: float, hour: float) -> bool:
 	var ahead := fposmod(hour - h, 24.0)

@@ -345,6 +345,39 @@ func test_sat_in_a_chair_z_lets_the_day_go_to_evening() -> void:
 	check(not p.sleep.sleeping and absf(c.time_of_day - PlayerSleep.EVENING_H) < 0.05, "not past the evening (%s)" % p.sleep.refused)
 
 
+## Z never sits Harlan through the story (#1879): on the burying's morning it stops with time to walk up, and
+## says so; the day after, at Doc's hour; on the morning the sheriff's sinking, when Doc's runner sets out.
+func test_z_stops_in_time_for_the_burying_and_for_doc() -> void:
+	await _valley(15.0)
+	var p := _player()
+	var c := valley.get_node(^"DayCycle") as DayCycle
+	var book := valley.folk.daybook
+	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
+	ValleyFolk.murder_auto = true
+	check_near(float(book.wait_stop(2, 6.0, 13.5).get("ahead", -1.0)), 1.5, 0.01, "day 2: till Doc sends for him")
+	StoryState.set_fact("nolaw.sheriff", "dead", 2, 9.0)
+	check(book.wait_stop(2, 12.0, 7.5).is_empty(), "the day he died: till evening")
+	ValleyFolk.murder_auto = false
+	var chair := Seating.free_chair_near(get_tree(), valley.folk.roster.spot_point(valley.folk.roster.spot("store_bench"))[0] + Vector3.UP * 0.47, 4.0)
+	c.pass_hours(48.0 + 6.0 - c.time_of_day)
+	check_eq(c.day, 3, "day 3")
+	check(p.seat.sit(chair), "sat")
+	shown.clear()
+	ValleyFolk.murder_auto = true
+	check(await wait_until(func() -> bool: return shown.any(func(x: String) -> bool: return x.begins_with("Z:")), 60 * 10), "Z's said")
+	check(shown.any(func(x: String) -> bool: return x.contains("burying")), "till the burying, not evening (%s)" % [shown])
+	await _tap(&"pass_time")
+	check(await wait_until(func() -> bool: return not p.sleep.sleeping and c.time_of_day > 9.0, 60 * 10), "passed (%s)" % c.get_clock_text())
+	check(c.day == 3 and c.time_of_day < 9.4, "time to walk up for ten (%s)" % c.get_clock_text())
+	ValleyFolk.murder_auto = false
+	StoryState.set_fact("nolaw.funeral", "attended", 3, 10.5)
+	StoryState.set_fact("nolaw.doc_word", "yes", 3, 10.5)
+	ValleyFolk.murder_auto = true
+	check(book.wait_stop(3, 12.0, 7.5).is_empty(), "after it, that day's his own")
+	check_near(float(book.wait_stop(4, 6.0, 13.5).get("ahead", -1.0)), 4.5, 0.01, "day 4: till Doc's man")
+	ValleyFolk.murder_auto = false
+
+
 func test_the_town_talks_with_the_sheriff_on_the_cot() -> void:
 	await _valley(13.0)
 	var folk := valley.folk

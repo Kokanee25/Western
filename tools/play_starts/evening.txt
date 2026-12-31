@@ -1,0 +1,22 @@
+# Evening: day 1 played on from the doctor's door (door.txt's way there) to half past six: the end card put
+# down, the sheriff's and the doctor's words said, the foreman's man's invitation taken in the street, the
+# month's goods got at Hollis's and the hinge at Hiram's; then the clock put on to 18:30, you on Main Street.
+goto sheriffs_horse
+walk sheriff
+wait 6
+look sheriff
+nod
+wait 3
+tend sheriff 9
+release
+wait 2
+press crouch_toggle
+walk sheriffs_horse
+key E
+wait 14
+moment_result
+wait 60
+read screen 30
+key Space
+wait 20
+read screen 30

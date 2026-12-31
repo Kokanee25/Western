@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Play the game live on the GPU pod from a session, turn by turn (#1853, the mission critic).
 
-    python3 tools/pod_play.py start NAME [--start=opening|found|packed|carried|door] [--game-args=--world=valley,--missions]
+    python3 tools/pod_play.py start NAME [--start=opening|found|packed|carried|door|evening] [--game-args=--world=valley,--missions]
                                          [--post=ISSUE] [--idle=15] [--max=40]
     python3 tools/pod_play.py turn NAME [--blind] "CMD" "CMD" ...      (or --file=TURN.txt)
     python3 tools/pod_play.py end NAME
@@ -18,7 +18,8 @@ screen`, then the game stands still until the next turn (your thinking costs no 
 the answers (a turn's round trip is about 15-30 s plus its own waits) and prints them; the screenshots are
 saved in build/play/NAME/NNNN/ (NAME.jpg for each `screenshot NAME`, last.jpg always): open them.
 `--blind` (the critic's hands and eyes, tools/playtest.md) refuses any other command: key, hold, release,
-press, turn, nod, shake, wait, screenshot, read screen; and @restart [START] (after a crash), @end.
+press, turn, nod, shake, wait, screenshot, read screen; and @restart [START] (after a crash), @end. The test keys
+(Ctrl + anything, Ctrl+T's fast clock with them) are refused too (#1879).
 
 `end` ends the run (the pod is terminated and checked gone; the record goes to gpu-renders/play-NAME/
 with the cost). A run also ends itself after --idle minutes with no turn, or --max in all.
@@ -36,6 +37,13 @@ from play_channel import Channel, answer_path, branch_of, status_of, turn_path, 
 
 BLIND_OK = re.compile(r"^(key|hold|release|press|turn|nod|shake|wait|screenshot)\b|^read screen\b|^@restart\b|^@end\b",
                       re.IGNORECASE)
+# The test keys aren't a player's (#1879): Ctrl+T's fast clock cost two blind runs their days.
+BLIND_NOT = re.compile(r"^key\s+ctrl\+|^(press|hold)\s+(debug_|gunfight)", re.IGNORECASE)
+
+
+def not_a_players(cmds):
+    """The commands of a blind turn that aren't a player's hands or eyes."""
+    return [c for c in cmds if not BLIND_OK.match(c) or BLIND_NOT.match(c)]
 
 
 def _opt(args, name, default=None):
@@ -122,7 +130,7 @@ def turn(name, args):
     if not cmds:
         raise SystemExit("a turn needs commands")
     if "--blind" in args:
-        bad = [c for c in cmds if not BLIND_OK.match(c)]
+        bad = not_a_players(cmds)
         if bad:
             raise SystemExit(f"not a player's hands or eyes (tools/playtest.md): {bad}")
     ch = Channel(ROOT, branch_of(name))
