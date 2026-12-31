@@ -7,7 +7,7 @@ extends Node
 ## - **The rail's a body of its own** (HitchingRail.pull's rubble) and he's a weight of his own: between them only
 ##   the reins, slack till they're their length apart and then a stiff spring (REIN_K, REIN_C) pulling each the
 ##   other's way, on the rail at the knot and on him at the bit. It drags, swings, catches and turns over by
-##   itself; what it catches on slows him.
+##   itself; what it catches on slows him. Held fast one way he tries the other; held both ways, the reins part.
 ## - **He goes where there's room:** `probes` ways off his heading, a sphere cast along each every LOOK_EVERY, the
 ##   clearest nearest the way he wants; toward somebody close he turns off or stops. Who he does brush is shoved.
 ## - His legs are HorseGait's; seen or not he goes the same.
@@ -212,17 +212,38 @@ func _steer(delta: float) -> void:
 	var go := _n("trot_ms", 3.4) * clampf((_clear_ahead() - 1.2) / 2.5, 0.0, 1.0) * lerpf(1.0, 0.25, clampf(off_way / 1.5, 0.0, 1.0))
 	speed = move_toward(speed, go, (3.0 if go > speed else 6.0) * delta)
 	gone_m += maxf(speed, 0.0) * delta
-	# What he drags caught on something (the next horse, a wagon) and him leaning on it: he tries the other way.
-	_held_s = _held_s + delta if speed < 0.5 and tension > 0.0 else maxf(_held_s - 2.0 * delta, 0.0)
+	# What he drags caught on something (the next horse, a wagon) and him leaning on it, turned the way he means to
+	# go: he tries the other way, and caught both ways the leather parts.
+	var leaning := speed < 0.5 and tension > 0.0
+	if leaning and off_way < 0.5:
+		_held_s += delta
+	elif not leaning:
+		_held_s = maxf(_held_s - 2.0 * delta, 0.0)
 	if _held_s > _n("caught_s", 1.2):
 		_held_s = 0.0
-		way = -way
 		_look = 0.0
+		way = -way
+		_caught += 1
+		if _caught > int(_n("ways_caught", 2)):
+			_part()
+
+
+## His reins part: he goes on without the rail.
+func _part() -> void:
+	dragging = null
+	parted = true
+	tension = 0.0
+	_own = [horse.body.get_rid()]
+	horse.untie()
 
 
 var _want := 0.0
 ## How long he's leant on a rail that doesn't come (s).
 var _held_s := 0.0
+## How often what he drags has caught, him turned the way he meant to go.
+var _caught := 0
+## The leather gave: he's loose, with no rail.
+var parted := false
 var _room := 7.0
 
 
@@ -302,7 +323,7 @@ func _finish() -> void:
 	horse.follow_bones(true)
 	PhysicsServer3D.body_set_mode(horse.body.get_rid(), PhysicsServer3D.BODY_MODE_STATIC)
 	speed = 0.0
-	if dragging == null:
+	if state == HELD:
 		horse.global_transform = from
 		horse.remove_meta(&"not_to_ride")
 	done.emit()

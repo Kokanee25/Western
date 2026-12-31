@@ -228,6 +228,30 @@ func test_the_rotten_post_goes_and_he_goes_with_the_rail() -> void:
 	check(r.stands() and r.rot.has("post0"), "propped up again, with the same post")
 
 
+## What he drags caught fast (held here as a wagon would): he tries it both ways, and then the leather parts and he
+## goes without it, not stood leaning on it for good.
+func test_caught_both_ways_his_reins_part() -> void:
+	var x := await _tied({"post0": 0.12})
+	var h := x[1] as Horse
+	var was := h.global_position
+	var b := HorseBolt.start(h, x[0] as HitchingRail, Vector3(-3, 1, 0), _data(), -5.0)
+	var out := [false, {}, false]
+	b.done.connect(func() -> void: out[0] = true)
+	await wait_until(func() -> bool: return b.dragging != null, 60 * 4)
+	if not check(b.dragging != null, "the post comes up"):
+		return
+	b.dragging.freeze = true
+	for i in 60 * 45:
+		await physics_frames(1)
+		if out[0]:
+			break
+		out[1][b.way] = true
+		out[2] = b.parted
+	check((out[1] as Dictionary).size() == 2, "he tries both ways")
+	check(out[2] and not h.tied, "his reins part")
+	check(out[0] and h.global_position.distance_to(was) > 45.0, "and he's off without it (%.0f m)" % h.global_position.distance_to(was))
+
+
 ## Going, each hoof stays where it's put while it's down.
 func test_his_hooves_stay_put_while_they_are_down() -> void:
 	var h := Horse.new()
