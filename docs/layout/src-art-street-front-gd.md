@@ -36,6 +36,12 @@ Saloon B (`config/buildings/saloon_b.json`) is the one building that asks.
   words; the ones still up cast as one shadow-only mesh, `StreetFront.shade`, a fallen one its own; touching its beam alone, so
   `Fittings` drops it when that beam breaks, at its own weight (`fitting_mass`)); `glass` (gilt words on the
   panes inside a box: children of the pane, gone with it); `slate` (a member on the wall's boards, drawn by
-  its child `FareSlate`). All of it is freed and made again on a rebuild (meta `street_front`).
+  its child `FareSlate`); `porch` (the shade under the walk's roof: a **`PorchShade`** a box,
+  `src/render/porch_shade.gd`: a reflection probe that mirrors and draws nothing (`intensity` 0, no layers
+  taken) and holds `under` of the open fill, eased to the open over `blend` at its faces, so a box stands
+  `blend` into the wall behind and the deck over it; its fill follows the environment's every frame
+  (`open_fill`: the flat part by its energy, the sky's part as the low sky, the fog's light); never on
+  `VIS_GLASS`; not a room, so the eye's exposure stays the street's). All of it is freed and made again on
+  a rebuild (meta `street_front`).
 
 Not yet (PR 2 of #2305): canvas that tears, takes a ball, burns and is saved.

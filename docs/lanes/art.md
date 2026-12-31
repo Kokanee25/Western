@@ -11,8 +11,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831), their strength Sean's on #1842.
   Traps: a lab run's first variant renders darker. Grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's
   `render_valley.gd -- --grade=NAME`. Day exposure by the sun (`config/looks/real_light.json`). SDFGI off (#643).
-- **The New Occidental's front** (#2305; PR #2306, **no auto-merge**: the critic failed it twice, Sean's #2311).
-  Next: PR 2, awnings that tear, burn and save (#2312). Stills: `look_cost.gd -- --stills
+- **The New Occidental's front** (#2305; PR #2306, Sean's B on #2311: `PorchShade`).
+  Next: the door, steps, cornice and outside lamps, then the awnings (#2312). Stills: `look_cost.gd -- --stills
   --region=saloon,16 --places= --place=NAME:HOUR:eye:target`; cost like for like: `--no-people`. Traps: a new shadow caster costs
   ~40 draws (each lamp draws it); a full-frame quad goes on `VIS_AIR` or it blacks the street mirrors out.
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT

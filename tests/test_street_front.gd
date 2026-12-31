@@ -164,7 +164,7 @@ func test_the_glass_mirrors_the_street_not_the_room() -> void:
 			mirrors += 1
 			check_eq((c as ReflectionProbe).reflection_mask, Layers.VIS_GLASS, "a street mirror is the panes' alone")
 			check_eq((c as ReflectionProbe).ambient_mode, ReflectionProbe.AMBIENT_DISABLED, "and lights nothing")
-		elif c is ReflectionProbe:
+		elif c is ReflectionProbe and not c is PorchShade:
 			check_eq((c as ReflectionProbe).reflection_mask & (Layers.VIS_GLASS | Layers.VIS_WALLS), 0, "%s: a room's probe leaves the panes' layers out" % c.name)
 			check((c as ReflectionProbe).reflection_mask & 1 == 1, "and keeps the room's own")
 	check_eq(mirrors, 2, "one mirror a street")
@@ -230,6 +230,68 @@ func test_the_corner_porch_is_out_of_doors() -> void:
 			parts += 1
 			check((n as InteriorFillPart).of == b.get_node("InteriorAmbient"), "%s follows the house's fill" % n.name)
 	check_eq(parts, 3, "the fill's three parts round the corner")
+
+
+## How much of a porch's shade a point takes: the engine's blend toward a box's faces, the most of the boxes.
+func _porch_weight(p: Vector3) -> float:
+	var most := 0.0
+	for c in b.get_children():
+		var shade := c as PorchShade
+		if shade == null:
+			continue
+		var q: Vector3 = shade.transform.affine_inverse() * p
+		var h: Vector3 = shade.size * 0.5
+		var w := 1.0
+		for axis in 3:
+			w *= clampf((h[axis] - absf(q[axis])) / shade.blend_distance, 0.0, 1.0)
+		most = maxf(most, w * w)
+	return most
+
+
+func test_the_porch_has_its_own_shade() -> void:
+	var shades: Array[PorchShade] = []
+	for c in b.get_children():
+		if c is PorchShade:
+			shades.append(c as PorchShade)
+	check_eq(shades.size(), 3, "a box of shade under each street's balcony and one in the corner's porch")
+	var porch: Dictionary = b.spec.front.street.porch
+	for shade in shades:
+		check(not shade.interior and shade.ambient_mode == ReflectionProbe.AMBIENT_COLOR, "%s eases to the open fill at its faces" % shade.name)
+		check(shade.intensity == 0.0 and shade.cull_mask == 0 and not shade.enable_shadows and shade.update_mode == ReflectionProbe.UPDATE_ONCE,
+				"it mirrors nothing and draws nothing")
+		check_eq(shade.reflection_mask & Layers.VIS_GLASS, 0, "and is never on the street's glass")
+		check(not shade.is_in_group(&"interior_ambient") and not shade.is_in_group(InteriorFillPart.GROUP), "it is no room: the eye stays the street's")
+		check_eq(shade.under, float(porch.under), "its share of the open fill is the spec's")
+	var y := float(b._lv.ground)
+	var top := float(b._lv.upper)
+	# Whole at the wall and under the joists, along both streets and in the corner's porch.
+	for p: Vector3 in [Vector3(6.0, y + 1.5, -0.03), Vector3(2.0, y + 0.02, -1.0), Vector3(9.0, top - 0.4, -1.2), Vector3(12.83, y + 1.5, 6.0), Vector3(14.0, y + 0.02, 11.0),
+			Vector3(11.9, y + 1.5, 0.9)]:
+		check(_porch_weight(p) > 0.99, "%s is in the porch's whole shade (%.2f)" % [p, _porch_weight(p)])
+	# Gone by the posts' outer faces, over the balcony's deck and on the street.
+	for p: Vector3 in [Vector3(6.0, y + 1.5, -2.45), Vector3(6.0, top + 0.15, -1.2), Vector3(6.0, 0.3, -3.5), Vector3(15.3, y + 1.5, 6.0), Vector3(6.0, top + 1.0, 0.0)]:
+		check(_porch_weight(p) < 0.1, "%s is out of it (%.2f)" % [p, _porch_weight(p)])
+	check(_porch_weight(Vector3(6.0, y + 0.02, -2.25)) > 0.2 and _porch_weight(Vector3(6.0, y + 0.02, -2.25)) < 0.8, "and the walk's edge is between the two")
+	# The fill it takes: `under` of the open fill, the flat part by its energy and the sky's part as the low sky.
+	var env := Environment.new()
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(1.0, 0.5, 0.25)
+	env.ambient_light_energy = 2.0
+	var flat := env.ambient_light_color.srgb_to_linear()
+	check(PorchShade.open_fill(env).is_equal_approx(Vector3(flat.r, flat.g, flat.b) * 2.0), "a flat fill is its colour by its energy")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 0.8
+	env.fog_light_color = Color(0.5, 0.75, 1.0)
+	env.fog_light_energy = 0.9
+	var low := env.fog_light_color.srgb_to_linear()
+	var open := Vector3(flat.r, flat.g, flat.b) * 2.0 * 0.2 + Vector3(low.r, low.g, low.b) * 0.9 * 0.8
+	check(PorchShade.open_fill(env).is_equal_approx(open), "the sky's share is the low sky's light, not scaled by the fill's energy")
+	var shade := shades[0]
+	shade.take(env)
+	var got := shade.ambient_color.srgb_to_linear()
+	check((Vector3(got.r, got.g, got.b) * shade.ambient_color_energy).distance_to(open * shade.under) < 0.005, "the box holds `under` of it (%s)" % [Vector3(got.r, got.g, got.b) * shade.ambient_color_energy])
+	check(PorchShade.open_fill(null) == Vector3.ZERO, "and nothing with no environment")
+	shade.take(null)
 
 
 func test_the_sign_and_the_slate_are_members_and_hang_on_what_holds_them() -> void:

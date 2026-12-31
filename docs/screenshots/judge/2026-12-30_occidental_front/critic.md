@@ -84,3 +84,18 @@ is new and is the other side of Sean's first ask, the open shade (`light.bounce_
 door, the steps, the cornice and the upper openings were not this job's and are as they were.
 
 Two rounds, two fails: by the rule no third round. PR #2306 is open **without auto-merge** and the call is Sean's.
+
+## Sean's call (2026-12-30, #2311): B
+
+"Bring the shade under the porch down to about a third of the sunlit wall, as the photographs have it, then
+merge." No third critic round (the rule: two, then Sean).
+
+Done as the porch's own shade, not the valley's dial: `light.bounce_day` stays 0.52, so shade in the open stays as
+open as Sean first asked, and a box under the balcony (`PorchShade`, `front.street.porch`) holds a quarter of the open
+fill. Measured on lavapipe stills at 960x540, mean of the three channels, square on at 14:00: the wall under the
+porch drew 74 before and 47 now, against the side wall in the sun 112 to 131, the road in the sun 142 and the wall
+over the balcony 93: 0.37 to 0.43 of a sunlit wall. A fifth of the open fill drew the same wall (48): what is left on
+it is the sky's sheen on the paint, which the box leaves alone. The cost against the target's numbers (lavapipe), at
+the steps: under L* 5 4.4%, median L* 23.6 (the GPU stills before: 2.6% and 31.7; main: 8.5% and 24.7); the bay at
+3 m: 1.6% and 18.9 (0.3% and 37.4; main 0.9% and 18.1). Under the porch it is about as dark as main's again, with
+fewer blacks at the steps; the open street is as it was.

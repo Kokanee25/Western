@@ -48,6 +48,7 @@ static func dress(b: Structure, spec: Dictionary) -> Array:
 	for i in beams.size():
 		made.append(_awning(b, aw, String(beams[i]), String((aw.get("words", []) as Array)[i]) if i < (aw.get("words", []) as Array).size() else "", out, i))
 	shade(b)
+	made.append_array(_porch(b, spec.get("porch", {})))
 	for g: Dictionary in spec.get("glass", []):
 		made.append_array(_glass_words(b, g, out))
 	if spec.has("slate"):
@@ -102,6 +103,23 @@ static func shade(b: Node3D) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	node.set_meta(META, true)
 	b.add_child(node)
+
+
+## The shade under the walk's roof (PorchShade): `porch` {under (the share of the open fill), blend (m), boxes
+## [{low, high, turn}]}, each box's faces where the shade is whole (the wall's face, the deck's underside, the
+## posts' line).
+static func _porch(b: Structure, d: Dictionary) -> Array:
+	var made: Array = []
+	var boxes: Array = d.get("boxes", [])
+	for i in boxes.size():
+		var box: Dictionary = boxes[i]
+		var lo: Array = box.get("low", [0, 0, 0])
+		var hi: Array = box.get("high", [0, 0, 0])
+		var p := PorchShade.make("PorchShade%d" % i, Vector3(lo[0], lo[1], lo[2]), Vector3(hi[0], hi[1], hi[2]),
+				float(d.get("under", 0.3)), float(d.get("blend", 0.5)), float(box.get("turn", 0.0)))
+		b.add_child(p)
+		made.append(p)
+	return made
 
 
 ## The frame things on a front are laid in: +x to the right as the street sees it, +z out at the street.
