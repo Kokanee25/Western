@@ -1,4 +1,4 @@
-# (Sent a fourth time, 2026-12-30 15:42 UTC: no pod was free twice, one never offered SSH.)
+# (Sent a fifth time, 2026-12-31 05:00 UTC, the last: no pod was free three times, one never offered SSH.)
 # #1783, again after two fixes (rubble joined with no read back; Godot's letter sheets sent again): the renderer on the
 # main thread (safe) against on its own (separate). The Silver Spike with 40, 30 and 0 men, turn about, three each;
 # Main Street after two sticks, two each; a saloon's inside drawn both ways. `heads a/b` and `== blast` are the answer.
