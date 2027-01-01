@@ -81,8 +81,8 @@ session; no history (`docs/status/`). Under 10 KB.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
   by `MeshRecipe`, kit meshes shared, the analysis packed, a light reads rows; town 4,065 MB. Trap: `resolve`.
-  **The Rust core** (#2321; `docs/reviews/2026-12-rust-structure-core.md`): its load sums are ours, 65-100x as fast;
-  no memory in it, nothing drops. Next: #2324 (after #2209).
+  **The load sums are native** (#2324; `LoadCore`, after Sean's Rust core): the script's to the bit, 4-5x quicker;
+  `-- --analysis=script` is the old; masonry's still script. Next: #2326.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.

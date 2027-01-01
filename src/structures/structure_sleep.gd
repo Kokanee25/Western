@@ -569,6 +569,7 @@ func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 		if st.last_analysis != null:
 			st.last_analysis.let_go()
 		st._records.clear()
+		st._records_core.clear()
 		st._record_stale.clear()
 		# Every batch piece's list in runs of CELL_ROWS: a cell each.
 		_sleeping = []

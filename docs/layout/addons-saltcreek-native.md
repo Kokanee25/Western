@@ -15,6 +15,9 @@
   "Native"; hold nodes as `Gd` handles checked with `is_instance_valid`, not `try_from_instance_id` each tick).
   `pose.rs` (`PoseCore`, a library man's clip frame, joint maths and joint sets, Godot's f32 quaternion rules
   written out: "src/bodies", His pose native).
+  `loads.rs` (`LoadCore`, the structure's load solver, #2324: `StructuralAnalysis`'s sums, after the solve in
+  Sean's core, in the script's order so each number is its to the bit; reads the packed `SupportGraph`; a
+  round runs on the pool with no Godot object in it: "src/structures", The sums in the native plugin).
 
 - **The sight service** (`src/people/sight.gd`, `Sight`; more-cores step 3): every body on the
   world and walk layers copied from the physics server into `SightWorld` (boxes, spheres,

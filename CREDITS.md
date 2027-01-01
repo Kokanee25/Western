@@ -132,6 +132,15 @@ adds its own lines.
   the itch.io downloads, J-Ponzo/gltf-universal-animation-library and
   GeorgeQLe/assets-kaykit-3d-characters, each with the pack's CC0 licence text) and not kept here.
 
+## The structure core's load solver (the gameplay session, #2324)
+
+- **The load solver in the native plugin** (`addons/saltcreek_native/src/loads.rs`, `LoadCore`): after the
+  solve in **Sean's Rust structure core** (`Kokanee25/SaltCreekEngine`, `simulation/src/western/load.rs` at
+  `5fb49e97`: the beam, the groups, the solve, mark and update), written for Sean by ChatGPT in his own
+  repository and brought in at his ask (#2321, #2323). Sean's, all rights reserved. Its importer, shots,
+  debris and round rule are not here; the sums keep the game's own order (the study:
+  `docs/reviews/2026-12-rust-structure-core.md`).
+
 ## ChatGPT's systems on try (the gameplay session, #2091)
 
 Under `src/try/`, each behind a `Try` switch, off unless asked for. Made by ChatGPT for Sean in the private
