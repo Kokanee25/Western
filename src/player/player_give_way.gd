@@ -246,6 +246,8 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 			_gap_t = 0.0
 			return wish
 		# Going back to look the other side: that look's under way as you walk, and you wait for it there (#2334).
+		if _gap_look != null and _gap_look.tall != _tall():
+			_gap_look = null  # (crouched or down since: looked for again from there)
 		if _gap_look != null:
 			_look_on(_gap_look, _look_budget())
 			if not _gap_look.done and to.length() < GAP_THERE_M:
@@ -290,15 +292,21 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 			to = _gap_to - me
 			to.y = 0.0
 		return to.normalized() * stick
-	# A look for the way through under way (#2334): on with it, unless you've gone from there or turned.
+	var free := not player.is_on_wall() or player.get_wall_normal().dot(way) > _n("gap_square", 0.2) or moved >= _stuck_mps
+	# A look for the way through under way (#2334): on with it, unless you've gone from there, turned, or crouched or got
+	# down (flat, you go in under the walk that stopped you: a look begun crouched took you back from it).
 	if _gap_look != null:
-		if Vector2(me.x - _gap_look.from.origin.x, me.z - _gap_look.from.origin.z).length() < GAP_AGAIN_M and way.dot(_gap_look.way) >= GAP_SAME_WAY:
+		if Vector2(me.x - _gap_look.from.origin.x, me.z - _gap_look.from.origin.z).length() < GAP_AGAIN_M \
+				and way.dot(_gap_look.way) >= GAP_SAME_WAY and _gap_look.tall == _tall():
 			_gap_look.t += delta
 			_look_on(_gap_look, _look_budget())
+			if _gap_look.done and free and not _gap_look.legs.is_empty():
+				_gap_look = null  # (nothing holds you now: no way round wanted)
+				return wish
 			_look_done()
 			return wish
 		_gap_look = null
-	if not player.is_on_wall() or player.get_wall_normal().dot(way) > _n("gap_square", 0.2) or moved >= _stuck_mps:
+	if free:
 		_gap_t = 0.0
 		return wish
 	_gap_t += delta
@@ -380,6 +388,7 @@ class GapLook:
 	var sgn := 0.0  # (found: its side)
 	var done := false
 	var t := 0.0  # (s since it began)
+	var tall := 0.0  # (your height then: crouched or flat, it's another look)
 
 
 var _gap_look: GapLook
@@ -393,8 +402,14 @@ func _new_look(from: Transform3D, way: Vector3, skip := 0.0) -> GapLook:
 	k.xf = from
 	k.way = way
 	k.skip = skip
+	k.tall = _tall()
 	k.most = _gap_most if _gap_most > 0.0 else _n("gap_m", 0.75)
 	return k
+
+
+func _tall() -> float:
+	var cap := player.collision.shape as CapsuleShape3D if player.collision else null
+	return cap.height if cap != null else 0.0
 
 
 func _look_budget() -> WorkBudget:

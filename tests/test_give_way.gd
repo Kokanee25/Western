@@ -225,6 +225,25 @@ func test_held_at_a_wall_no_tick_does_the_whole_look() -> void:
 	check(player.global_position.z > -0.9 and absf(player.global_position.x) < 0.2, "and the wall holds you where you pushed (%s)" % player.global_position)
 
 
+## Down flat in the middle of a look, before a gap only a crawling man fits under: on in under it, whatever tick of the
+## look you got down on (begun crouched, it went on flat, found "a way round" and took you back from the gap).
+func test_down_flat_in_the_middle_of_a_look_you_go_in_under() -> void:
+	_box(Vector3(6, 0.2, 2.4), Vector3(0, 0.75, -3.0))
+	for after: int in [1, 4, 8, 14, 20]:
+		await _player(Vector3(0, 0, -1.0), Vector3(0, 0, -8))
+		player.force_crouch = true
+		Input.action_press(&"move_forward")
+		var looking := await wait_until(func() -> bool: return player.give_way._gap_look != null, 60 * 4)
+		check(looking, "held at its edge crouched, he looks for a way round")
+		await physics_frames(after)
+		player.force_crawl = true
+		await physics_frames(150)
+		Input.action_release(&"move_forward")
+		check(player.is_crawling and player.global_position.z < -1.8, "down %d ticks into it: in under it (z %.2f)" % [after, player.global_position.z])
+		player.queue_free()
+		await physics_frames(2)
+
+
 ## The way round found, then blocked as you take it (#1752): back to where you looked from, the other side looked at on
 ## your way there, and through by it.
 func test_the_way_round_blocked_you_go_by_the_other_side() -> void:
