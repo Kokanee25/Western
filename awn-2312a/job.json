@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2027-01-01T04:08:31+00:00",
+ "month_spend_before": 0.0,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "668",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/53084491328",
+ "branch": "claude/art-occidental-awnings",
+ "request": "requests/render/awn-2312a.txt",
+ "sha": "dd4056cabce85e1291258a381ad8f3bd2e0e16b3",
+ "published": "2027-01-01T04:08:37+00:00"
+}
