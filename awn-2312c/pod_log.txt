@@ -1,0 +1,71 @@
+pod: 0s packages
+pod: 7s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 580.196.07, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.580.196.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.196.07
+libnvidia-glsi.so.580.196.07
+libnvidia-glvkspirv.so.580.196.07
+libnvidia-gpucomp.so.580.196.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.196.07
+libnvidia-present.so.580.196.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.196.07
+libnvidia-sandboxutils.so.1
+libnvidia-tls.so.580.196.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.196.07
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.196.07
+## cpu
+16
+model name	: AMD Ryzen 7 7700 8-Core Processor
+pod: 8s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 10s screen :42 up
+pod: 10s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 14s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_again:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_more:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_torn:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_alight:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_down:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=mine --stage=res://tools/stage_awnings.gd  (237.7 s)
+RESULT mine loaded in 125.3 s on NVIDIA RTX A4500
+RESULT mine steps frame 31.38 p99 65.13 cpu 3.31 gpu 19.43 draws 5788 prims_k 40828 video_mb 3159 static_mb 1772 peak_mb 5861 draws_med 5628 draws_max 6939
+RESULT mine steps_night frame 22.90 p99 29.27 cpu 3.01 gpu 10.35 draws 2936 prims_k 14217 video_mb 3179 static_mb 1813 peak_mb 5861 draws_med 2939 draws_max 2978
+RESULT mine steps_again frame 30.07 p99 36.67 cpu 3.37 gpu 18.84 draws 5766 prims_k 38043 video_mb 2923 static_mb 1787 peak_mb 5918 draws_med 5766 draws_max 5773
+RESULT mine steps_more frame 34.50 p99 42.55 cpu 4.87 gpu 18.80 draws 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/look --places= --stills --warm=60 --no-people --place=a_whole:14:13.5,1.7,1.5:15.0,3.0,-7.5 --place=b_close:14:14.4,1.7,-3.4:16.2,3.1,-7.2 --place=c_shot:14:18.0,1.7,-4.4:18.9,3.1,-7.2 --place=d_torn:14:14.4,1.7,-3.4:16.2,3.1,-7.2 --place=e_under:14:14.3,2.5,-8.9:16.3,3.5,-6.9 --place=f_alight:14:11.4,1.7,-3.2:13.0,3.2,-7.2 --place=g_night:21.5:11.0,1.7,-1.5:13.5,3.2,-7.5 --place=h_down:14:13.5,1.7,1.5:15.0,2.4,-7.5 --place=i_after:17.5:13.5,1.7,-1.5:15.8,1.2,-6.0 --tag=look --stage=res://tools/stage_awnings.gd  (107.5 s)
+RESULT look loaded in 53.9 s on NVIDIA RTX A4500
+pod: 359s done (0)

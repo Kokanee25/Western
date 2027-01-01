@@ -1,0 +1,1087 @@
+        [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+SCRIPT ERROR: Invalid type in function 'leave' in base 'Node3D (BucketLine)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: BucketLine._physics_step (res://src/people/bucket_line.gd:305)
+          GDScript backtrace (most recent call first):
+              [0] _physics_step (res://src/people/bucket_line.gd:305)
+              [1] _physics_process (res://src/people/bucket_line.gd:294)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 256 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 13 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
