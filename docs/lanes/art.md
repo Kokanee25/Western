@@ -12,7 +12,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   Traps: a lab run's first variant renders darker. Grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's
   `render_valley.gd -- --grade=NAME`. Day exposure by the sun (`config/looks/real_light.json`). SDFGI off (#643).
 - **The New Occidental's front** (#2305, #2306, #2313; awnings #2312, unseen burning till #1129). Next: the
-  horses' coats. Stills: `look_cost.gd -- --stills --places= --place=NAME:HOUR:eye:target`
+  horses' coats, #2332. Stills: `look_cost.gd -- --stills --places= --place=NAME:HOUR:eye:target`
   (`--stage=` awnings torn, alight); cost: `--no-people`.
   Traps: a shadow caster costs ~40 draws; a full-frame quad goes on `VIS_AIR`. Moved `door_x`: run
   `town_streets`, `strangers_valley`, `manners_valley`, `card_game`, `valley_ground`.
