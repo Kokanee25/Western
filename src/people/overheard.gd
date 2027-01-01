@@ -117,15 +117,39 @@ func _r(key: String, pid: String, what: String) -> float:
 	return float(v)
 
 
+## A look's own memory (#1326): each man's block of his day and his tags worked out once, however many exchanges he is in
+## (a man in a dozen was asked for up to four times: about a third of a look's cost). Kept only inside `fitting`.
+var _looking := false
+var _look_blocks := {}
+var _look_tags := {}
+
+
+## His block now (ValleyFolk.block_now).
+func _block(pid: StringName, pd: Dictionary) -> Dictionary:
+	if not _looking:
+		return folk.block_now(pd, folk.hour())
+	if not _look_blocks.has(pid):
+		_look_blocks[pid] = folk.block_now(pd, folk.hour())
+	return _look_blocks[pid]
+
+
 # --- Where a man is, as the cards and the board say it -------------------------------------------
 
 ## His place tags now (people.json's `places`), the nearest first: a spot's own (`tags.spots`), a
 ## bar's customer or its barman (`saloon.bar`), his spot's lot (`tags.lots`), else the street.
 func tags_of(pid: StringName, _man: HumanBody = null) -> Array:
+	if not _looking:
+		return _tags_now(pid)
+	if not _look_tags.has(pid):
+		_look_tags[pid] = _tags_now(pid)
+	return _look_tags[pid]
+
+
+func _tags_now(pid: StringName) -> Array:
 	var p := folk._person(pid)
 	if not p.has("day"):
 		return []
-	var b := folk.block_now(p, folk.hour())
+	var b := _block(pid, p)
 	var t: Dictionary = d.get("tags", {})
 	var name := String(b.get("at", "")) if b.get("at") is String else ""
 	var spots: Dictionary = t.get("spots", {})
@@ -156,7 +180,7 @@ func free_man(pid: StringName, now: float, table := false) -> HumanBody:
 		return null
 	if folk.room != null and folk.room.hushed(man.global_position):
 		return null  # (a fight in the room, #2206: the barkeep asked "You sitting in Friday?" over it)
-	var doing := String(folk.block_now(pd, folk.hour()).get("do", ""))
+	var doing := String(_block(pid, pd).get("do", ""))
 	if doing == "sleep":
 		return null
 	if doing == "play":
@@ -172,7 +196,7 @@ func free_man(pid: StringName, now: float, table := false) -> HumanBody:
 		return null  # he's just said something to you
 	# Stood (or sat) at his spot, not walking to it: a man turned to face another mid-stride walks
 	# where he isn't looking (a round's legs keep him `in` while he goes between them).
-	var post: Array = folk.post_of(pd)
+	var post: Array = folk.post_of(pd, _block(pid, pd))
 	if not post.is_empty() and post[0] is Vector3 \
 			and Vector2(man.global_position.x - post[0].x, man.global_position.z - post[0].z).length() > 2.0:
 		return null
@@ -192,6 +216,16 @@ func busy(pid: StringName) -> bool:
 ## The exchanges that could start now among the free men near you, the best first: never heard
 ## before the longest unheard, the more particular `if` first, then by the day's own shuffle.
 func fitting(now: float, table := false) -> Array:
+	_look_blocks.clear()
+	_look_tags.clear()
+	_quarrels = _quarrels_now()
+	_looking = true
+	var found := _fitting(now, table)
+	_looking = false
+	return found
+
+
+func _fitting(now: float, table: bool) -> Array:
 	var p := _player()
 	if p == null:
 		return []
@@ -248,11 +282,7 @@ func fitting(now: float, table := false) -> Array:
 			continue
 		found.append([0 if last < 0 else 1, last, -(TownBarks.specificity(c) + (ex.cast as Array).size()),
 				TownScript.seed_of(id, "%d:%d" % [day, folk.run_seed]) % 9973, id, men])
-	found.sort_custom(func(x: Array, y: Array) -> bool:
-		for i in 5:
-			if x[i] != y[i]:
-				return x[i] < y[i]
-		return false)
+	found.sort()  # (rows in order of their parts, left to right; the ids tell any two apart)
 	return found
 
 
@@ -262,23 +292,32 @@ const ODDS_HAPPEN := [&"pester", &"pester_stopped", &"fist_fight", &"fight_stopp
 
 
 func _at_odds(cast: Array) -> bool:
+	return (_quarrels if _looking else _quarrels_now()).any(func(q: Array) -> bool: return cast.has(q[0]) and cast.has(q[1]))
+
+
+## Who's been at whom today or yesterday ([who, whom] each), read from the news once a look.
+var _quarrels: Array = []
+
+
+func _quarrels_now() -> Array:
+	var out := []
 	if folk.news == null:
-		return false
+		return out
 	var today := folk.town_day()
 	for i in range(folk.news.records.size() - 1, -1, -1):
 		var r: Dictionary = folk.news.records[i]
 		if int(r.get("day", today)) < today - 1:
-			return false
-		if r.get("happen", &"") in ODDS_HAPPEN and cast.has(String(r.who)) and cast.has(String(r.whom)):
-			return true
-	return false
+			break
+		if r.get("happen", &"") in ODDS_HAPPEN:
+			out.append([String(r.who), String(r.whom)])
+	return out
 
 
 ## A table exchange is the card table's own (started between hands) if its cast sit at the cards.
 func _at_cards(ex: Dictionary) -> bool:
 	for who: String in ex.cast:
 		var pd := folk._person(StringName(who))
-		if pd.is_empty() or not pd.has("day") or String(folk.block_now(pd, folk.hour()).get("do", "")) != "play" \
+		if pd.is_empty() or not pd.has("day") or String(_block(StringName(who), pd).get("do", "")) != "play" \
 				or not tags_of(StringName(who)).has("saloon.table"):
 			return false
 	return true

@@ -113,7 +113,7 @@ session; no history (`docs/status/`). Under 10 KB.
   tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); no lambda in a static table (aborts at quit).
-- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN` (#2014).
+- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN` (#2014). Drawn smoke: #1326.
 
 ## Traps
 - A fall that changes with test order: Jolt's history (#1357, #1755); a test puts you in it held (#2146).

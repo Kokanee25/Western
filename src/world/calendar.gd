@@ -52,9 +52,17 @@ static func weekday_name(day: int) -> String:
 
 
 ## "1882-07-04": the key of `days`.
+## (The last one's kept: the town asks the same day's for every man's block, hundreds of times a second, #1326.)
 static func iso(day: int) -> String:
-	var d := date_of(day)
-	return "%04d-%02d-%02d" % [d.year, d.month, d.day]
+	if day != _iso_day or _iso == "":
+		var d := date_of(day)
+		_iso = "%04d-%02d-%02d" % [d.year, d.month, d.day]
+		_iso_day = day
+	return _iso
+
+
+static var _iso_day := 0
+static var _iso := ""
 
 
 ## The game day of a date ("1882-07-13" -> 20).
