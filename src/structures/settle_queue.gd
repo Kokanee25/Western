@@ -35,11 +35,17 @@ const ROUND_COST := 50
 ## While it's coming down (a round for each thing that snaps or falls): records a slice, slices
 ## at the frame's budget (a round near a blast is a few hundred members).
 const SETTLE_MEMBERS := 150
-## While it's coming down, slices and rounds go on until this much of the frame (ms, this
-## workspace's clock; x0.65 at Sean's) is spent: a collapse of 64 rounds unfolds over a few seconds
-## (an analysis carried over costs the members near the damage a round, StructuralAnalysis.begin_update).
-## Under World.deterministic, Structure.MEMBERS_A_MS members a millisecond of it instead.
-const SETTLE_FRAME_MS := 8.0
+## While it's coming down, slices go on until this much of the frame (ms, this workspace's clock; x0.65
+## at Sean's) is spent, a round and the next one's analysis on ticks of their own, so a collapse of
+## hundreds of rounds unfolds over seconds inside structures' 1.0 ms a frame (#2326: saloon B's corner,
+## 1.1 ms a tick here over 350 ticks; an analysis carried over costs the members near the damage a round,
+## StructuralAnalysis.begin_update). Under World.deterministic, Structure.MEMBERS_A_MS members a
+## millisecond of it instead.
+const SETTLE_FRAME_MS := 2.0
+## A collapse runs on until nothing's over its limit and nothing hangs (Sean, #2323: it stopped after 64
+## rounds, a floor left hanging); past this many rounds it takes turns with any other building that's
+## been asked to settle.
+const TURN_ROUNDS := 64
 ## Every so many routine checks of a building, one from the top (anything a carried-over analysis
 ## missed, a member changed without saying so, is caught there; its setting-up alone is ~70 ms for
 ## the spec saloon, so rarely).
@@ -63,6 +69,8 @@ var _due := -1  # the physics frame the worker's results are applied on (-1: non
 var _sit_out := {}
 var _epoch := -1  # `_checking.analysis_epoch` when its analysis was begun
 var _rounds := 0
+## A round's been put on `_checking` and something broke: the next one's analysis is to begin.
+var _next_round := false
 var _urgent := {}  # structure -> true: asked to settle (not just a check): worked out faster
 var _checks := {}  # structure -> routine checks so far (for FULL_CHECK_EVERY)
 
@@ -156,6 +164,8 @@ func check_loads() -> void:
 		if _sit_out.has(now):
 			return
 	var budget := WorkBudget.new(SETTLE_FRAME_MS, int(SETTLE_FRAME_MS * Structure.MEMBERS_A_MS))
+	if _rounds > 0 and is_instance_valid(_checking) and _checking.is_inside_tree():
+		_checking.loosen()  # (coming down: what hangs made ready to fall, every tick)
 	while true:
 		if _check == null:
 			while not _to_settle.is_empty() and _check == null:
@@ -183,8 +193,13 @@ func check_loads() -> void:
 				_check.wait()
 			_check = null
 			_checking = null
+			_next_round = false
 			_due = -1
 			return
+		if _next_round:
+			var t_b := Prof.start()
+			_begin_check()  # (its last round's changes are in this one)
+			Prof.stop(&"fire_analyse", t_b)
 		if _due >= 0:
 			# On the worker: its results on their tick.
 			if Engine.get_physics_frames() < _due:
@@ -227,12 +242,16 @@ func check_loads() -> void:
 				return
 		_rounds += 1
 		var t_r := Prof.start()
-		var more := _checking.apply_round(_check)
+		var more := _checking.apply_round(_check, [], true)
 		Prof.stop(&"fire_apply", t_r)
-		if more and _rounds < 64:
-			var t_b := Prof.start()
-			_begin_check()  # (its own round's changes are in this one)
-			Prof.stop(&"fire_analyse", t_b)
+		if more and _rounds >= TURN_ROUNDS and _others_wait():
+			_urgent[_checking] = true
+			_to_settle.insert(_last_urgent() + 1, _checking)  # (on with it when its turn comes)
+			_check = null
+			_checking = null
+		elif more:
+			_next_round = true
+			return  # (a round and the working out of the next are never on one tick)
 		else:
 			_urgent.erase(_checking)
 			_checking.let_go_of_records()
@@ -243,9 +262,19 @@ func check_loads() -> void:
 			return
 
 
+## Where the last building asked to settle stands in the queue (-1: none waits).
+func _last_urgent() -> int:
+	return _to_settle.rfind_custom(func(s: Variant) -> bool: return is_instance_valid(s) and _urgent.has(s))
+
+
+func _others_wait() -> bool:
+	return _last_urgent() >= 0
+
+
 ## `_checking`'s analysis begun (again): what's changed since its last, or `full`, from the top.
 func _begin_check(full := false) -> void:
 	_check = _checking.start_analysis(full)
 	_epoch = _checking.analysis_epoch
+	_next_round = false
 	_stale = false
 	_due = -1

@@ -126,9 +126,9 @@ func masonry_record(m: StructureMember, r: LoadRecord) -> void:
 
 ## Overloaded masonry gives way all at once (a round of the settle): each loses its joints and
 ## falls on its own, not snapped as timber is.
-func _gives_way(over: Array[StringName], changed: Array[StringName]) -> bool:
+func _gives_way(a: StructuralAnalysis, changed: Array[StringName]) -> bool:
 	var drop: Array[StringName] = []
-	for id in over:
+	for id in a.overloaded():
 		if _index_of.has(id):
 			drop.append(id)
 			if drop.size() >= DROP_PER_ROUND:

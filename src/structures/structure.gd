@@ -118,6 +118,11 @@ const SLICE_LEFT := 300
 ## What falls in one round, at most (members; whole clumps): the rest the next round, so a floor
 ## of hundreds coming down is a few frames' rubble, not one frame's.
 const DROP_PER_ROUND := 40
+## What hangs is taken loose this many members a tick by the settle queue (`loosen`) before it falls.
+const LOOSEN_A_TICK := 12
+## A big clump more at a time, so it's never left hanging longer than this many ticks (the barber's, all
+## 2,398 of it at once, was most of a second on one frame; 12 a tick, it hung for three seconds).
+const LOOSEN_WITHIN := 40
 var _settle_pending := false
 var _sound_cooldown := 0.0
 var _heard := {}  # what -> the tick it was last heard (first_this_tick)
@@ -2792,6 +2797,9 @@ func wait_analysis() -> void:
 func invalidate_analysis() -> void:
 	wait_analysis()
 	_analysis_valid = false
+	_loosening = []
+	_loose_clumps = []
+	_taken = {}
 	_dirty.clear()
 	_records.clear()
 	_records_core.clear()
@@ -2958,13 +2966,19 @@ func settle(budget_ms := INF, first_sliced := false) -> Array[StringName]:
 		var q := SettleQueue.find(get_tree())
 		if q and q.queue_settle(self):
 			return changed
-	for round_ in 64:
+	while true:  # (each round breaks something, so it ends)
 		var t_a := Prof.start()
 		var a := start_analysis()
 		if budget:
 			budget.spend(a.left() + 1)
 		a.advance(a.left())
 		Prof.stop(&"settle_analyse", t_a)
+		if budget and a.falling.size() > DROP_PER_ROUND:
+			# A floor or more with nothing under it: taken loose a few members a tick (`loosen`), not all
+			# of it on this frame.
+			var q := SettleQueue.find(get_tree())
+			if q and q.queue_settle(self):
+				break
 		var t_r := Prof.start()
 		var more := apply_round(a, changed)
 		Prof.stop(&"settle_apply", t_r)
@@ -2994,32 +3008,133 @@ func _settling_sliced() -> bool:
 	return q != null and q.settling(self)
 
 
-## One round of settling from an analysis of it as it stands: the worst overloaded member snaps,
-## else what has no load path falls. True if something did (another round is due). FireSystem
+## One round of settling from an analysis of it as it stands: the worst overloaded member snaps, and
+## what has no load path falls. (What hangs is out of the sums already, so its falling now and not once
+## nothing's over changes nothing that snaps: before #2326 it waited for that, in the air.) `sliced`
+## (the settle queue): what hangs is taken loose first, a few members a tick (`loosen`), and falls a
+## clump at a time as each is. True if something did (another round is due). FireSystem
 ## runs a burning building's rounds this way, an analysis spread over frames.
-func apply_round(a: StructuralAnalysis, changed: Array[StringName] = []) -> bool:
+func apply_round(a: StructuralAnalysis, changed: Array[StringName] = [], sliced := false) -> bool:
 	a.wait()
 	wait_analysis()
 	last_analysis = a
-	var over := a.overloaded()
-	if not over.is_empty() and _gives_way(over, changed):
+	var worst := a.worst_over()
+	if worst != &"" and _gives_way(a, changed):
 		return true  # (masonry: MasonryStructure)
-	if not over.is_empty():
+	var wakes := _wakes == null
+	if wakes:
+		_wakes = []  # (the round's, all at once at its end)
+	if worst != &"":
 		# The worst goes first; the rest may be fine once the loads find new paths.
-		var m := get_member(over[0])
-		_snap(m, a.critical_t_of(m.member_id))
-		changed.append(m.member_id)
-		return true
-	if a.falling.is_empty():
-		return false
-	var dropped := _drop(a.falling, DROP_PER_ROUND)
-	changed.append_array(dropped)
+		var t_s := Prof.start()
+		_snap(get_member(worst), a.critical_t_of(worst))
+		Prof.stop(&"settle_snap", t_s)
+		changed.append(worst)
+	var fell := not a.falling.is_empty() and _let_fall(a.falling, changed, sliced)
+	if wakes:
+		var t_w := Prof.start()
+		_wake_near_all(_wakes)
+		_wakes = null
+		Prof.stop(&"settle_wake", t_w)
+	return worst != &"" or fell
+
+
+## A round's share of what hangs falls (`apply_round`). True if some did, or is being taken loose for it
+## (false if what's said to hang is nothing that can fall: a round that did nothing isn't done again).
+func _let_fall(falling: Array[StringName], changed: Array[StringName], sliced: bool) -> bool:
+	if not sliced:
+		var fallen := _drop(falling, DROP_PER_ROUND)
+		changed.append_array(fallen)
+		return not fallen.is_empty()
+	if _loose_clumps.is_empty() and _loosening.is_empty():
+		loosen()
+		if _loose_clumps.is_empty() and _loosening.is_empty():
+			return false
+	var n := 0
+	while n < DROP_PER_ROUND and not _loose_clumps.is_empty():
+		var clump: Array[StringName] = _loose_clumps.pop_front()
+		for id in clump:
+			_taken.erase(id)
+		var standing := clump.filter(_hangs)
+		var t := Prof.start()
+		if standing.size() == clump.size():
+			_drop_clump(clump)
+		else:
+			standing = _drop(standing)  # (some of it shot, or struck by what fell before it: what still holds together)
+		Prof.stop(&"settle_drop", t)
+		changed.append_array(standing)
+		n += standing.size()
 	return true
+
+
+## What hangs with nothing under it, on its way down: the clump being taken loose and how many of it
+## have been, the ones that are and wait for their round, and every member of either.
+var _loosening: Array[StringName] = []
+var _loosened := 0
+var _loose_clumps: Array = []
+var _taken := {}
+
+
+## A tick's share of what hangs (LOOSEN_A_TICK, or more of a big clump) taken out of their batches, each drawn on its own from now
+## where it stands (most of what a member's falling costs, ~0.1 ms here: its own mesh made), so a whole
+## floor's clump goes on its tick without all that on it. How many it took. (The settle queue, on the
+## ticks between a collapse's rounds.)
+func loosen() -> int:
+	if last_analysis == null or last_analysis.falling.is_empty():
+		return 0
+	var done := 0
+	var count := maxi(LOOSEN_A_TICK, ceili(_loosening.size() / float(LOOSEN_WITHIN)))
+	var t := Prof.start()
+	while done < count:
+		if _loosening.is_empty():
+			_loosening = _next_clump()
+			_loosened = 0
+			if _loosening.is_empty():
+				break
+			count = maxi(count, ceili(_loosening.size() / float(LOOSEN_WITHIN)))
+		while done < count and _loosened < _loosening.size():
+			var m := get_member(_loosening[_loosened])
+			_loosened += 1
+			if m != null and not m.broken and (_batched.has(m) or m.resting()):
+				unbatch(m)
+				done += 1
+		if _loosened >= _loosening.size():
+			_loose_clumps.append(_loosening)
+			_loosening = []
+	Prof.stop(&"settle_loosen", t)
+	return done
+
+
+## The first of what hangs not on its way down yet, and everything hanging that it holds on to.
+func _next_clump() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for start in last_analysis.falling:
+		if _taken.has(start) or not _hangs(start):
+			continue
+		var stack: Array[StringName] = [start]
+		_taken[start] = true
+		while not stack.is_empty():
+			var id: StringName = stack.pop_back()
+			out.append(id)
+			for n in _clump_with(id):
+				if not _taken.has(n) and _hangs(n):
+					_taken[n] = true
+					stack.append(n)
+		break
+	return out
+
+
+## Found with nothing under it, and not fallen yet.
+func _hangs(id: StringName) -> bool:
+	if not last_analysis.is_gone(id):
+		return false
+	var m := get_member(id)
+	return m != null and not m.broken
 
 
 ## Overloaded members that give way other than by snapping (masonry falls whole, all at once:
 ## MasonryStructure). True if some did; `changed` gets what fell.
-func _gives_way(_over: Array[StringName], _changed: Array[StringName]) -> bool:
+func _gives_way(_a: StructuralAnalysis, _changed: Array[StringName]) -> bool:
 	return false
 
 
@@ -3393,50 +3508,58 @@ func _drop(ids: Array[StringName], at_most := 0) -> Array[StringName]:
 					left.erase(n)
 					stack.append(n)
 		fallen.append_array(clump)
-		# Made up whole before it goes in (its shapes and meshes in it as it enters the world, not
-		# each one added to a body already there: a kit prop's ~20 members, #538).
-		var rb := _new_rubble(clump, false)
-		var first := get_member(clump[0])
-		var at := Transform3D(Basis(), first.global_position)
-		var host := _rubble_host() as Node3D
-		rb.transform = host.global_transform.affine_inverse() * at if host else at
-		var to_rb := at.affine_inverse()
-		var mass := 0.0
-		var spread: Array = []  # (mass_by_members: each member's [kg, centre, basis, size] in the body's space)
-		for id in clump:
-			var m := get_member(id)
-			unbatch(m, false, true)
-			m.broken = true
-			mark_dirty(id)
-			mass += m.weight(tuning) / 9.81
-			if mass_by_members:
-				var in_rb := to_rb * m.global_transform
-				spread.append([m.weight(tuning) / 9.81, in_rb.origin, in_rb.basis, m.size])
-			# Its mesh and shape into the body where they are (as reparent(rb, true) put them).
-			var at_m := m.global_transform
-			for c in m.take_parts():
-				c.transform = to_rb * (at_m * c.transform)
-				c.set_meta(&"member", id)  # (whose it is in the body: Dents finds a plate's mesh and shape)
-				rb.add_child(c)
-				if c is CollisionShape3D:
-					_loose_shape(m, c as CollisionShape3D)  # (masonry: the stone without its mortar)
-				if c is CollisionShape3D and not (c as CollisionShape3D).shape is BoxShape3D:
-					# Carved (concave): a moving body takes its box, as in _snap, or it falls
-					# through the ground (a blasted sign, the nightly soak, 2026-10-13).
-					(c as CollisionShape3D).shape = _box_shape(m.size)
-		_enter_rubble(rb)
-		for id in clump:
-			Events.member_broken.emit(id)
-		if not has_solid_shape(rb):
-			# Only shattered glass or burnt-away members: no shape to land with (it'd fall for ever).
-			rubble.erase(rb)
-			rb.queue_free()
-			continue
-		rb.mass = maxf(mass, 0.3)
-		if mass_by_members and spread.size() > 1:
-			_weigh_by_members(rb, spread)
-		_wake_near(rb.global_position, 6.0)
+		_drop_clump(clump)
 	return fallen
+
+
+## One clump (`_drop`, `_let_fall`) goes loose as one piece.
+func _drop_clump(clump: Array[StringName]) -> void:
+	# Made up whole before it goes in (its shapes and meshes in it as it enters the world, not
+	# each one added to a body already there: a kit prop's ~20 members, #538).
+	var rb := _new_rubble(clump, false)
+	var first := get_member(clump[0])
+	var at := Transform3D(Basis(), first.global_position)
+	var host := _rubble_host() as Node3D
+	rb.transform = host.global_transform.affine_inverse() * at if host else at
+	var to_rb := at.affine_inverse()
+	var mass := 0.0
+	var spread: Array = []  # (mass_by_members: each member's [kg, centre, basis, size] in the body's space)
+	for id in clump:
+		var m := get_member(id)
+		unbatch(m, false, true)
+		m.broken = true
+		mark_dirty(id)
+		mass += m.weight(tuning) / 9.81
+		if mass_by_members:
+			var in_rb := to_rb * m.global_transform
+			spread.append([m.weight(tuning) / 9.81, in_rb.origin, in_rb.basis, m.size])
+		# Its mesh and shape into the body where they are (as reparent(rb, true) put them).
+		var at_m := m.global_transform
+		for c in m.take_parts():
+			c.transform = to_rb * (at_m * c.transform)
+			c.set_meta(&"member", id)  # (whose it is in the body: Dents finds a plate's mesh and shape)
+			rb.add_child(c)
+			if c is CollisionShape3D:
+				_loose_shape(m, c as CollisionShape3D)  # (masonry: the stone without its mortar)
+			if c is CollisionShape3D and not (c as CollisionShape3D).shape is BoxShape3D:
+				# Carved (concave): a moving body takes its box, as in _snap, or it falls
+				# through the ground (a blasted sign, the nightly soak, 2026-10-13).
+				(c as CollisionShape3D).shape = _box_shape(m.size)
+	_enter_rubble(rb)
+	for id in clump:
+		Events.member_broken.emit(id)
+	if not has_solid_shape(rb):
+		# Only shattered glass or burnt-away members: no shape to land with (it'd fall for ever).
+		rubble.erase(rb)
+		rb.queue_free()
+		return
+	rb.mass = maxf(mass, 0.3)
+	if mass_by_members and spread.size() > 1:
+		_weigh_by_members(rb, spread)
+	if _wakes is Array:
+		_wakes.append([rb.global_position, 6.0])
+	else:
+		_wake_near(rb.global_position, 6.0)
 
 
 ## A body's centre of weight and its turning inertia from its members' own weights (heavy iron
