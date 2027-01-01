@@ -1,4 +1,4 @@
-# (Second try: the first found no pod in stock.) #2312: the New Occidental's awnings, like for like (people and horses hidden): main's own files against this branch's, turn about on one pod; then the awnings shot, torn, alight and down, each measured; then the judged stills.
+# (Second try: awn-2312a found no pod in stock, and a renamed request is not run.) #2312: the New Occidental's awnings, like for like (people and horses hidden): main's own files against this branch's, turn about on one pod; then the awnings shot, torn, alight and down, each measured; then the judged stills.
 @godot --headless -s res://tools/before_2312/swap.gd -- before
 @godot --headless --import
 @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=before
