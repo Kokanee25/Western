@@ -239,7 +239,7 @@ func _bench() -> void:
 func _rail() -> void:
 	var r: Vector3 = q.rail.to_global(Vector3(2.7, 0.0, 0.0))
 	_you(r + Vector3(-9.0, 0.0, 9.0))
-	_view(r + Vector3(-5.6, 1.7, 5.6), r + Vector3(0.0, 1.0, 0.0), 54.0)
+	_view(r + Vector3(-5.5, 1.8, 10.5), r + Vector3(-0.5, 1.0, 0.0), 50.0)
 	var bang := func() -> void: events.shot_fired.emit(r + Vector3(7.0, 1.2, 5.0), Vector3.UP, player)
 	var chase := func() -> void: follow = q.bolted
 	await _shoot(9.0, null, null, {1.0: bang, 2.6: chase})
@@ -249,7 +249,7 @@ func _rail() -> void:
 		await physics_frame
 		if String(q.owner.get("step", "")) == "look":
 			break
-	_view(r + Vector3(-4.6, 1.6, 4.4), r + Vector3(-2.6, 0.9, -0.6), 50.0)
+	_view(r + Vector3(-4.2, 1.6, 4.6), r + Vector3(-1.9, 0.9, -0.6), 50.0)
 	await _shoot(7.0)
 
 

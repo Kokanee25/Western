@@ -11,7 +11,7 @@ four looks a second); its words in `config/town_script.json`'s scene `quirk`. Te
   8 cm to dip; `PropContents.fill_from(source, litres)` is what a bucket gets (yours, the line's, the mop's), so the bucket line empties it
   in seven or eight. Looked into (`looking_in`, or a man at `peer`): the baker, then which Monday. `fill_barrel()` after a fire, kept `kept_days`: nothing calls it till fire's in the valley (#1129).
 - **The rail** (`HitchingRail.rot`, `pull`, `stand_again`; the saloon's in `config/valley_street.json`): a bang starts the tied horses in `shy_m`; in `spook_m`
-  the one nearest the rotten post hauls back (`HorseBolt`, `src/creatures/horse_bolt.gd`; `src-creatures.md`). A rail caught on something (`caught_s`) and he tries the other way. The rest stand loose; the first of `owners` in town
+  the one nearest the rotten post hauls back (`HorseBolt`, `src/creatures/horse_bolt.gd`; `src-creatures.md`). A rail caught on something (`caught_s`) and he tries the other way; caught again (`ways_caught`) and his reins part. The rest stand loose; the first of `owners` in town
   comes out (`call_out`) to look; the smith line after.
 - **The bench** (kit `jail_bench`: `places`, `joints`; `KitPlace`): Sarge at SpotChore `doze` on its east end (spot `jail_bench_e`, `seat_on`): meta `asleep`,
   silent to Speech and his brain; stood over, shouted at or sat against he wakes (`rouse`); the sheriff within `sheriff_m` (the doctor once you're deputy) has him up (`up_for`).
