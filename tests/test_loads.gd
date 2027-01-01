@@ -12,8 +12,6 @@ var store: FalseFrontBuilding
 ## the same to the centimetre every run, where it was 97%+ alone (as #604's and train-sound-2's
 ## CI flake). The rules tested are the same; only the history is gone.
 var _space: SubViewport
-# Which analysis the run is on (a test of the script's own lists turns the core off for itself).
-var _was_native := StructuralAnalysis.native
 
 
 func before_each() -> void:
@@ -40,7 +38,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	StructuralAnalysis.native = _was_native
 	_space.queue_free()
 	await physics_frames(1)
 
@@ -53,17 +50,47 @@ func _porch() -> Array[StructureMember]:
 	return out
 
 
+# The core (LoadCore) handed a beam along x, `length` m and `weight` N, resting on a post at each of
+# `supports`, with `points` (t, N) standing on it, and worked out from the top: [the worst moment in it, where
+# that is, [what each post takes]]. Its numbers: the beam 0, the posts after it. (It's held to 1 N m, so how
+# hard it works is the moment.)
+func _beam(length: float, weight: float, points: PackedVector2Array, supports: Array[float]) -> Array:
+	var core: Object = ClassDB.instantiate(&"LoadCore")
+	core.begin(1 + supports.size())
+	core.start_run(1 + supports.size(), 1.0, INF)
+	var numbers := PackedInt32Array()
+	var at := PackedVector3Array()
+	var taps := PackedFloat64Array()
+	for k in supports.size():
+		numbers.append(1 + k)
+		at.append(Vector3(supports[k], 0.0, 0.0))
+		taps.append_array([supports[k], NAN])
+	core.take(0, 0, StructuralAnalysis.F_BENDING, PackedFloat64Array([weight, 0.0, 0.0, 1.0, 0.0, length, length * 0.5]),
+			Vector3.ZERO, Vector3.RIGHT, points, numbers, at, taps, PackedInt32Array())
+	for k in supports.size():
+		core.take(1 + k, 1 + k, StructuralAnalysis.F_GROUNDED | StructuralAnalysis.F_UPRIGHT, PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
+				at[k], Vector3.ZERO, PackedVector2Array(), PackedInt32Array(), PackedVector3Array(), PackedFloat64Array(), PackedInt32Array())
+	core.advance(1 + supports.size())
+	var takes: Array[float] = []
+	for k in supports.size():
+		takes.append(core.load_at(1 + k))
+	return [core.util_at(0), core.crit_at(0), takes]
+
+
 func test_beam_rules() -> void:
 	var sup: Array[float] = [-1.0, 1.0]
-	var r := StructuralAnalysis.beam(2.0, 0.0, [[0.0, 1000.0]], sup)
-	check_near(r.moment, 500.0, 0.01, "PL/4 for a point load mid-span")
-	check_near(r.reactions[0] + r.reactions[1], 1000.0, 0.01, "reactions carry the load")
-	r = StructuralAnalysis.beam(2.0, 100.0, [], sup)
-	check_near(r.moment, 50.0, 0.01, "wL²/8 for its own weight")
+	var r := _beam(2.0, 0.0, [Vector2(0.0, 1000.0)], sup)
+	check_near(r[0], 500.0, 0.01, "PL/4 for a point load mid-span")
+	check_near(r[2][0] + r[2][1], 1000.0, 0.01, "reactions carry the load")
+	r = _beam(2.0, 200.0, [], sup)
+	check_near(r[0], 50.0, 0.01, "wL²/8 for its own weight")
+	check_near(r[1], 0.0, 0.01, "at the middle")
+	r = _beam(2.0, 0.0, [Vector2(0.5, 100.0)], sup)
+	check_near(r[2][1], 75.0, 0.01, "the nearer post takes the more of it")
 	var one: Array[float] = [-1.0]
-	r = StructuralAnalysis.beam(2.0, 0.0, [[1.0, 100.0]], one)
-	check_near(r.moment, 200.0, 0.01, "a cantilever: load times reach")
-	check_near(r.reactions[0], 100.0, 0.01, "one support takes it all")
+	r = _beam(2.0, 0.0, [Vector2(1.0, 100.0)], one)
+	check_near(r[0], 200.0, 0.01, "a cantilever: load times reach")
+	check_near(r[2][0], 100.0, 0.01, "one support takes it all")
 
 
 func test_as_built_it_all_stands() -> void:
@@ -258,129 +285,74 @@ func test_what_the_analysis_keeps_gives_the_same_answer() -> void:
 		await physics_frames(1)
 
 
-## What a member was handed from above is kept packed (#2209: 24 bytes a load where an Array's three
-## values were 72): it reads back to the bit as it was put in, a contributor's loads together, and one
-## contributor's come off its support's list without the others'.
+## What a member was handed from above reads back as it was put in (#2209: 24 bytes a load): who, where and
+## how much. A contributor's number is its row in the support graph, with no table of the analysis's own; one the
+## graph doesn't hold (a cut's new end) gets a number past the rows, the same each time it's asked.
 func test_loads_from_above_read_back_as_they_went_in() -> void:
-	var a := StructuralAnalysis.new()
-	var who: Array[StringName] = [&"t/joist_a", &"t/joist_a", &"t/joist_b", &"t/board", &"t/board", &"t/board"]
-	var put := []
-	for i in who.size():
-		var r := LoadRecord.new()
-		r.member_id = who[i]
-		var at := Vector3(1.0 / 3.0 + i, -0.1 * i, 7.25 + 1.0 / (i + 7.0))
-		var newtons := 1234.56789012345 * (i + 1) + 1.0 / 3.0
-		a._deliver(r, &"t/beam", at, newtons)
-		put.append([who[i], at, newtons])
-	var list: PackedByteArray = a.received_by(&"t/beam")
-	check_eq(list.size(), who.size() * StructuralAnalysis._LOAD, "a load is %d bytes" % StructuralAnalysis._LOAD)
-	var same := true
-	for i in put.size():
-		var k := i * StructuralAnalysis._LOAD
-		var at := Vector3(list.decode_float(k + 4), list.decode_float(k + 8), list.decode_float(k + 12))
-		same = same and a._ids[list.decode_s32(k)] == put[i][0] and at == put[i][1] and list.decode_double(k + 16) == put[i][2]
-	check(same, "who, where and how much read back as they were put in")
-	var less := StructuralAnalysis._take_back(list, int(a._number[&"t/joist_b"]))
-	check_eq(less.size(), 5 * StructuralAnalysis._LOAD, "one contributor's load comes off")
-	check(less.slice(0, 2 * StructuralAnalysis._LOAD) == list.slice(0, 2 * StructuralAnalysis._LOAD)
-			and less.slice(2 * StructuralAnalysis._LOAD) == list.slice(3 * StructuralAnalysis._LOAD), "the others' are left as they were, in their order")
-	less = StructuralAnalysis._take_back(less, int(a._number[&"t/board"]))
-	check_eq(less.size(), 2 * StructuralAnalysis._LOAD, "a contributor's three loads come off together")
-	check_eq(StructuralAnalysis._take_back(less, 99).size(), less.size(), "one that handed nothing down takes nothing off")
-	# A contributor's number is its row in the support graph, with no table of the analysis's own; one
-	# the graph doesn't hold gets a number past the rows, and one whose record has lost its row keeps its number.
-	var b := StructuralAnalysis.new()
-	b._rows = [&"t/post", &"t/joist_a", &"t/joist_b"] as Array[StringName]
-	var in_graph := LoadRecord.new()
-	in_graph.member_id = &"t/joist_b"
-	in_graph.row = 2
-	var a_cut_end := LoadRecord.new()
-	a_cut_end.member_id = &"t/joist_a#1"
-	b._deliver(in_graph, &"t/beam", Vector3.ONE, 10.0)
-	b._deliver(a_cut_end, &"t/beam", Vector3.ONE, 20.0)
-	var both: PackedByteArray = b.received_by(&"t/beam")
-	check_eq(both.decode_s32(0), 2, "a member in the graph is numbered by its row")
-	check_eq(b._number.size(), 1, "and only the one the graph doesn't hold is in the analysis's own table")
-	check_eq(both.decode_s32(StructuralAnalysis._LOAD), 3, "which gets the next number past the rows")
-	check_eq(b._ids[3 - b._rows.size()], &"t/joist_a#1", "its id read back from it")
-	check_eq(b._number_of(a_cut_end, false), 3, "the same number the next time")
-	in_graph.row = -1  # (links of its own since: its record has no row)
-	check_eq(b._number_of(in_graph, false), 2, "one whose record has lost its row keeps the number it had")
-	in_graph.row = 0  # (a row that isn't its own, were the graph another: looked up by its id)
-	check_eq(b._number_of(in_graph, false), 2, "and a row that isn't its own isn't believed")
-	var nobody := LoadRecord.new()
-	nobody.member_id = &"t/never"
-	check_eq(b._number_of(nobody, false), -1, "one that has handed nothing down has no number")
-
-
-## What every member of the store was handed, id -> its loads.
-func _handed_down(a: StructuralAnalysis) -> Dictionary:
-	var out := {}
-	for m in store.get_members():
-		var got := a.received_by(m.member_id)
-		if not got.is_empty():
-			out[m.member_id] = got
-	return out
-
-
-## The loads handed down are one packed list a building (#2209), a support's packed as it's worked out;
-## what an update changes comes out of it, and goes back when it's packed again, to the byte. (The
-## script's own lists: the core's are held to the same in tests/test_native_loads.gd, #2324.)
-func test_the_loads_handed_down_are_one_packed_list() -> void:
-	_was_native = StructuralAnalysis.native
-	StructuralAnalysis.native = false
 	var a := store.start_analysis(true)
-	a.advance(a.left() / 2)
-	check(not a._received.is_empty(), "half way, the lists still being handed to are on their own")
 	a.advance(a.left())
-	check(a._received.is_empty(), "from the top, every support's list ends up packed")
-	var whole := _handed_down(a)
-	var bytes := 0
-	for id: StringName in whole:
-		bytes += StructuralAnalysis._HEAD + (whole[id] as PackedByteArray).size()
-	check(whole.size() > 100 and a._packed.size() == bytes, "and the packed list is those and nothing else")
-	# Broken into: what changes is taken out, packed again or not the same.
-	var boards := store.get_members().filter(func(m: StructureMember) -> bool: return m.kind == &"board" and not m.broken)
-	for k in 3:
-		store.break_member(boards[(k + 1) * boards.size() / 4])
+	check_eq(a._ids.size(), 0, "as built, every member's numbered by its row")
+	var checked := 0
+	var right := true
+	for m in store.get_members():
+		var total := m.weight(store.tuning) + m.extra_load
+		var list := a.received_by(m.member_id)
+		right = right and list.size() % StructuralAnalysis._LOAD == 0
+		for k in range(0, list.size(), StructuralAnalysis._LOAD):
+			var from := store.get_member(a._id_of(list.decode_s32(k)))
+			var at := Vector3(list.decode_float(k + 4), list.decode_float(k + 8), list.decode_float(k + 12))
+			right = right and from != null and m.member_id in from.rests_on() \
+					and at == from.bearing_points()[from.rests_on().find(m.member_id)]
+			total += list.decode_double(k + 16)
+			checked += 1
+		right = right and a.load_of(m.member_id) == total
+	check(right and checked > 300, "each load names a member that rests there, where it bears, and they add up to what comes down (%d loads)" % checked)
+	var joist := store.members_of_kind(&"joist")[0]
+	store.cut_member(joist, -0.2, 0.2, Vector3.ZERO)
+	store.settle()
 	a = store.last_analysis
-	check(a._dead > 0 and not a._received.is_empty(), "an update's lists are taken out of the packed one")
-	var both := false
-	for id: StringName in a._received:
-		var n := a._number_of_id(id)
-		both = both or (n >= 0 and a._at[n] >= 0)
-	check(not both, "each is in one place only")
-	var changed := _handed_down(a)
-	check(changed != whole, "(the loads have moved)")
-	a._repack()
-	check(a._dead == 0 and a._received.is_empty(), "packed again: nothing dead in it, nothing beside it")
-	check(_handed_down(a) == changed, "and every member's loads read back as they were")
-	# An update after it finds them where they are now: the same as one from the top.
-	store.break_member(boards[boards.size() / 3])
-	var now: Dictionary = store.last_analysis.load
-	var top: Dictionary = StructuralAnalysis.new(store.tuning).analyse(store).load
-	var worst := 0.0
-	for id: StringName in top:
-		worst = maxf(worst, absf(float(now.get(id, INF)) - float(top[id])))
-	check(now.size() == top.size() and worst < 0.01, "an update after it gives the loads from the top (%.6f N apart at most)" % worst)
+	check(a._ids.size() > 0 and a._rows.size() < store.get_members().size(), "a cut's ends aren't in the graph (%d)" % a._ids.size())
+	for k in a._ids.size():
+		check_eq(a._number_of_id(a._ids[k]), a._rows.size() + k, "%s's number is past the rows, and its own" % a._ids[k])
+		check_eq(a._id_of(a._rows.size() + k), a._ids[k], "its id read back from it")
+	check_eq(a._number_of_id(&"t/never"), -1, "one that has handed nothing down has no number")
+	check(a.load_of(&"t/never") == 0.0 and a.utilisation_of(&"t/never", -1.0) == -1.0 and a.mode_of(&"t/never") == &""
+			and a.received_by(&"t/never").is_empty(), "and nothing's known of it")
 
 
-## A support handed more after its list was packed (one an update doesn't work out: `stop`'s) has both.
+## A support handed more after its list was packed (one on a rung with what it holds up, or under a member of an
+## update's `stop`) has both, in the order they came, and an update takes one contributor's off it and no other's.
 func test_a_support_handed_more_once_its_packed() -> void:
-	var a := StructuralAnalysis.new()
-	a._rows = [&"t/post", &"t/joist"] as Array[StringName]
-	a._room(1)
-	var r := LoadRecord.new()
-	r.member_id = &"t/joist"
-	r.row = 1
-	a._deliver(r, &"t/post", Vector3.ONE, 10.0)
-	a._pack(0, a._received[&"t/post"])
-	a._received.erase(&"t/post")
-	a._deliver(r, &"t/post", Vector3.ZERO, 20.0)
-	var list := a.received_by(&"t/post")
-	check(list.size() == 2 * StructuralAnalysis._LOAD and list.decode_double(16) == 10.0
-			and list.decode_double(StructuralAnalysis._LOAD + 16) == 20.0, "both, in the order they came")
-	a._in_one_place()  # (as an update begins)
-	check(a._handed(&"t/post") == list and a._at[0] == -1, "taken out to be changed, it's all of them, and out of the packed list")
-	check_eq(a.received_by(&"t/post"), list, "read the same after")
-	check(a._handed(&"t/joist").is_empty(), "nothing on the joist")
+	var core: Object = ClassDB.instantiate(&"LoadCore")
+	var none := PackedInt32Array()
+	# Numbers: 0 the post, worked out between the two that stand on it, 1 and 2.
+	var hand := func(i: int, n: int, newtons: float) -> void:
+		var on := none if n == 0 else PackedInt32Array([0])
+		var at := PackedVector3Array() if n == 0 else PackedVector3Array([Vector3(n, 1.0 / 3.0, -0.1)])
+		core.take(i, n, StructuralAnalysis.F_UPRIGHT | (StructuralAnalysis.F_GROUNDED if n == 0 else 0),
+				PackedFloat64Array([newtons, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]), Vector3.ZERO, Vector3.ZERO, PackedVector2Array(), on, at,
+				PackedFloat64Array() if n == 0 else PackedFloat64Array([NAN, NAN]), none)
+	core.begin(3)
+	core.start_run(3, 1.0, 1.0)
+	hand.call(0, 1, 1234.56789012345 + 1.0 / 3.0)
+	hand.call(1, 0, 0.0)
+	hand.call(2, 2, 20.0)
+	core.advance(3)
+	var list: PackedByteArray = core.list(0)
+	check(list.size() == 2 * StructuralAnalysis._LOAD and list.decode_s32(0) == 1 and list.decode_double(16) == 1234.56789012345 + 1.0 / 3.0
+			and list.decode_s32(StructuralAnalysis._LOAD) == 2 and list.decode_double(StructuralAnalysis._LOAD + 16) == 20.0,
+			"both, in the order they came")
+	check(Vector3(list.decode_float(4), list.decode_float(8), list.decode_float(12)) == Vector3(1.0, 1.0 / 3.0, -0.1), "where, to the bit")
+	# The first of them lighter: its own comes off and goes on anew, the other's left as it was.
+	core.updating()
+	for n: int in [1, 0]:
+		core.forget(n, n == 0)
+	core.start_run(2, 1.0, 1.0)
+	hand.call(0, 1, 5.0)
+	hand.call(1, 0, 0.0)
+	core.advance(2)
+	var now: PackedByteArray = core.list(0)
+	check(now.size() == list.size() and now.slice(0, StructuralAnalysis._LOAD) == list.slice(StructuralAnalysis._LOAD)
+			and now.decode_s32(StructuralAnalysis._LOAD) == 1 and now.decode_double(StructuralAnalysis._LOAD + 16) == 5.0,
+			"an update takes its own off and puts it back, and leaves the other's")
+	check(core.load_at(0) == 25.0 and core.ground() == 25.0, "and the post carries the two")

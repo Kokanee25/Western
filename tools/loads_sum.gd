@@ -6,6 +6,7 @@ extends SceneTree
 ## on main and on a branch and compare the two files (the time and the members made aside): a change to
 ## what the analysis reads must leave every other number as it was. A building a run (`--only`): how many
 ## of a building's members can rest depends a little on what was built before it in the same game.
+## `--only=wall_panel`: the masonry wall, laid from three seeds (#2330: its analysis is the core's too).
 ##
 ##   godot --headless --fixed-fps 60 -s res://tools/loads_sum.gd -- [--only=barber,hotel] [--out=build/loads_sum.txt]
 ##   for b in config/buildings/*.json; do n=$(basename $b .json); godot --headless --fixed-fps 60 \
@@ -46,6 +47,12 @@ func _run() -> void:
 		lines.append_array(got)
 		for i in 2:
 			await physics_frame
+	for piece: String in lib.MASONRY:
+		if only.is_empty() or piece in only:
+			var got: Array[String] = await lib.run_masonry(world, piece)
+			for l in got:
+				print(l)
+			lines.append_array(got)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var out := FileAccess.open(path, FileAccess.WRITE)
 	out.store_string("\n".join(lines) + "\n")
