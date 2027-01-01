@@ -32,7 +32,7 @@ session; no history (`docs/status/`). Under 10 KB.
   The jail lock on E (`jail.lock_needs_e`).
   **The stand-off** (#1887, `standoff` data): with the badge Joe walks you in and calls Kett out; held (T's "Easy.", E by
   him, between them) the crew break it; let go, one shot at Kett (`CompanionBrain.fury`); no badge, "Creep in". PROPOSED.
-  Open: the doorway W-stick, Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: #2075,
+  Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: #2075,
   the brow line, kick flicker, wall kicks, stacked lines, Joe shooting downed men.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
@@ -113,7 +113,7 @@ session; no history (`docs/status/`). Under 10 KB.
   tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); no lambda in a static table (aborts at quit).
-- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN` (#2014). **Drawn smoke** (#1326): red if a slow runner's valley would pass 800 s.
+- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN` (#2014). Drawn smoke: #1326.
 
 ## Traps
 - A fall that changes with test order: Jolt's history (#1357, #1755); a test puts you in it held (#2146).
