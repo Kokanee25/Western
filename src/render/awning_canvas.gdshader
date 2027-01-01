@@ -143,7 +143,7 @@ void fragment() {
 				} else if (d < px) {
 					shade *= 1.0 - 0.8 * cover;  // (smaller than a pixel: a dark speck, never a shimmer)
 				}
-				shade *= mix(0.42, 1.0, smoothstep(fray, fray + 0.003, d));
+				shade *= mix(0.3, 1.0, smoothstep(fray, fray + 0.0075, d));
 				pale = max(pale, (1.0 - smoothstep(fray + 0.002, fray + 0.007, d)) * smoothstep(fray, fray + 0.003, d));
 				float drawn = 1.0 - smoothstep(h.z, h.z + 0.019, d);
 				shade *= 1.0 - 0.34 * drawn * (0.5 + 0.5 * sin(ang * 7.0 + spun));
@@ -192,7 +192,7 @@ void fragment() {
 	float weave = (sin(wv.x * 6.2832) * sin(wv.y * 6.2832)) * near;
 	c *= 1.0 + 0.07 * weave;
 	c = mix(c, c * vec3(0.62, 0.4, 0.24), 0.75 * rust);
-	c = mix(c, vec3(0.8, 0.76, 0.66), 0.7 * pale);
+	c = mix(c, vec3(0.66, 0.62, 0.53), 0.45 * pale);
 	c *= 1.0 - 0.14 * doubled - 0.3 * stitch;
 	c *= shade;
 	// Scorched brown, then black toward the burnt edge.
