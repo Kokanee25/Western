@@ -568,7 +568,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 		in_set.append(id)
 		rungs.append(m.stack_key if m != null else tab.stack_of(row))
 		on_ground.append(1 if (m.grounded if m != null else tab.grounded(row)) else 0)
-		numbers.append(link if link >= 0 else _number_of_id(id))
+		numbers.append(link if link >= 0 else _number_for(id))  # (a cut's new end gets its number here, whoever sums it)
 		if stop.has(id):
 			continue  # (what it rests on is taken out of the packed list as it's handed to: `_handed`)
 		if link >= 0:
