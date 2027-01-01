@@ -487,7 +487,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 			for n in m.touches():
 				if not _gone.has(n):
 					seeds[n] = true
-		else:
+		elif not _gone.has(id):  # (one found falling falls, whatever's changed about it since)
 			seeds[id] = true
 	if not dropped.is_empty():
 		falling.assign(falling.filter(func(id: StringName) -> bool: return not dropped.has(id)))
@@ -668,7 +668,11 @@ func _unheld(id: StringName, m: StructureMember, tab: MemberRows, g: SupportGrap
 func _look_up(d: StringName, nodes: Dictionary, tab: MemberRows, g: SupportGraph, seeds: Dictionary, queue: Array[StringName]) -> void:
 	var m: StructureMember = nodes.get(d)
 	if m != null and m.broken:
-		_went(d)  # broken behind the structure's back: gone all the same
+		_went(d)  # broken behind the structure's back: gone all the same, and so is what it did for the rest
+		queue.append(d)
+		for n in m.touches():
+			if not _gone.has(n):
+				seeds[n] = true
 	elif _unheld(d, m, tab, g):
 		_fall(d, seeds, queue)
 

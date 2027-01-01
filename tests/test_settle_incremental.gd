@@ -143,6 +143,14 @@ func test_a_carried_over_analysis_matches_one_from_the_top() -> void:
 		store.settle()
 		worked.append(store.last_analysis._sorted.size())
 		_same_as_full(store, "a board cut")
+	# A stud's head torn off (#2326): what leaned on it leans on its stump, and is summed so.
+	var torn := _find(store, "right/stud", &"stud")
+	check(torn != null, "a stud to tear")
+	if torn:
+		var stump: Array[StructureMember] = store.cut_member(torn, torn.length() * 0.5 - 0.6, torn.length() * 0.5)
+		check(stump.size() == 1 and not stump[0].holds_up().is_empty(), "its stump holds something up")
+		store.settle()
+		_same_as_full(store, "a stud's head torn off")
 	# A joist shot through: weaker, the same loads.
 	var joist := _find(store, "joist", &"joist")
 	check(joist != null, "a joist to hole")

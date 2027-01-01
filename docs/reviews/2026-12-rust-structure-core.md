@@ -150,7 +150,7 @@ limit and 549 with no load path, standing; saloon B's far corner leaves 117 and 
 end (tick 660, the queue idle): nothing looks at the building again until something marks it. The
 core copies the stop. Whether a collapse should run on until
 nothing is over is Sean's call (asked with the plan); it is the first thing a faster solver would pay
-for, since each round's cost is what the 64 guards.
+for, since each round's cost is what the 64 guards. (Sean's answer: it should; #2326 took the stop out.)
 
 ## The core's code, judged
 

@@ -3407,6 +3407,9 @@ func _relink(old: StructureMember, pieces: Array[StructureMember]) -> void:
 		for p in pieces:
 			_link(p, boxes[p], o, obox)
 			_link(o, obox, p, boxes[p])
+		# What it rests on has changed: its record's taken again (#2326: a joist left on its post's stub was worked
+		# out without it, and stood at three times its limit).
+		mark_dirty(o.member_id)
 	_by_stack.clear()
 
 
