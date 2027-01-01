@@ -566,13 +566,24 @@ func _chores_for(man: HumanBody, p: Dictionary, sp: Dictionary, doing := &"") ->
 	var pf := spot_point(sp)
 	var extra := spot_extras(sp)
 	var c := SpotChore.new(man, doing if SpotChore.KINDS.has(doing) else &"stand", pf[0], pf[1], extra)
-	if c.kind == &"sit":
-		var seat: KitProp = sp.get("_seat")
+	if c.kind == &"sit" or c.kind == &"doze":
+		var seat: KitProp = _street_seat(sp) if sp.has("seat_on") else sp.get("_seat")
 		if seat == null or not is_instance_valid(seat):
 			c = SpotChore.new(man, &"stand", pf[0], pf[1], extra)
 		else:
 			c.sit = SitChore.new(man, seat)
 	return [c]
+
+
+## The place on the street's own bench a spot names (`seat_on`: "<kit id>/<place id>", #2154: the bench before the
+## jail, art's dressing, built after the folk), or null.
+func _street_seat(sp: Dictionary) -> KitProp:
+	var want := String(sp.seat_on).split("/")
+	for s: Node in vf.get_tree().get_nodes_in_group(&"kit_seats"):
+		var k := s as KitPlace
+		if k != null and String(k.kit_id) == want[0] and String(k.place_id) == want[1]:
+			return k if not k.loose else null
+	return null
 
 
 ## His block's `do` now, at a spot (else `stand`).
@@ -598,6 +609,10 @@ func spot_extras(sp: Dictionary) -> Dictionary:
 		var top: Vector3 = (pf[0] as Vector3) + ahead.normalized() * float(sp.get("reach", 0.5))
 		top.y = top_point("bar", 0.0, [0.0, 0.0]).y
 		out["top"] = top
+	if sp.has("lot") and sp.has("top_at"):  # (what's before him to lean on or look into: [along, out, up off the walk], #2154)
+		var ta: Array = sp.top_at
+		out["top"] = lot_point(String(sp.lot), float(ta[0]), float(ta[1]), float(ta[2]))
+		out["into"] = out.top
 	if sp.has("lot") and sp.has("to"):
 		var to: Array = sp.to
 		out["to_at"] = lot_point(String(sp.lot), float(to[0]), float(to[1]), 0.05)

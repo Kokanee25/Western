@@ -33,6 +33,13 @@ extends RefCounted
 ##   both forearms on the bar, the glass turned in his fingers.
 ## - `work`: at the spot's `tool` (`anvil` the smith's hammer, `bench` the undertaker's plane: drawn
 ##   stand-ins); breaks: inspecting it close, rubbing his shoulder, his brow wiped.
+## - `doze` (#2154): as `sit`, asleep: his chin on his chest, sunk to the side of the seat's end, breathing slow
+##   (meta `asleep`: Speech and his brain keep him quiet); breaks: a stir, a scratch, a settle. `rouse` wakes him a
+##   while (his head up, at whoever it was), `up_for` has him on his feet till they've gone by.
+## - `peer`: stood over something (`into`, a world point: the fire barrel's water), bent to look down in it; breaks:
+##   a look about, his hat pushed back, his brow wiped.
+## - `lean_on`: his hands on something before him (`top`: the coffin's lid), his weight on them; breaks: a look about,
+##   his knuckles rapped on it, a look down along it.
 
 ## Each kind's main doing, how long it runs (s, by seed), its breaks.
 const KINDS := {
@@ -45,6 +52,9 @@ const KINDS := {
 	&"talk": {"main": &"talk", "for": Vector2(6.0, 12.0), "breaks": [&"laugh", &"nod", &"look_away"]},
 	&"drink": {"main": &"drink", "for": Vector2(6.0, 12.0), "breaks": [&"look_about", &"forearms", &"turn_glass"]},
 	&"work": {"main": &"work", "for": Vector2(7.0, 13.0), "breaks": [&"inspect", &"rub_shoulder", &"wipe_brow"]},
+	&"doze": {"main": &"doze", "for": Vector2(9.0, 15.0), "breaks": [&"stir", &"scratch", &"settle"]},
+	&"peer": {"main": &"look_in", "for": Vector2(5.0, 9.0), "breaks": [&"look_about", &"hat_back", &"wipe_brow"]},
+	&"lean_on": {"main": &"hands_on", "for": Vector2(6.0, 12.0), "breaks": [&"look_about", &"rap", &"look_along"]},
 }
 ## How long a break runs (s, by seed).
 const BREAK_FOR := Vector2(2.2, 4.5)
@@ -187,11 +197,15 @@ func step_chore(delta: float, free: bool) -> bool:
 		_life = man.get_node_or_null(^"FaceLife") as FaceLife
 		_speech = man.get_node_or_null(^"FaceSpeech") as FaceSpeech
 		_brain = man.get_node_or_null(^"Brain") as CivilianBrain
+	if _awake_s > 0.0:
+		_awake_s -= delta
+	if _up_s > 0.0:
+		return _stood_up(delta, free)
 	if not free or not wanted or man.limp or man.prone or not man.physiology.is_conscious() or man.grab_side() != "" \
 			or _sent_elsewhere():
 		stop()
 		return false
-	if kind == &"sit":
+	if kind == &"sit" or kind == &"doze":
 		# Only from beside the seat and level with it: from the street below a raised walk SitChore's
 		# straight walk would take him under its boards (the playtest's loudmouth); his brain's route
 		# brings him up first.
@@ -242,6 +256,9 @@ func stop() -> void:
 	if not _on:
 		return
 	_on = false
+	_laps = -1
+	_lap_k = 0.0
+	_asleep(false)
 	_drop()
 	for k: StringName in _keys:
 		man.pose_offsets.erase(k)
@@ -260,6 +277,15 @@ func leave() -> void:
 		if is_instance_valid(s):
 			s.queue_free()
 	_sacks.clear()
+
+
+## His hands sat: how far along his thigh, how far over its bone (m), and how far before the seat a table's top is (m).
+const LAP_AT := 0.6
+const LAP_UP := 0.085
+const TABLE_AT := 0.6
+## 1: no table before him; -1: not looked since he sat.
+var _laps := -1
+var _lap_k := 0.0
 
 
 # --- The loop ------------------------------------------------------------------------------------
@@ -330,6 +356,12 @@ func _do(delta: float) -> void:
 			_drink(delta)
 		&"work":
 			_work(delta)
+		&"doze":
+			_doze(delta)
+		&"peer":
+			_peer(delta)
+		&"lean_on":
+			_lean_on(delta)
 
 
 func _stand(_delta: float) -> void:
@@ -386,7 +418,36 @@ func _lean(_delta: float) -> void:
 			_offset(&"head", Vector3(0, 6.0 * sin(_t * 0.2), 0))
 
 
-func _sit(_delta: float) -> void:
+## Sat with no table before him, his hands on his thighs (#2154): the pose sat has them on a table's top,
+## and on a bench they hung in the air. (A break's own reach, after it, wins.)
+func _lap(delta: float) -> void:
+	if _laps < 0:
+		_laps = 0 if _table_before() else 1
+	if _laps == 0:
+		return
+	_lap_k = minf(_lap_k + 2.0 * delta, 1.0)
+	for side: String in ["l", "r"]:
+		var hip := man.pivots.get(StringName("thigh_" + side)) as Node3D
+		var knee := man.pivots.get(StringName("shin_" + side)) as Node3D
+		if hip != null and knee != null:
+			_hand_w(side, hip.global_position.lerp(knee.global_position, LAP_AT) + Vector3.UP * LAP_UP, Vector3.UP, _lap_k)
+
+
+## Something with a top at his hands' height before his seat (one ray, as he sits down).
+func _table_before() -> bool:
+	if sit == null or not is_instance_valid(sit.chair) or not man.is_inside_tree() or not Engine.is_in_physics_frame():
+		return false
+	var at := sit.chair.seat_position()
+	var out := sit.chair.global_basis.z
+	out.y = 0.0
+	var over := at + out.normalized() * TABLE_AT
+	var ray := PhysicsRayQueryParameters3D.create(over + Vector3.UP * 0.6, over + Vector3.UP * 0.12, Layers.WORLD)
+	return not World.space(man).intersect_ray(ray).is_empty()
+
+
+func _sit(delta: float) -> void:
+	if doing != &"elbows":
+		_lap(delta)
 	match doing:
 		&"elbows":
 			man.set_pose(&"sit_lean")
@@ -745,6 +806,134 @@ func _shake_rug() -> void:
 	var b := Basis.looking_at(Vector3.DOWN.lerp(fwd, 0.35 + 0.1 * s).normalized(), fwd)
 	_tool.global_transform = Transform3D(b, at + Vector3.DOWN * 0.42 + fwd * 0.08)
 	_tool.visible = true
+
+
+# --- Asleep on a bench, over a barrel, on a lid (#2154) ----------------------------------------------
+
+var _awake_s := 0.0
+var _up_s := 0.0
+var _at_whom: Node3D
+
+
+## Woken by `who` for `seconds`: his head up and at them, then down again.
+func rouse(who: Node3D, seconds: float) -> void:
+	_awake_s = seconds
+	_at_whom = who
+	_asleep(false)
+
+
+## On his feet for `who` (the sheriff), and stood till `seconds` after he was last told so.
+func up_for(who: Node3D, seconds: float) -> void:
+	_up_s = seconds
+	_at_whom = who
+
+
+func asleep() -> bool:
+	return man != null and man.has_meta(&"asleep")
+
+
+func _asleep(on: bool) -> void:
+	if man == null or not is_instance_valid(man) or on == man.has_meta(&"asleep"):
+		return
+	if on:
+		man.set_meta(&"asleep", true)
+	else:
+		man.remove_meta(&"asleep")
+
+
+func _stood_up(delta: float, free: bool) -> bool:
+	if _on:
+		stop()
+	if sit != null and sit.busy():
+		Seating.stand_up(man, sit.chair)
+	if not wanted or man.limp:
+		_up_s = 0.0
+		return false
+	_up_s -= delta
+	if not free:
+		return false  # (a look round, a word: his brain has him, on his feet still)
+	man.set_pose(&"stand")
+	if _at_whom != null and is_instance_valid(_at_whom):
+		_face(_at_whom.global_position + Vector3.UP * 1.5)
+		_watch(_at_whom.global_position + Vector3.UP * 1.6)
+	return true
+
+
+func _doze(delta: float) -> void:
+	_lap(delta)
+	if _awake_s > 0.0:
+		_offset(&"chest", Vector3(-2.0, 0, 0))
+		if _at_whom != null and is_instance_valid(_at_whom):
+			_turn_head_to(_at_whom.global_position + Vector3.UP * 1.5)
+		return
+	_asleep(true)
+	# Breathing slow: some twelve a minute; sunk down and to the end of the seat, his chin on his chest.
+	var b := sin(_t * TAU / 5.0)
+	var sunk := 1.0
+	match doing:
+		&"stir":
+			sunk = 1.0 - 0.45 * _ease()
+			_offset(&"head", Vector3(-26.0 * sunk, 14.0 * _ease(), 9.0))
+		&"scratch":
+			var k := _ease()
+			_hand("r", Vector3(0.06, 1.0 + 0.02 * sin(_t * 12.0), -0.17), Vector3.FORWARD, k, 0.6)
+			_offset(&"head", Vector3(-30.0, 0, 9.0))
+		&"settle":
+			_offset(&"abdomen", Vector3(0, 0, -5.0 * _ease()))
+			_offset(&"head", Vector3(-32.0, -6.0 * _ease(), 9.0))
+		_:
+			_offset(&"head", Vector3(-32.0, 0, 9.0))
+	_offset(&"chest", Vector3(-11.0 * sunk - 1.5 * b, 0, 7.0))
+
+
+func _peer(_delta: float) -> void:
+	man.set_pose(&"stand")
+	var into: Vector3 = spot.get("into", post + _forward() * 0.6 + Vector3.UP * 0.5)
+	_face(Vector3(into.x, man.global_position.y + 1.4, into.z))
+	match doing:
+		&"look_about":
+			_look_about(1.0)
+		&"hat_back":
+			var k := _ease()
+			_hand("r", Vector3(0.02, 1.72, -0.13), Vector3.FORWARD, k, 0.6)
+		&"wipe_brow":
+			_wipe_brow()
+		_:
+			if _t < 0.02:
+				strokes += 1
+			var k := minf(_t / 0.9, 1.0)
+			_offset(&"abdomen", Vector3(-10.0 * k, 0, 0))
+			_offset(&"chest", Vector3(-14.0 * k, 0, 0))
+			_offset(&"head", Vector3(-24.0 * k, 5.0 * sin(_t * 0.8), 0))
+			_watch(into)
+
+
+func _lean_on(_delta: float) -> void:
+	man.set_pose(&"stand")
+	_face(faces)
+	var fwd := _forward()
+	var right := _right()
+	var top: Vector3 = spot.get("top", man.global_transform * Vector3(0, 1.0, -0.5))
+	# On the thing itself, just over its near edge, as far as his arms go bent over it.
+	var off := clampf((top - man.global_position).dot(fwd) - 0.08, 0.36, 0.6)
+	var at := Vector3(man.global_position.x, top.y + 0.02, man.global_position.z) + fwd * off
+	_offset(&"abdomen", Vector3(-10.0, 0, 2.0))
+	_offset(&"chest", Vector3(-10.0, 0, 0))
+	_hand_w("l", at - right * 0.24, Vector3.UP, 1.0, 0.5)
+	match doing:
+		&"rap":
+			var up := maxf(sin(_t * 11.0), 0.0) * 0.05 * _ease()
+			_hand_w("r", at + right * 0.18 + Vector3.UP * (0.03 + up), Vector3.UP, 1.0)
+			man.curl_hand("r", 0.9)
+			_offset(&"head", Vector3(-14.0, -6.0, 0))
+		&"look_along":
+			_hand_w("r", at + right * 0.24, Vector3.UP, 1.0)
+			_offset(&"head", Vector3(-20.0, 34.0 * sin(_t * 0.7), 0))
+		&"look_about":
+			_hand_w("r", at + right * 0.24, Vector3.UP, 1.0)
+			_look_about(1.0)
+		_:
+			_hand_w("r", at + right * 0.24, Vector3.UP, 1.0)
 
 
 # --- Hands --------------------------------------------------------------------------------------

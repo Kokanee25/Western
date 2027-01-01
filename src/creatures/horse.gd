@@ -63,6 +63,8 @@ var _head_bone := -1
 var _shy_t := -1.0
 var _shy_hard := 0.0
 var _shy_side := 1.0
+## Going somewhere on his own feet (HorseBolt, #2154): his legs are posed by it each frame, not the idle.
+var gait: HorseGait
 
 static var _materials := {}
 static var _info := {}
@@ -231,12 +233,16 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam != null and cam.global_position.distance_squared_to(global_position) > FAR * FAR:
 		step = POSE_STEP_FAR
-	if _shy_t >= 0.0 and step == POSE_STEP:
-		step = 0.0  # (starting, he's posed each frame)
+	if (_shy_t >= 0.0 or gait != null) and step == POSE_STEP:
+		step = 0.0  # (starting or going, he's posed each frame)
 	if _pose_clock < step:
 		return
 	var t := Prof.start()
-	animation.advance(_pose_clock)
+	if gait != null:
+		gait.pose(self)
+		_shy_t = -1.0
+	else:
+		animation.advance(_pose_clock)
 	if _shy_t >= 0.0:
 		_shy_pose(_pose_clock)
 	_pose_clock = 0.0
@@ -271,10 +277,7 @@ func _shy_pose(delta: float) -> void:
 	var up := smoothstep(0.0, 0.16, _shy_t) * (1.0 - smoothstep(0.9, SHY_S, _shy_t)) * _shy_hard
 	var jig := sin(_shy_t * 17.0) * exp(-_shy_t * 2.4) * _shy_hard
 	var back := up * 0.16
-	var body := skeleton.find_bone("body")
-	skeleton.set_bone_pose_position(body, skeleton.get_bone_pose_position(body)
-			+ skeleton.get_bone_global_pose(skeleton.get_bone_parent(body)).basis.inverse() * (_sk_xf.basis.inverse()
-			* Vector3(back, -0.05 * up, 0.07 * up * _shy_side)))
+	shift_body(Vector3(back, -0.05 * up, 0.07 * up * _shy_side))
 	_turn("body", Vector3.BACK, -0.07 * up)
 	for b: String in ["neck1", "neck2", "neck3"]:
 		_turn(b, Vector3.BACK, -0.17 * up)
@@ -290,6 +293,27 @@ func _shy_pose(delta: float) -> void:
 	_turn("upperarm.R", Vector3.BACK, 0.35 * r)
 	_turn("forearm.R", Vector3.BACK, -0.75 * r)
 	_turn("tail1", Vector3.BACK, 0.35 * up)
+
+
+## His barrel moved by `by` (the horse's space) from where it is.
+func shift_body(by: Vector3) -> void:
+	move_bone("body", by)
+
+
+## A bone moved over by `by` (the horse's space), what hangs from it with it.
+func move_bone(bone: String, by: Vector3) -> void:
+	var b := skeleton.find_bone(bone)
+	skeleton.set_bone_pose_position(b, skeleton.get_bone_pose_position(b)
+			+ skeleton.get_bone_global_pose(skeleton.get_bone_parent(b)).basis.inverse() * (_sk_xf.basis.inverse() * by))
+
+
+## A bone's head as it's posed now (the horse's space).
+func bone_at(bone: String) -> Vector3:
+	return _sk_xf * skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
+
+
+func turn_bone(bone: String, axis: Vector3, a: float) -> void:
+	_turn(bone, axis, a)
 
 
 ## `bone` turned by `a` about `axis` (the horse's space) where it is now.
@@ -309,7 +333,9 @@ func tie_to(point: Vector3) -> void:
 	tie_point = point
 	if parts.has(&"reins"):
 		(parts[&"reins"] as MeshInstance3D).visible = false
-	if _reins == null:
+	if _reins != null:
+		_reins.visible = true
+	else:
 		_rein_mesh = ImmediateMesh.new()
 		_reins = MeshInstance3D.new()
 		_reins.name = "TiedReins"
@@ -322,6 +348,15 @@ func tie_to(point: Vector3) -> void:
 		_reins.visibility_range_end = FAR * 1.5
 		add_child(_reins)
 	_draw_reins()
+
+
+## Untied, or what he was tied to is gone: his reins are his own again.
+func untie() -> void:
+	tied = false
+	if _reins != null:
+		_reins.visible = false
+	if parts.has(&"reins"):
+		(parts[&"reins"] as MeshInstance3D).visible = true
 
 
 ## Where the bit's rings are now (global): the ends of his reins.

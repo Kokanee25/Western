@@ -218,6 +218,14 @@
    "bible": "docs/briefs/strangers-in-town.md; the cards in config/strangers.json",
    "brief": "Twenties to forties, drifted cattle-town men; easy and pleasant until they aren't. Never hurried.",
    "voice": null
+  },
+  {
+   "id": "baker",
+   "name": "The baker",
+   "called": "Petersen",
+   "bible": "docs/story/people.json `baker`",
+   "brief": "Forty, a Dane from Jutland; careful English, a little stiff; says a thing plainly and then says it has been said.",
+   "voice": null
   }
  ],
  "scenes": [
@@ -40944,6 +40952,335 @@
       }
      ],
      "added": "2026-12-24 (#2233)",
+     "takes": []
+    }
+   ]
+  },
+  {
+   "id": "quirk",
+   "title": "Main Street's quirks (#2154)",
+   "when": "Any day: what's wrong with the street, and who's lived with it",
+   "built": true,
+   "reads": "TownQuirks and PaydayRails (src/people/), by TownBarks `on` \"quirk.<what>\"; each line's `needs` asks `quirk` (TownQuirks.holds): the thing's still so as he opens his mouth. The plan's own lines (docs/briefs/buildings/main-street-plan.md, Quirks) as written there; the rest PROPOSED.",
+   "setting": "Main Street: before the bakery, the saloon's rail, the jail's bench, the undertaker's, the store's dock.",
+   "lines": [
+    {
+     "id": "quirk.barrel.full",
+     "speaker": "baker",
+     "trigger": "Somebody's looked in his fire barrel (it's half full)",
+     "when": "any",
+     "if": {
+      "on": "quirk.barrel"
+     },
+     "condition": "",
+     "delivery": "Plainly, from his door; it has been said.",
+     "needs": {
+      "quirk": "barrel_low",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Full to the brim. I filled it Monday.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.barrel.which",
+     "speaker": "townsman",
+     "trigger": "The baker's just said he filled it Monday",
+     "when": "any",
+     "if": {
+      "on": "quirk.barrel.which",
+      "not_who": [
+       "baker"
+      ]
+     },
+     "condition": "",
+     "delivery": "Not unkind.",
+     "needs": {
+      "quirk": "barrel_low",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Which Monday?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.rail.gone",
+     "speaker": "townsman",
+     "trigger": "PROPOSED: his horse has gone off with the saloon's hitching rail; he's come out to the place",
+     "when": "any",
+     "if": {
+      "on": "quirk.rail.gone"
+     },
+     "condition": "",
+     "delivery": "Looking at the hole where the post was.",
+     "needs": {
+      "quirk": "horse_gone"
+     },
+     "words": [
+      {
+       "text": "That was my horse. That was the rail, too.",
+       "status": "new"
+      },
+      {
+       "text": "He was tied right here. Right here.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.rail.smith",
+     "speaker": "townsman",
+     "trigger": "The rail post's come up again",
+     "when": "any",
+     "if": {
+      "on": "quirk.rail",
+      "not_who": [
+       "smith"
+      ]
+     },
+     "condition": "",
+     "delivery": "To the man who's lost his horse.",
+     "needs": {
+      "quirk": "rail_rotten"
+     },
+     "words": [
+      {
+       "text": "The smith said Tuesday. He said Tuesday a month of Tuesdays.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.bench.taken",
+     "speaker": "town_drunk",
+     "trigger": "You've stood over him asleep on the jail's bench, the badge on",
+     "when": "any",
+     "if": {
+      "on": "quirk.bench",
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "condition": "",
+     "delivery": "One eye.",
+     "needs": {
+      "quirk": "sarge_on_bench"
+     },
+     "words": [
+      {
+       "text": "Bench is taken, Brevet.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.bench.taken.farmer",
+     "speaker": "town_drunk",
+     "trigger": "PROPOSED: the same before the badge",
+     "when": "any",
+     "if": {
+      "on": "quirk.bench"
+     },
+     "condition": "",
+     "delivery": "One eye.",
+     "needs": {
+      "quirk": "sarge_on_bench"
+     },
+     "words": [
+      {
+       "text": "Bench is taken, farmer.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.bench.sit",
+     "speaker": "town_drunk",
+     "trigger": "Somebody's sat down against him, in the middle",
+     "when": "any",
+     "if": {
+      "on": "quirk.bench.sit"
+     },
+     "condition": "",
+     "delivery": "Not moving over.",
+     "needs": {
+      "quirk": "bench_end_free"
+     },
+     "words": [
+      {
+       "text": "Sit at the other end or sit in the street.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.bench.tip",
+     "speaker": "town_drunk",
+     "trigger": "PROPOSED: the bench has gone over with them",
+     "when": "any",
+     "if": {
+      "on": "quirk.bench.tip"
+     },
+     "condition": "",
+     "delivery": "From the ground, with some satisfaction.",
+     "needs": {
+      "quirk": "bench_down"
+     },
+     "words": [
+      {
+       "text": "That's a county bench. They'd not buy it a brace, and now look.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.bench.tip.town",
+     "speaker": "townsman",
+     "trigger": "PROPOSED: the same, another man's",
+     "when": "any",
+     "if": {
+      "on": "quirk.bench.tip"
+     },
+     "condition": "",
+     "delivery": "Getting up.",
+     "needs": {
+      "quirk": "bench_down"
+     },
+     "words": [
+      {
+       "text": "One brace. That's all it ever wanted. One brace.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.coffin.size",
+     "speaker": "undertaker",
+     "trigger": "Somebody's stopped by the coffin out on its trestles, or leans on it",
+     "when": "any",
+     "if": {
+      "on": "quirk.coffin"
+     },
+     "condition": "",
+     "delivery": "Pleasantly. He means it.",
+     "needs": {
+      "quirk": "coffin_out",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Try it for size. No charge for trying.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.coffin.pine",
+     "speaker": "undertaker",
+     "trigger": "The same, another time that day",
+     "when": "any",
+     "if": {
+      "on": "quirk.coffin"
+     },
+     "condition": "",
+     "delivery": "As one might of flour.",
+     "needs": {
+      "quirk": "coffin_out",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Pine's cheaper this week.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.dock.post",
+     "speaker": "storekeeper",
+     "trigger": "A horse tied at his dock's post on a payday evening",
+     "when": "any",
+     "if": {
+      "on": "quirk.dock"
+     },
+     "condition": "",
+     "delivery": "To the horse; there's nobody else to say it to.",
+     "needs": {
+      "quirk": "horse_on_dock"
+     },
+     "words": [
+      {
+       "text": "Not on my dock post. Not again.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
+     "takes": []
+    },
+    {
+     "id": "quirk.dock.sweep",
+     "speaker": "storekeeper",
+     "trigger": "PROPOSED: Monday morning, sweeping what it left off his dock",
+     "when": "any",
+     "if": {
+      "on": "quirk.dock.sweep"
+     },
+     "condition": "",
+     "delivery": "Under his breath, to the broom.",
+     "needs": {
+      "quirk": "dock_fouled"
+     },
+     "words": [
+      {
+       "text": "God damn payday, and God damn every horse that ever came to it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-31 (#2154)",
      "takes": []
     }
    ]

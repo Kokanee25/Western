@@ -395,8 +395,8 @@ static func _why_not(speaker: Node, tier: int, key: String, opts: Dictionary) ->
 		if p != null:
 			if not p.alive:
 				return "dead"
-			if needs.get("awake", true) and not p.is_conscious():
-				return "out"
+			if needs.get("awake", true) and (not p.is_conscious() or man.has_meta(&"asleep")):
+				return "out"  # (cold, or asleep: a man dozing on a bench, SpotChore `doze`, #2154)
 			if needs.get("voice", true) and needs.get("awake", true) and not p.can_speak():
 				return "no_voice"
 	elif speaker is Node and not speaker.is_inside_tree():

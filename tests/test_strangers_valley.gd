@@ -91,7 +91,8 @@ func _leaning() -> bool:
 
 func _gone() -> bool:
 	_away()
-	return await _till(func() -> bool: return _st().visit.is_empty(), 90.0)
+	# (The whole evening and the walk out to their horses: ~88 s on main, ~92 s with #2154's street. It's that they go, not how fast.)
+	return await _till(func() -> bool: return _st().visit.is_empty(), 120.0)
 
 
 func _log(what: String) -> Array:

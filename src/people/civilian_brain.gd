@@ -313,7 +313,7 @@ func steady() -> bool:
 
 
 func may_speak() -> bool:
-	return body.physiology.is_conscious() and body.physiology.can_speak() and _hush <= 0.0
+	return body.physiology.is_conscious() and body.physiology.can_speak() and _hush <= 0.0 and not body.has_meta(&"asleep")
 
 
 ## Quiet for `seconds` from now (0: not; an act's beat: No Law's room going quiet after the shot,
@@ -1559,10 +1559,13 @@ func _show_step(delta: float) -> bool:
 	return true
 
 
-## Sat in a chair (a SitChore has him).
+## Sat in a chair (a SitChore has him, or a spot's: SpotChore `sit` and `doze`; #2154: a look round stood Sarge up).
 func _seated() -> bool:
 	for c: RefCounted in chores:
-		if c is SitChore and (c as SitChore).busy():
+		var s: SitChore = c as SitChore
+		if s == null and c is SpotChore:
+			s = (c as SpotChore).sit
+		if s != null and s.busy():
 			return true
 	return false
 

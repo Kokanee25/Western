@@ -31,6 +31,7 @@ of horse_shape.py, horse_ref.py and the pictures).
 5. A skeleton of 39 bones (spine, neck, head, ears, four legs to the hooves, a six-bone tail),
    skin weights by distance to each bone kept to its own part (ears, tail, each leg's side),
    smoothed over the mesh; the tack takes its weights from the bones it rides on.
+   Then run horse_weights.py on the glb: the tail off the hind legs, the legs' seams welded (#2154).
 6. The idle (horse_idle.py, 12 s at 15 fps): weight shifts between resting hinds, tail swishes,
    ear flicks, a head dip; hooves planted.
 7. Written to `<out>/horse.glb` (the armature "Horse" with meshes coat, coat_lod, saddle, blanket,

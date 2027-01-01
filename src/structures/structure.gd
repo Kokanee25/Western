@@ -408,6 +408,16 @@ func rebuild() -> void:
 	_batch_all()
 
 
+## Put up again as it was built, what had come off it cleared away (#2154: a hitching rail or a bench set right
+## while nobody's looking).
+func stand_again() -> void:
+	for rb in rubble:
+		if is_instance_valid(rb):
+			rb.queue_free()
+	rubble = []
+	rebuild()
+
+
 ## Anything to stand as it will be drawn before the batch is made (a building's doors, #1883).
 func _before_batch() -> void:
 	pass

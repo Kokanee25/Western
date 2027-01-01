@@ -376,6 +376,7 @@ func _change_water_step(delta: float) -> void:
 			return
 		var at := CivilianBrain.water_side(water, body.global_position)
 		if _walk(at, delta):
+			PropContents.fill_from(water, float(bucket.definition.get("litres", 9.0)))  # (an open barrel's is that much down, #2154)
 			bucket.fill()
 			changes += 1
 			_phase = 2

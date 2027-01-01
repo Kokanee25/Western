@@ -463,12 +463,14 @@ func test_a_town_day_saved_before_the_split_loads() -> void:
 	# #1430: what a load needs to go on as the day would have (the folk's clock and seed, the rounds, the talk
 	# sets, the news' dice and pacing, the barks' last minute, the drunk's day); an old save loads them fresh.
 	# badge (#2231): what the doctor's heard of the deputy; an old save's doctor has heard nothing.
-	var since := ["barks", "happen", "ran", "run_seed", "legs", "said_n", "said_by", "rng", "began", "last_said",
+	# quirks (#2154): the barrel filled after a fire, payday's droppings; an old save's street is swept.
+	var since := ["quirks", "barks", "happen", "ran", "run_seed", "legs", "said_n", "said_by", "rng", "began", "last_said",
 			"jibe_news_day", "met", "met_s", "away", "last_jibe_s", "badge"]
 	check(not now.has("barks") or (now.barks.get("by", {}) as Dictionary).is_empty(), "an old save's hearers heard nothing yet")
 	check(not now.has("happen") or ((now.happen.get("thieves", {}) as Dictionary).is_empty()
 			and (now.happen.get("history", []) as Array).is_empty()), "an old save has no happenings yet")
 	check(not now.has("badge") or (now.badge.get("heard", {}) as Dictionary).is_empty(), "an old save's doctor has heard nothing of you")
+	check(not now.has("quirks") or (now.quirks.payday.dung as Array).is_empty(), "an old save has nothing on its walks")
 	var keys := now.keys().filter(func(k): return not since.has(k))
 	keys.sort()
 	var old_keys := was.keys()
@@ -477,9 +479,9 @@ func test_a_town_day_saved_before_the_split_loads() -> void:
 	# (Where his sheet lies is his body's: the people section, not in this file, has it.)
 	# Men put in the roster after this file was made (#1850: day 1's foreman's man and the editor) aren't in
 	# it: an old save loads them as the roster has them.
-	# (#2206: and the nine payday men.)
+	# (#2206: and the nine payday men; #2154: the baker.)
 	var new_men := ["invite_man", "editor", "shift_boss", "hardware", "wagonwright", "swede", "night_miner", "section_hand",
-			"gallegos_son", "joiner", "bank_clerk"]
+			"gallegos_son", "joiner", "bank_clerk", "baker"]
 	_same(was, now, "the town's day", 1e-3, ["frame", "last_frame", "body", "laid"] + since + new_men)
 	check_eq(String(now.laid.barkeep.place), String(was.laid.barkeep.place), "laid out where he was")
 

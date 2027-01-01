@@ -155,6 +155,7 @@
     {"name": "footfall (#1760)", "paths": ["config/footfall.json"], "tests": ["test_footfall.gd", "@look"]},
     {"name": "sound", "paths": ["src/audio/**", "assets/audio/**", "config/sound.tres", "config/train_sound.tres"], "tests": ["@sound"]},
     {"name": "the train", "paths": ["src/train/**", "assets/train/**", "config/train.tres"], "tests": ["@train"]},
+    {"name": "Main Street's quirks (#2154)", "paths": ["config/quirks.json", "src/people/town_quirks.gd*", "src/people/payday_rails.gd*", "src/people/spot_chore.gd*", "src/creatures/horse_*.gd*", "src/structures/hitching_rail.gd*", "src/props/kit_place.gd*", "src/props/prop_contents.gd*", "assets/props/kit/fire_barrel.json", "assets/props/kit/jail_bench.json", "config/valley_street.json"], "tests": ["test_quirks.gd", "test_quirks_valley.gd"]},
     {"name": "the horse", "paths": ["src/creatures/**", "assets/creatures/**"], "tests": ["test_horse.gd", "test_ride_there.gd"]},
     {"name": "the save", "paths": ["src/save/**"], "tests": ["test_save_game.gd", "test_sleep.gd", "test_game_reset.gd"]},
     {"name": "debug", "paths": ["src/debug/**", "config/frame_budget.tres"], "tests": ["@debug"]},

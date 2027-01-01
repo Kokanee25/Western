@@ -20,6 +20,10 @@ extends Node3D
 ## - **What runs out** goes where the jet lands (a parabola off the hole at that speed) and out on
 ##   the bus every SPILL_EVERY (`Events.liquid_spilled`: the floor's marks take it up). Lamp oil
 ##   landing in flames catches (FireSystem.spill).
+## - **Open** (`contents.open`, #2154: a fire barrel): no lid on it, its top's seen (the child `Water`, at the
+##   level it stands at, under a `skin` of dust and dead flies if nobody's kept it), and a bucket dipped in it
+##   takes out what's there to take (`dip`, `fill_from`); it's one of the town's `water_source`s while there's
+##   enough in it to dip.
 ## - **Blown apart** (gone loose in more than one piece, or with a side gone): the lot at once.
 ##   Gone loose whole (thrown, tipped), the cask is shut: the liquid goes with it, its weight in
 ##   the body, and the holes leak from where they are now.
@@ -71,6 +75,13 @@ var _spill_t := 0.0
 var _frames := 0
 var _jets: MeshInstance3D
 var _rid_cache: Array[RID] = []
+## Open at the top: a man looks in it and dips from it. Its skin (`dust`: nobody's touched it in weeks), or "".
+var open := false
+var skin := ""
+## Less than this stands in it (m), and a bucket scrapes the bottom: nothing to dip.
+const DIP_DEEP := 0.08
+const FLIES := 16
+var _top: MeshInstance3D
 var _made_litres := 0.0  # what it held as made (a save keeps only a change from it)
 
 
@@ -91,7 +102,11 @@ static func make(p: KitProp) -> PropContents:
 	pc._tabulate()
 	pc.liquid = StringName(c.get("liquid", "water"))
 	pc.litres = pc.capacity if c.get("full", false) else minf(float(c.get("litres", 0.0)), pc.capacity)
+	if c.has("share"):
+		pc.litres = pc.capacity * float(c.share)
 	pc._made_litres = pc.litres
+	pc.open = bool(c.get("open", false))
+	pc.skin = String(c.get("skin", ""))
 	pc.flammable = bool(c.get("flammable", pc.liquid == &"lamp_oil"))
 	pc.colour = COLOURS.get(pc.liquid, pc.colour)
 	var col: Array = c.get("colour", [])
@@ -104,6 +119,132 @@ func _ready() -> void:
 	set_physics_process(false)  # nothing to do till it leaks
 	prop.member_hurt.connect(_on_damaged)  # (one for the prop, not one a member: gameplay's, #2209)
 	Events.member_broken.connect(_on_member_broken)
+	if open:
+		_make_top()
+
+
+# --- Open at the top (#2154) ------------------------------------------------------------------------
+
+## What stands in it above its bottom (m).
+func deep() -> float:
+	return level() - _from
+
+
+## `want` litres dipped out: what came up (none scraped off the bottom, or out of a cask gone over).
+func dip(want: float) -> float:
+	if not open or released or _in_body or prop.loose or deep() < DIP_DEEP:
+		return 0.0
+	var got := minf(want, litres - _litres_under(_from + DIP_DEEP * 0.5))
+	litres -= got
+	skin = ""  # (broken by the bucket)
+	_show_top()
+	return got
+
+
+## Filled (or let stand) to `l` litres, its top clear ("") or with a `top` skin on it.
+func set_litres(l: float, top := "") -> void:
+	litres = clampf(l, 0.0, capacity)
+	skin = top
+	_show_top()
+
+
+## A bucketful (`want` litres) from any of the town's waters: an open barrel gives what it has; a trough or a
+## well has always enough.
+static func fill_from(source: Node, want: float) -> float:
+	var kp := source as KitProp
+	return kp.contents.dip(want) if kp != null and kp.contents != null and kp.contents.open else want
+
+
+func _litres_under(y: float) -> float:
+	var u := clampf((y - _from) / maxf(_to - _from, 1e-4), 0.0, 1.0) * STEPS
+	var i := mini(int(u), STEPS - 1)
+	return lerpf(_below[i], _below[i + 1], u - i)
+
+
+## Its water as it's seen from above. (Named `Water`, as a trough's: what looks for a water source's top finds it.)
+func _make_top() -> void:
+	_top = MeshInstance3D.new()
+	_top.name = "Water"
+	_top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_top.visibility_range_end = 25.0  # (down in a barrel: nobody sees it from further)
+	prop.add_child(_top)
+	if skin != "":
+		var flies := MultiMeshInstance3D.new()
+		flies.name = "Flies"
+		flies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flies.visibility_range_end = 8.0
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		var fly := BoxMesh.new()
+		fly.size = Vector3(0.009, 0.003, 0.005)
+		var black := StandardMaterial3D.new()
+		black.albedo_color = Color(0.04, 0.035, 0.03)
+		black.roughness = 0.7
+		fly.material = black
+		mm.mesh = fly
+		mm.instance_count = FLIES
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(prop.structure_id)
+		for i in FLIES:
+			# Drifted to the side the wind sets, most of them.
+			var a := rng.randf_range(-1.2, 1.2) if i % 3 != 0 else rng.randf() * TAU
+			var r := _r_end * sqrt(rng.randf_range(0.2, 0.92))
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(cos(a) * r, 0.002, sin(a) * r)))
+		flies.multimesh = mm
+		_top.add_child(flies)
+	_show_top()
+
+
+## Its top where the level is now, dusty or clear; one of the town's waters while there's any to dip.
+func _show_top() -> void:
+	if _top == null or not is_instance_valid(_top):
+		return
+	var wet := litres > 0.0 and not released and not prop.loose
+	_top.visible = wet
+	if wet:
+		var disc := _top.mesh as CylinderMesh
+		if disc == null:
+			disc = CylinderMesh.new()
+			disc.height = 0.002
+			disc.radial_segments = 20
+			disc.rings = 0
+			_top.mesh = disc
+		disc.top_radius = radius_at(level()) - 0.004
+		disc.bottom_radius = disc.top_radius
+		_top.position = Vector3(0.0, level(), 0.0)
+		_top.material_override = _dusty() if skin != "" else WoodMaterials.water()
+		var flies := _top.get_node_or_null(^"Flies") as Node3D
+		if flies:
+			flies.visible = skin != ""
+	var gives := wet and deep() >= DIP_DEEP
+	if gives != prop.is_in_group(&"water_source"):
+		if gives:
+			prop.add_to_group(&"water_source")
+		else:
+			prop.remove_from_group(&"water_source")
+
+
+static var _dust: StandardMaterial3D
+
+
+## Street dust lying on still water: dull, the water dark through it where it's thin.
+static func _dusty() -> StandardMaterial3D:
+	if _dust == null:
+		_dust = StandardMaterial3D.new()
+		var n := FastNoiseLite.new()
+		n.seed = 2154
+		n.frequency = 0.035
+		var g := Gradient.new()
+		g.colors = PackedColorArray([Color(0.09, 0.08, 0.06), Color(0.3, 0.25, 0.18), Color(0.44, 0.37, 0.27)])
+		g.offsets = PackedFloat32Array([0.0, 0.42, 1.0])
+		var tex := NoiseTexture2D.new()
+		tex.width = 128
+		tex.height = 128
+		tex.noise = n
+		tex.color_ramp = g
+		_dust.albedo_texture = tex
+		_dust.roughness = 0.85
+	return _dust
 
 
 # --- Its level -----------------------------------------------------------------------------------
@@ -275,6 +416,7 @@ func _physics_process(delta: float) -> void:
 			_jets.visible = false
 		set_physics_process(false)
 		_flush()
+		_show_top()
 		return
 	if prop.loose and not _in_body:
 		release()
@@ -296,6 +438,8 @@ func _physics_process(delta: float) -> void:
 	spilled += out
 	if _in_body:
 		_body.mass = maxf(_body_kg + kg(), 0.1)
+	if open and _frames % 15 == 0:
+		_show_top()
 	_spill_t -= delta
 	if _spill_t <= 0.0:
 		_spill_t = SPILL_EVERY
@@ -386,6 +530,7 @@ func release() -> void:
 	_into_flames(floor_at)
 	spilled += litres
 	litres = 0.0
+	_show_top()
 
 
 ## The prop's gone loose: in one piece with its sides whole, the cask's shut and goes with it (its
@@ -393,6 +538,9 @@ func release() -> void:
 func on_loose(bodies: Array[RigidBody3D]) -> void:
 	_rid_cache.clear()
 	if released or litres <= 0.0:
+		return
+	if open:
+		release()  # (gone over with no lid on it: the lot)
 		return
 	var sides_gone := leaks.any(func(l: Dictionary) -> bool: return l.has("slot") or l.has("slot_area"))
 	var whole := bodies.filter(func(b: RigidBody3D) -> bool: return is_instance_valid(b) and b.mass > 1.0)
@@ -413,7 +561,7 @@ func on_loose(bodies: Array[RigidBody3D]) -> void:
 func to_dict() -> Dictionary:
 	if absf(_made_litres - litres) < 1e-4 and not released and spilled <= 0.0:
 		return {}
-	return {"litres": litres, "spilled": spilled, "released": released}
+	return {"litres": litres, "spilled": spilled, "released": released, "skin": skin} if open else {"litres": litres, "spilled": spilled, "released": released}
 
 
 ## A save put back (KitProp.from_dict, after its members and rubble are): what's left in it, and, the
@@ -423,12 +571,14 @@ func restore(d: Dictionary) -> void:
 	if not d.is_empty():
 		litres = float(d.get("litres", litres))
 		spilled = float(d.get("spilled", spilled))
+		skin = String(d.get("skin", skin))
 		if bool(d.get("released", false)):
 			released = true
 			litres = 0.0
 			set_physics_process(false)
 			if _jets:
 				_jets.visible = false
+	_show_top()
 	if released or litres <= 0.0 or not prop.loose or _in_body:
 		return
 	var whole := prop.rubble.filter(func(b: Variant) -> bool: return is_instance_valid(b) and (b as RigidBody3D).mass > 1.0)

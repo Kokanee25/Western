@@ -6,9 +6,9 @@ session; no history (`docs/status/`). Under 10 KB.
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
   start, each dawn and after a load (`--missions`; tests `Missions.forced`); a `chain` act's `near` place starts it again
-  as you come back (#1621: the hideout). Whole: `test_slice_whole*.gd`.
+  as you come back (#1621: the hideout).
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
-  Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
+  **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
   under the crosshair. Open: Earl on the floor; carry.street, morning.coat unwired.
 - **The calendar** (#1832; `Calendar`): day 1 Sat 24 June 1882, the real sun and moon; payday
@@ -32,16 +32,15 @@ session; no history (`docs/status/`). Under 10 KB.
   The jail lock on E (`jail.lock_needs_e`).
   **The stand-off** (#1887, `standoff` data): with the badge Joe walks you in and calls Kett out; held (T's "Easy.", E by
   him, between them) the crew break it; let go, one shot at Kett (`CompanionBrain.fury`); no badge, "Creep in". PROPOSED.
-  Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: #2075,
-  the brow line, kick flicker, wall kicks, stacked lines, Joe shooting downed men.
+  Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: #2075.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
   prisoner (meta `no_let_go`). Lines PROPOSED.
 - **Speech** (#2056; `Speech`, `SpeechWatch`, `config/speech.json`; LAYOUT "src/people"): every line goes through
   `Speech.say` (the gate: there, alive, awake, the line's `needs`; the director: scene > violence > your word >
-  happenings > ambient, a scene's cast the scene's). Needs in on every speaking path (data: `config/*_lines.json`,
-  `speech.json`; a wording's own: `Speech.true_wordings`); day one and direction are checked by their callers. The hideout's and funeral's cast: `Act.claim_cast`; Harlan's shouts: `PlayerWounds.own_say`.
+  happenings > ambient, a scene's cast the scene's). Needs on every speaking path (`config/*_lines.json`,
+  `speech.json`, `Speech.true_wordings`); day one and direction are checked by their callers. The hideout's and funeral's cast: `Act.claim_cast`; Harlan's shouts: `PlayerWounds.own_say`.
   **`knows`** (#2078, `test_speech_knows.gd`): a man says only what he saw, heard or was told (`TownNews.knows`,
   `Speech.tell`, an Act's `scene_knows`); SpeechWatch's `unknowing`. Left: fire, `react.looked_away.theft`,
   `room.sheriff_dead`, the sheriff's funeral. Traps: a new speaking path calls `Speech.say`
@@ -51,7 +50,6 @@ session; no history (`docs/status/`). Under 10 KB.
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
   Trap: they stand aside for a scene with a cast, No Law's first night and a sleep.
   Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
-- **Cards** (#1294, #1483): no tells, no draws.
 - **The manners list** (#1274, #2230; `TownManners`): what the house owes you waits for the barkeep (`_owe`); a gun out, a
   man held up (`rob`). Open: mud dormant in saloon B; row 10; a wreck counts only if he sees it. Trap: a man's `Blocker` isn't
   in `FireFlight.exclude`. Answers fit the deed (#1677).
@@ -60,6 +58,8 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: Z's pad button; stand-in men.
+- **Main Street's five quirks** (#2154; `TownQuirks`, `PaydayRails`, `config/quirks.json`; LAYOUT "src/people: the quirks"):
+  in. Open: no boys in the valley; the barrel after a fire (`fill_barrel`) waits for #1129; five lines PROPOSED; the baker a stand-in.
 - **Combat** (C1-C9): C1-C4 done; card #1460. Traps: `--jobs=3`; frames `--wallclock`. **Sixty people**: caps #1783.
   **Saloon B at night** (#2160): people ~3.1-4.6 of 4.0, "else" ~2 of 1.0 (light cut, #2169); `perf_bench --gate`.
 

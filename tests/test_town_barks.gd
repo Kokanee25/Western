@@ -21,7 +21,10 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	# Pushing by (#1939, PlayerGiveWay): the man nudged aside grumbles; again and again, it's rude.
 	"give_way.nudge", "give_way.rude",
 	# Put on the floor by fists (#2231): the room's word as he comes in the next day.
-	"room.beaten"]
+	"room.beaten",
+	# Main Street's quirks (#2154), TownQuirks' and PaydayRails'.
+	"quirk.barrel", "quirk.barrel.which", "quirk.rail", "quirk.rail.gone", "quirk.bench", "quirk.bench.sit",
+	"quirk.bench.tip", "quirk.coffin", "quirk.dock", "quirk.dock.sweep"]
 const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law", "laid_out", "laid_you_out", "saw", "not_who"]
 const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett.", "day1.", "badge.", "town."]
 

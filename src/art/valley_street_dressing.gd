@@ -160,6 +160,8 @@ func _collect_ways() -> void:
 				var sp: Variant = d[id]
 				if not sp is Dictionary or not (sp as Dictionary).has("lot") or not (sp as Dictionary).has("at"):
 					continue
+				if (sp as Dictionary).has("seat_on") or (sp as Dictionary).has("top_at"):
+					continue  # (a place on one of these things, or up against it, #2154: the thing isn't in its own way)
 				var lot_id := String(sp.lot)
 				if layout.lot(lot_id).is_empty():
 					continue
@@ -325,6 +327,9 @@ func _rail(e: Dictionary, lot_id: String) -> void:
 	var r := HitchingRail.new()
 	r.name = "Rail_%s_%d" % [lot_id, rails.size()]
 	r.length = length
+	if e.has("rot"):  # (#2154, gameplay's: a post rotted at the ground; an id of its own, for its save)
+		r.rot = e.rot
+		r.structure_id = StringName("street_rail_%s" % lot_id)
 	add_child(r)
 	r.global_transform = xf
 	rails.append(r)
@@ -446,6 +451,33 @@ func _tree(e: Dictionary, lot_id: String) -> void:
 	made.append({"what": StringName(e.tree), "at": xf.origin, "node": body})
 
 
+## Room for a horse stood at `xf`: clear of the ways, the things put down and every horse there (#2154: the late
+## men's horses on a payday, PaydayRails).
+func horse_fits(xf: Transform3D) -> bool:
+	if not clear_of_ways(HORSE_BOX, xf):
+		return false
+	var mine := _corners(HORSE_BOX, xf)
+	for other: Array in _placed:
+		if _overlap(mine, other[0]):
+			return false
+	for h in horses:
+		if is_instance_valid(h) and _overlap(mine, _corners(HORSE_BOX, h.global_transform)):
+			return false
+	return true
+
+
+## One more horse in the street, awake while he can be seen as the rest are; `drop_horse` takes him out.
+func add_horse(xf: Transform3D) -> Horse:
+	return _horse(xf)
+
+
+func drop_horse(h: Horse) -> void:
+	horses.erase(h)
+	made = made.filter(func(m: Dictionary) -> bool: return not is_same(m.node, h))
+	if is_instance_valid(h):
+		h.queue_free()
+
+
 func _horse(xf: Transform3D) -> Horse:
 	if not Horse.available():
 		return null
@@ -480,7 +512,7 @@ func _process(delta: float) -> void:
 func _wake(h: Horse, cam: Camera3D) -> void:
 	var at := h.global_position + Vector3.UP
 	var d := cam.global_position.distance_to(at)
-	var awake := d < HORSE_NEAR_M or (d < HORSE_AWAKE_M and cam.is_position_in_frustum(at))
+	var awake := h.gait != null or d < HORSE_NEAR_M or (d < HORSE_AWAKE_M and cam.is_position_in_frustum(at))
 	if awake != h.is_processing():
 		h.set_process(awake)
 		h.set_physics_process(awake)
