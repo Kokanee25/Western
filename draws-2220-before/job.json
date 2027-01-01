@@ -1,0 +1,14 @@
+{
+ "ok": false,
+ "started": "2027-01-01T23:09:35+00:00",
+ "month_spend_before": null,
+ "month_cap": 44.0,
+ "error": "Runpod's billing couldn't be read, so the month's spend is unknown: no pod started (try again later)",
+ "refused": "Runpod's billing couldn't be read, so the month's spend is unknown: no pod started (try again later)",
+ "run": "675",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/53211680475",
+ "branch": "claude/art-draw-calls",
+ "request": "requests/render/draws-2220-before.txt",
+ "sha": "7041e822e92ef05c72d30086037fad642387d730",
+ "published": "2027-01-01T23:09:37+00:00"
+}
