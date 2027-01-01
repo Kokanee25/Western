@@ -164,6 +164,8 @@ func step(b: Bullet, delta: float) -> void:
 		q.exclude = b.exclude
 		Prof.count(&"q_balls")
 		var hit := Structure.resolve(space.intersect_ray(q))  # (a resting building's board made again: #2200)
+		if not ThinCloth.all.is_empty():  # (#2312, art's: canvas it goes through on the way, holed)
+			_set_energy(b, maxf(b.energy() - ThinCloth.ball(b.position, to if hit.is_empty() else hit.position, b.diameter), 0.0))
 		if hit.is_empty():
 			b.position = to
 			remaining = 0.0

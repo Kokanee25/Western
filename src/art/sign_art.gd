@@ -129,3 +129,45 @@ static func hang(building: FalseFrontBuilding, sign: Node3D, text: String) -> bo
 	mi.global_transform = Transform3D(building.global_basis.rotated(building.global_basis.y.normalized(), PI),
 			building.to_global(Vector3(building.width * 0.5, centre_y, -0.075)))
 	return true
+
+
+static var _masks := {}
+
+
+## A line of type as a mask (white, its ink in the alpha) for a shader to paint with (#2312: an awning's words, in
+## the cloth's own shader): the type `size` texels, cut close, with its mipmaps. Drawn by the text server on the CPU,
+## so it's there headless too.
+static func type_mask(text: String, font: Font, size: int) -> Texture2D:
+	var key := "%s/%s/%d" % [text, font.resource_path, size]
+	if _masks.has(key):
+		return _masks[key]
+	var ts := TextServerManager.get_primary_interface()
+	var line := TextLine.new()
+	line.add_string(text, font, size)
+	var fix := Vector2i(size, 0)
+	var placed := []  # [the glyph's picture, where it goes (from the line's start, its baseline)]
+	var pen := 0.0
+	var box := Rect2()
+	for g: Dictionary in ts.shaped_text_get_glyphs(line.get_rid()):
+		var rid: RID = g.font_rid
+		if rid.is_valid() and int(g.index) != 0:
+			ts.font_render_glyph(rid, fix, g.index)
+			var sheet: int = ts.font_get_glyph_texture_idx(rid, fix, g.index)
+			var at := ts.font_get_glyph_uv_rect(rid, fix, g.index)
+			if sheet >= 0 and at.size.x >= 1.0:
+				var picture := ts.font_get_texture_image(rid, fix, sheet).get_region(Rect2i(at))
+				picture.convert(Image.FORMAT_LA8)
+				var to := Vector2(pen, 0.0) + (g.offset as Vector2) + ts.font_get_glyph_offset(rid, fix, g.index)
+				placed.append([picture, to])
+				box = Rect2(to, at.size) if placed.size() == 1 else box.merge(Rect2(to, at.size))
+		pen += float(g.advance)
+	if placed.is_empty():
+		_masks[key] = null
+		return null
+	var out := Image.create_empty(int(ceilf(box.size.x)) + 4, int(ceilf(box.size.y)) + 4, false, Image.FORMAT_LA8)
+	for e: Array in placed:
+		var picture: Image = e[0]
+		out.blend_rect(picture, Rect2i(Vector2i.ZERO, picture.get_size()), Vector2i(((e[1] as Vector2) - box.position).round()) + Vector2i(2, 2))
+	out.generate_mipmaps()
+	_masks[key] = ImageTexture.create_from_image(out)
+	return _masks[key]

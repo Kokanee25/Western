@@ -3924,7 +3924,8 @@ func to_dict() -> Dictionary:
 		if m.char_depth > 0.0 or m.wet > 0.0 or m.consumed or m.burning:
 			fire[String(m.member_id)] = [m.char_depth, m.wet, m.consumed, m.burning]
 	var out := {"id": String(structure_id), "broken": broken_ids, "holes": holes, "rubble": pieces, "cuts": cuts,
-			"fire": fire, "dents": Dents.state(self), "cracks": WoodFracture.state(self)}
+			"fire": fire, "dents": Dents.state(self), "cracks": WoodFracture.state(self),
+			"cloths": ThinCloth.state(self)}  # (#2312, art's: its awnings)
 	if get(&"loose") == true:
 		out["loose"] = true  # (a kit prop knocked over: KitProp.go_loose)
 	return out
@@ -3933,7 +3934,7 @@ func to_dict() -> Dictionary:
 ## Might anything have happened to it since it was built (one quick pass; `to_dict` and `untouched`
 ## say for sure)? A save asks every structure in the valley this, and most say no.
 func maybe_changed() -> bool:
-	if not rubble.is_empty() or get(&"loose") == true:
+	if not rubble.is_empty() or get(&"loose") == true or ThinCloth.changed(self):
 		return true
 	for m in _order:
 		if m.broken or m.consumed or m.burning or m.fire_slot >= 0 or m.char_depth > 0.0 or m.wet > 0.0 \
@@ -3944,7 +3945,7 @@ func maybe_changed() -> bool:
 
 ## Is `d` (`to_dict`'s) a structure as authored: nothing a save need keep?
 static func untouched(d: Dictionary) -> bool:
-	for k: String in ["broken", "holes", "rubble", "cuts", "fire", "dents", "cracks"]:
+	for k: String in ["broken", "holes", "rubble", "cuts", "fire", "dents", "cracks", "cloths"]:
 		if not (d.get(k, {}) as Variant).is_empty():
 			return false
 	return not d.has("loose")
@@ -4060,6 +4061,7 @@ func from_dict(d: Dictionary) -> int:
 		set(&"loose", true)
 	Dents.restore(self, d.get("dents", {}))
 	WoodFracture.restore(self, d.get("cracks", {}))
+	ThinCloth.restore(self, d.get("cloths", {}))  # (#2312, art's)
 	invalidate_analysis()
 	settle_soon()
 	# (`_drop` wakes what's near and wakes it again a frame on: laid back where they lay, asleep.)

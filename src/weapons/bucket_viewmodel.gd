@@ -216,6 +216,9 @@ static func _fly(space: PhysicsDirectSpaceState3D, from: Vector3, v: Vector3, ex
 		var q := PhysicsRayQueryParameters3D.create(p, next, Layers.WORLD | Layers.PEOPLE)
 		q.exclude = exclude
 		var hit := space.intersect_ray(q)
+		var on_cloth := ThinCloth.met(p, next if hit.is_empty() else hit.position)  # (#2312, art's: an awning stops it)
+		if on_cloth != Vector3.INF:
+			return on_cloth
 		if not hit.is_empty():
 			return hit.position
 		p = next
