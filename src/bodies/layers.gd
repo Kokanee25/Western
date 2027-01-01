@@ -63,3 +63,4 @@ const VIS_GLASS := 128
 ## A mesh in your hands: on VIS_HELD alone, off the world's layer that world decals paint (#669).
 static func hold(mi: MeshInstance3D) -> void:
 	mi.layers = (mi.layers & ~WORLD) | VIS_HELD
+	mi.ignore_occlusion_culling = true  # (#2220: a muzzle put through a wall is still in your hands)

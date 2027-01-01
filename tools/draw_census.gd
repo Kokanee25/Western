@@ -16,8 +16,8 @@ extends SceneTree
 ## name -> [hour, the building the numbers are in (its own space) or "" for the valley's metres with heights over
 ## the ground, eye, looking at, men put in the room (-1: --crowd's)].
 const PLACES := {
-	"spike": [21.5, "railroad_saloon", Vector3(5.3, 1.7, 8.3), Vector3(3.6, 1.2, 4.5), 0],
-	"spike_full": [21.5, "railroad_saloon", Vector3(5.3, 1.7, 8.3), Vector3(3.6, 1.2, 4.5), -1],
+	"spike": [21.5, "railroad_saloon", Vector3(5.3, 1.7, 7.9), Vector3(3.6, 1.2, 4.5), 0],
+	"spike_full": [21.5, "railroad_saloon", Vector3(5.3, 1.7, 7.9), Vector3(3.6, 1.2, 4.5), -1],
 	"bar_night": [21.5, "saloon", Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 0],
 	"occ_day": [14.0, "", Vector3(0.0, 1.7, 3.0), Vector3(12.0, 3.4, -10.0), 0],
 	"street_night": [21.5, "", Vector3(0.0, 1.7, 3.0), Vector3(60.0, 2.5, -3.0), 0],
@@ -50,6 +50,7 @@ var player: Node3D
 var ground: Node
 ## part -> [VisualInstance3D...] (`_sort_parts`)
 var sets := {}
+var _off := {}  # lights held without their shadow
 
 
 func _initialize() -> void:
@@ -140,7 +141,13 @@ func _run() -> void:
 		var fh := FileAccess.open(out, FileAccess.WRITE)
 		fh.store_string(JSON.stringify(report, " "))
 		fh.close()
+	await _after()
 	quit()
+
+
+## For a script that extends this one to ask more of the loaded valley (a working session's questions).
+func _after() -> void:
+	pass
 
 
 ## What else would be compiled: the probes' rooms in every material, the fog, the screen's passes, FSR2.
@@ -150,6 +157,9 @@ func _plain(main: Node) -> void:
 	var vp: SubViewport = main.get_node(^"GameViewport")
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.use_taa = false
+	# (the shadow maps small: a light still has its place in them, so the draws are the same, and a frame is not 3 s)
+	RenderingServer.directional_shadow_atlas_set_size(256, true)
+	vp.positional_shadow_atlas_size = 512
 	for w: WorldEnvironment in main.find_children("*", "WorldEnvironment", true, false):
 		var e := w.environment
 		if e:
@@ -167,6 +177,14 @@ func _measure(name: String, here: Node3D) -> Dictionary:
 	_say(name, "all", base, {})
 	var got := {"all": base}
 	print("  %s: %s" % [name, _what()])
+	var vp := player.get_viewport()
+	if vp.use_occlusion_culling:
+		vp.use_occlusion_culling = false
+		await _frames(4)
+		got["no occluders"] = await _sample()
+		vp.use_occlusion_culling = true
+		await _frames(12)
+		_say(name, "no occluders", got["no occluders"], base)
 	if parts:
 		var suns: Array = []
 		var lamps: Array = []
@@ -175,10 +193,10 @@ func _measure(name: String, here: Node3D) -> Dictionary:
 				(suns if l is DirectionalLight3D else lamps).append(l)
 		for e: Array in [["sun and moon's shadow", suns], ["lamps' and windows' shadows", lamps]]:
 			for l: Light3D in e[1]:
-				RenderingServer.light_set_shadow(l.get_base(), false)
+				_shade(l, false)
 			got[e[0]] = await _sample()
 			for l: Light3D in e[1]:
-				RenderingServer.light_set_shadow(l.get_base(), true)
+				_shade(l, true)
 			_say(name, "no " + e[0], got[e[0]], base)
 		for part: String in sets:
 			if part == "lights" or (sets[part] as Array).is_empty():
@@ -200,9 +218,9 @@ func _each_light(base: Dictionary) -> void:
 	for l: Variant in sets.lights:
 		if not is_instance_valid(l) or not l.is_visible_in_tree() or not l.shadow_enabled or l is DirectionalLight3D:
 			continue
-		RenderingServer.light_set_shadow(l.get_base(), false)
+		_shade(l, false)
 		var s := await _sample(0)
-		RenderingServer.light_set_shadow(l.get_base(), true)
+		_shade(l, true)
 		if s.shadow < base.shadow - 2:
 			rows.append([base.shadow - s.shadow, l])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
@@ -265,6 +283,22 @@ func _short(n: Node) -> String:
 	return "%s/%s" % [own.name if own else "", n.name] if own != n else String(n.name)
 
 
+## A light's shadow off or back (its node's own: a light's RID isn't the base its instance says). OilLamp and RealLook
+## may put one on again, so those off are held off each frame (`_sample`).
+func _shade(l: Light3D, on: bool) -> void:
+	l.shadow_enabled = on
+	if on:
+		_off.erase(l)
+	else:
+		_off[l] = true
+
+
+func _hold_off() -> void:
+	for l: Variant in _off:
+		if is_instance_valid(l) and l.shadow_enabled:
+			l.shadow_enabled = false
+
+
 func _show(list: Array, on: bool) -> void:
 	for v: Variant in list:
 		if is_instance_valid(v):
@@ -276,11 +310,13 @@ func _sample(n := -1) -> Dictionary:
 	if n < 0:
 		n = frames
 	await _frames(4)
+	_hold_off()
 	# The draws are a mean: a lamp's shadow is drawn again only in the frames something in its reach moved.
 	var vis := 0.0
 	var sh := 0.0
 	var m := maxi(mini(n, DRAW_FRAMES), 6)
 	for i in m:
+		_hold_off()
 		await process_frame
 		vis += RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		sh += RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
@@ -291,6 +327,7 @@ func _sample(n := -1) -> Dictionary:
 		var wall: Array[float] = []
 		var last := Time.get_ticks_usec()
 		for i in n:
+			_hold_off()
 			await process_frame
 			var now := Time.get_ticks_usec()
 			wall.append((now - last) / 1000.0)
@@ -312,7 +349,7 @@ func _say(place: String, what: String, s: Dictionary, base: Dictionary) -> void:
 
 ## Every drawn thing in the valley by what it belongs to; every light apart.
 func _sort_parts(here: Node3D) -> void:
-	sets = {"lights": [], "this building": [], "other buildings": [], "furnishings": [], "walks and yards": [], "people and horses": [], "the ground": [], "the rest": []}
+	sets = {"lights": [], "this building": [], "other buildings": [], "furnishings here": [], "furnishings elsewhere": [], "walks and yards": [], "people and horses": [], "the ground": [], "the rest": []}
 	_sort(valley, "the rest", here)
 
 
@@ -327,13 +364,20 @@ func _sort(n: Node, part: String, here: Node3D) -> void:
 	elif n == ground or cls == "ValleyScatter":
 		part = "the ground"
 	elif cls in ["PropBatch", "KitProp", "LooseProp", "GlassProp", "OilLamp", "StaticBatch"]:
-		part = "furnishings"
+		part = "furnishings here" if part == "this building" or (n is Node3D and here and here.call(&"bounds_distance", (n as Node3D).global_position) < 1.0) else "furnishings elsewhere"
 	elif n == here:
 		part = "this building"
 	elif part == "the rest" and (String(n.name).begins_with("Building_") or cls == "Homestead"):
 		part = "other buildings"
 	elif n.is_in_group(&"structures") and part == "the rest":
 		part = "walks and yards"
+	if cls == "PropBatch":
+		# A cell's mesh is where it's drawn, not where its batch stands.
+		for c: Node in n.get_children(true):
+			if c is GeometryInstance3D:
+				var mid := (c as Node3D).global_transform * (c as GeometryInstance3D).get_aabb().get_center()
+				(sets["furnishings here" if here and here.call(&"bounds_distance", mid) < 3.0 else "furnishings elsewhere"] as Array).append(c)
+		return
 	if n is Light3D:
 		(sets.lights as Array).append(n)
 	elif n is GeometryInstance3D:
@@ -378,6 +422,7 @@ func _frames(n: int) -> void:
 func _look_from(eye: Vector3, to: Vector3) -> void:
 	var cam := player.get_viewport().get_camera_3d()
 	var up: float = cam.global_position.y - player.global_position.y if cam else 1.7
+	player.set_physics_process(false)  # (the eye stays put: a body stood at the Spike's back door is pushed out through it)
 	player.global_position = eye - Vector3.UP * up
 	player.velocity = Vector3.ZERO
 	var d := to - eye
@@ -400,6 +445,9 @@ func _spike() -> Node3D:
 	valley.add_child(b)
 	await _frames(30)
 	b.call(&"settle")
+	if valley.get(&"wall_occluders"):
+		for st: Structure in [b] + b.find_children("*", "Structure", true, false):
+			valley.wall_occluders.add(st)
 	await _frames(10)
 	return b
 
