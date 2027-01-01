@@ -465,7 +465,7 @@ func _press(delta: float) -> void:
 			else:
 				b.velocity += n_world * side * push / mass * delta
 	_hold_down(pressed)
-	if load_n > t.strength:
+	if load_n > t.strength and _tears.size() < 4:
 		_tears.append([where / load_n, joules, round_m])
 		_hold_down({})
 	if not pressed.is_empty() or not _tears.is_empty():
@@ -623,7 +623,7 @@ func _work(delta: float) -> void:
 		# One a tick, and the solver made again the next (a blast may tear all three).
 		var u0 := Time.get_ticks_usec()
 		var next: Array = _tears.pop_front()
-		if there(next[0]):
+		if there(next[0]) and sheet.sound(next[0]):  # (not where it's just torn)
 			tear(next[0], next[1], next[2])
 		_spend(&"tear", u0)
 		return

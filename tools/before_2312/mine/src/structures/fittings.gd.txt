@@ -283,9 +283,9 @@ func _unheld(item: Dictionary) -> bool:
 ## where it was; a lamp in it breaks when it lands.
 func drop(item: Dictionary) -> void:
 	item.down = true
+	if not is_instance_valid(item.node) or not (item.node as Node3D).is_inside_tree():
+		return  # (gone already: broken, or taken with something before it)
 	var node: Node3D = item.node
-	if not is_instance_valid(node) or not node.is_inside_tree():
-		return
 	StaticBatch.release_in(get_tree(), node)
 	var box: AABB = item.box
 	var rb := RigidBody3D.new()
