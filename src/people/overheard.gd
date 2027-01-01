@@ -118,7 +118,7 @@ func _r(key: String, pid: String, what: String) -> float:
 
 
 ## A look's own memory (#1326): each man's block of his day and his tags worked out once, however many exchanges he is in
-## (a man in a dozen was asked for four times each: half a look's cost). Kept only inside `fitting`.
+## (a man in a dozen was asked for up to four times: about a third of a look's cost). Kept only inside `fitting`.
 var _looking := false
 var _look_blocks := {}
 var _look_tags := {}
