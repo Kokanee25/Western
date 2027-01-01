@@ -4,7 +4,8 @@ extends RefCounted
 ## heavier script versions, and the valley runs out of memory on its first frame. So a headless or
 ## dev run that needs the plugin (the valley, perf_bench, the bench tools) says so in one line and
 ## exits non-zero. The web build has no plugin and keeps its fallback (the platform says which); a
-## job that legitimately runs without it passes `--no-native`. A release desktop export for a
+## job that legitimately runs without it passes `--no-native` (a structure's loads have no fallback,
+## #2330: nothing that breaks a building runs so). A release desktop export for a
 ## player isn't stopped (the smoke test on every export checks the library is beside it).
 
 const LINE := "native plugin not built: run tools/setup.sh"

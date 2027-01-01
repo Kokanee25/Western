@@ -3,23 +3,24 @@
 //! groups and the carried-over update are the load solver of Sean's Rust structure core
 //! (Kokanee25/SaltCreekEngine, `simulation/src/western/load.rs` at 5fb49e97, written for him by
 //! ChatGPT; CREDITS.md), brought in behind `StructuralAnalysis` (src/structures/structural_analysis.gd)
-//! and held to it: every sum is done in Western's order, operation for operation, so a load, a
-//! utilisation and a weakest point come out the same to the bit as the GDScript analysis's
-//! (`tools/loads_sum.gd` on every building; tests/test_native_loads.gd on saloon B). Where the core's
-//! own arithmetic differed from Western's in the last digits (it sums a support's loads an edge at a
-//! time and a lone support's reaction apart from the beam's weight), Western's is kept.
+//! and held to the GDScript sums it replaced (#2330): every sum is done in their order, operation for
+//! operation, so a load, a utilisation and a weakest point come out the same to the bit
+//! (tests/test_native_loads.gd, against what the script gave; `tools/loads_sum.gd` prints every
+//! building's). Where the core's own arithmetic differed from Western's in the last digits (it sums a
+//! support's loads an edge at a time and a lone support's reaction apart from the beam's weight),
+//! Western's is kept: reordering a sum here changes what breaks.
 //!
-//! What it holds is what the analysis kept in GDScript and nothing more: each member's load,
+//! What it holds is the analysis's tables and nothing more: each member's load,
 //! utilisation, weakest point and mode by its number (its row in the SupportGraph), and what each was
 //! handed from above, 24 bytes a load, a contributor's loads together and in the order they were
-//! handed (so a member worked out again takes its own back off its supports and hands them on anew,
-//! as `StructuralAnalysis._take_back` does). No copy of the building: the supports and where a member
+//! handed (so a member worked out again takes its own back off its supports and hands them on anew). No copy of the building: the supports and where a member
 //! bears on them are read from the graph's own packed arrays (`set_graph`, `take_row`), and what
 //! changes a member (its weight, its strengths, its weak point, what stands on it) is handed in a
-//! member at a time by the script, on the main thread, for the members a run works out.
+//! member at a time by the script, on the main thread, for the members a run works out. A stone in a
+//! masonry structure is a member like any other, with its beds and its mortar besides (`take_stone`).
 //!
 //! The pass itself touches no Godot object, so it runs on the plugin's own workers (`start`, then
-//! `wait`; pool.rs) or on the caller (`advance`). Masonry structures' analyses stay in GDScript.
+//! `wait`; pool.rs) or on the caller (`advance`).
 
 use crate::pool;
 use crate::sync::lock;
@@ -50,9 +51,12 @@ impl Hasher for ByNumber {
 type Lists = HashMap<u32, Vec<Load>, BuildHasherDefault<ByNumber>>;
 type Recs = HashMap<u32, Rec, BuildHasherDefault<ByNumber>>;
 
-/// StructuralAnalysis.SAME_SUPPORT, ONE_BEARING and REPACK_PART.
+/// Supports closer than this along a member count as one.
 const SAME_SUPPORT: f64 = 0.03;
+/// Bearing points closer than this (m) are one bearing (a post's top, a beam's width: the widest
+/// timber a member rests across here is 0.16 m): one support for tipping (#1459).
 const ONE_BEARING: f64 = 0.2;
+/// The packed list is written again once more than one part in this many of it is dead.
 const REPACK_PART: usize = 4;
 
 /// StructuralAnalysis's modes (MODES).
@@ -60,6 +64,8 @@ const BENDING: u8 = 1;
 const COMPRESSION: u8 = 2;
 const BUCKLING: u8 = 3;
 const JOINT: u8 = 4;
+const BEARING: u8 = 5;
+const BOND: u8 = 6;
 
 /// A record's flags (StructuralAnalysis.F_*).
 const F_GROUNDED: i64 = 1;
@@ -102,7 +108,7 @@ fn along(p: [f32; 3], o: [f32; 3], a: [f32; 3]) -> f64 {
 }
 
 /// One load handed down: who handed it (their number), where (structure space) and how much (N).
-/// 24 bytes, laid out as StructuralAnalysis's `_LOAD`.
+/// 24 bytes (`list` hands them out so: StructuralAnalysis.received_by).
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct Load {
@@ -121,7 +127,17 @@ struct Sup {
     t1: f64,
 }
 
-/// What the pass reads of a member (LoadRecord, for a member that isn't masonry).
+/// What a stone's check reads besides (LoadRecord, MasonryStructure.masonry_record).
+struct Stone {
+    /// Its bed on each of `Rec.sup`, from and to, along it from its middle.
+    beds: Vec<[f32; 2]>,
+    /// The share of its bed that must be borne.
+    min_share: f64,
+    /// Its bonded bed and head joints: the stone across each, and the moment it holds.
+    bond: Vec<(u32, f64)>,
+}
+
+/// What the pass reads of a member (LoadRecord).
 #[derive(Default)]
 struct Rec {
     number: u32,
@@ -138,6 +154,7 @@ struct Rec {
     extra_points: Vec<[f32; 2]>,
     sup: Vec<Sup>,
     partners: Vec<u32>,
+    stone: Option<Box<Stone>>,
 }
 
 impl Rec {
@@ -151,7 +168,7 @@ impl Rec {
     }
 }
 
-/// Supports at one place along a member (StructuralAnalysis._group): which of the live supports.
+/// Supports at one place along a member: which of the live supports.
 struct Group {
     t: f64,
     ids: Vec<u32>,
@@ -165,7 +182,7 @@ struct BeamOut {
     uplift: f64,
 }
 
-/// StructuralAnalysis.beam, operation for operation: a beam along t in [-length/2, length/2] with its
+/// A beam along t in [-length/2, length/2] with its
 /// own weight `w` (N/m), point loads (t, N) and supports at `supports` (sorted). Spans between
 /// supports are simply supported, overhangs cantilevers. `reactions` is filled, one a support.
 fn beam(length: f64, w: f64, points: &[(f64, f64)], supports: &[f64], reactions: &mut Vec<f64>) -> BeamOut {
@@ -307,7 +324,7 @@ impl Inner {
         self.gone.get(n as usize).copied().unwrap_or(false)
     }
 
-    /// StructuralAnalysis._room: the tables reach number `n`, empty.
+    /// The tables reach number `n`, empty.
     fn room(&mut self, n: usize) {
         if n < self.load.len() {
             return;
@@ -321,7 +338,7 @@ impl Inner {
         self.gone.resize(n + 1, false);
     }
 
-    /// Number `n`'s whole list in `side`, to be read or changed (StructuralAnalysis._handed).
+    /// Number `n`'s whole list in `side`, to be read or changed.
     fn merge(&mut self, n: u32) {
         let i = n as usize;
         if i < self.at.len() && self.at[i] >= 0 {
@@ -340,7 +357,7 @@ impl Inner {
         }
     }
 
-    /// Number `n`'s list onto the end of the packed one (StructuralAnalysis._pack).
+    /// Number `n`'s list onto the end of the packed one.
     fn pack(&mut self, n: u32, list: &[Load]) {
         let i = n as usize;
         self.room(i);
@@ -380,12 +397,12 @@ impl Inner {
         }
     }
 
-    /// StructuralAnalysis._deliver: number `from` hands `newtons` down onto `onto` at `at`.
+    /// Number `from` hands `newtons` down onto `onto` at `at`.
     fn deliver(&mut self, from: u32, onto: u32, at: [f32; 3], newtons: f64) {
         self.side.entry(onto).or_default().push(Load { n: from as i32, at, newtons });
     }
 
-    /// StructuralAnalysis._forget.
+    /// Number `n`'s numbers out of the tables, and off the ground's load if it stands on it.
     fn forget(&mut self, n: usize, on_ground: bool) {
         if n >= self.load.len() {
             return;
@@ -399,7 +416,7 @@ impl Inner {
         self.mode[n] = 0;
     }
 
-    /// StructuralAnalysis._advance: the next `count` members worked out, top-down.
+    /// The next `count` members worked out, top-down.
     fn advance(&mut self, count: usize) {
         let to = (self.next + count).min(self.recs.len());
         for i in self.next..to {
@@ -467,7 +484,13 @@ impl Inner {
                 }
             }
         }
-        if m.has(F_GROUNDED) {
+        if let Some(stone) = &m.stone {
+            if m.has(F_GROUNDED) {
+                self.ground += total;
+            } else if !live.is_empty() {
+                self.bed(m, stone, &loads, &live, total);
+            }
+        } else if m.has(F_GROUNDED) {
             self.ground += total;
             if m.has(F_COMPRESSION) && m.has(F_UPRIGHT) {
                 self.check_compression(m, total);
@@ -480,7 +503,6 @@ impl Inner {
             }
             let share = total / live.len() as f64;
             for &k in &live {
-                // (LoadRecord.bears_at: where it bears on the first of that support among its own)
                 self.deliver(number, m.sup[k].n, bears_at(m, m.sup[k].n), share);
             }
         } else {
@@ -490,7 +512,7 @@ impl Inner {
         self.live = live;
     }
 
-    /// StructuralAnalysis._check_compression.
+    /// An upright member: crushing or buckling (its capacity and which governs came with its record).
     fn check_compression(&mut self, m: &Rec, force: f64) {
         let n = m.number as usize;
         self.util[n] = force / maxf(m.c_capacity, 1.0);
@@ -498,7 +520,62 @@ impl Inner {
         self.crit[n] = m.weakest(0.0);
     }
 
-    /// StructuralAnalysis._bend: a lying member, loads along it, supports under it, bending over
+    /// A masonry element (destruction-spec.md section 6; MasonryStructure): its load handed down to its
+    /// supports by how much of its bed each carries, then checked.
+    /// - S1 bearing: held if the standing supports carry at least `min_share` of its bed and the line of
+    ///   its load (its own weight at its middle, and what rests on it where it rests) comes down inside
+    ///   that bearing; utilisation = how far the line is from the bearing's middle / half its width.
+    /// - S2 bond: else it hangs by its bonded bed and head joints if they hold the overturning moment
+    ///   (its load x how far its line falls outside the bearing): utilisation = moment / what they hold.
+    /// Never the timber checks (TimberTuning's `stone` bending would break stones the mortar holds).
+    /// The arch rule (S3) is the masonry lab's step 3.
+    fn bed(&mut self, m: &Rec, stone: &Stone, loads: &[([f32; 3], f64)], live: &[usize], total: f64) {
+        let mut lo = f64::INFINITY;
+        let mut hi = f64::NEG_INFINITY;
+        let mut bearing = 0.0;
+        let width = |b: [f32; 2]| maxf(b[1] as f64 - b[0] as f64, 0.0);
+        for &k in live {
+            let b = stone.beds[k];
+            bearing += width(b);
+            lo = minf(lo, b[0] as f64);
+            hi = maxf(hi, b[1] as f64);
+        }
+        for &k in live {
+            let share = if bearing > 1e-6 { width(stone.beds[k]) / bearing } else { 1.0 / live.len() as f64 };
+            let onto = m.sup[k].n;
+            self.deliver(m.number, onto, bears_at(m, onto), total * share);
+        }
+        let mut moment = 0.0; // about its middle, along it
+        for l in loads {
+            moment += along(l.0, m.origin, m.axis) * l.1;
+        }
+        for ep in &m.extra_points {
+            moment += ep[0] as f64 * ep[1] as f64;
+        }
+        let line = moment / maxf(total, 1e-6);
+        let share = bearing / maxf(2.0 * m.half, 1e-6);
+        let outside = maxf(lo - line, line - hi);
+        let n = m.number as usize;
+        if share >= stone.min_share && outside <= 0.0 {
+            self.util[n] = absf(line - (lo + hi) * 0.5) / maxf((hi - lo) * 0.5, 1e-6);
+            self.mode[n] = BEARING;
+            return;
+        }
+        let mut lever = maxf(outside, 0.0);
+        if share < stone.min_share {
+            lever = maxf(lever, (stone.min_share - share) * m.half);
+        }
+        let mut holds = 0.0;
+        for &(across, moment) in &stone.bond {
+            if !self.is_gone(across) {
+                holds += moment;
+            }
+        }
+        self.util[n] = total * lever / maxf(holds, 1e-6);
+        self.mode[n] = BOND;
+    }
+
+    /// A lying member: loads along it, supports under it, bending over
     /// each span.
     fn bend(&mut self, m: &Rec, loads: &[([f32; 3], f64)], live: &[usize]) {
         let number = m.number;
@@ -516,7 +593,8 @@ impl Inner {
         for ep in &m.extra_points {
             points.push((clampf(ep[0] as f64, -half, half), ep[1] as f64));
         }
-        // Supports grouped by where they are along the member (StructuralAnalysis._group).
+        // Supports grouped by where they are along the member, within SAME_SUPPORT of the
+        // first in each group.
         let mut groups = std::mem::take(&mut self.groups);
         groups.clear();
         for &k in live {
@@ -605,7 +683,7 @@ impl Inner {
     }
 }
 
-/// LoadRecord.bears_at: where `m` bears on support number `s` (the first of it among its supports).
+/// Where `m` bears on support number `s` (the first of it among its supports).
 fn bears_at(m: &Rec, s: u32) -> [f32; 3] {
     for x in &m.sup {
         if x.n == s {
@@ -615,7 +693,7 @@ fn bears_at(m: &Rec, s: u32) -> [f32; 3] {
     m.origin
 }
 
-/// StructuralAnalysis._take_back: a support's loads without contributor `n`'s (they're together in
+/// A support's loads without contributor `n`'s (they're together in
 /// it: the first run of them).
 fn take_back(onto: &mut Vec<Load>, n: i32) {
     let Some(from) = onto.iter().position(|l| l.n == n) else {
@@ -662,7 +740,7 @@ fn v3(v: Vector3) -> [f32; 3] {
     [v.x, v.y, v.z]
 }
 
-/// StructuralAnalysis._along: where along a member it bears on a support it meets over the box
+/// Where along a member it bears on a support it meets over the box
 /// `pos`, `size` (a point, or both ends of a long contact).
 fn along_box(pos: [f32; 3], size: [f32; 3], origin: [f32; 3], axis: [f32; 3], half: f64) -> (f64, f64) {
     let mut lo = f64::INFINITY;
@@ -766,6 +844,20 @@ impl LoadCore {
             rec.sup.push(Sup { n: n as u32, at: v3(at[k]), t0: t[k * 2], t1: t[k * 2 + 1] });
         }
         self.put(i, rec);
+    }
+
+    /// What the stone just handed in as the run's `i`th (`take`, its axis and half length given) is checked
+    /// by: its bed on each of its supports, in their order, the share of its bed it needs, and its bonded
+    /// joints: the stone across each and the moment it holds.
+    #[func]
+    fn take_stone(&mut self, i: i64, beds: PackedVector2Array, min_share: f64, across: PackedInt32Array, holds: PackedFloat64Array) {
+        let mut s = lock(&self.inner);
+        if let Some(Some(rec)) = s.recs.get_mut(i as usize) {
+            let mut beds: Vec<[f32; 2]> = beds.as_slice().iter().map(|b| [b.x, b.y]).collect();
+            beds.resize(rec.sup.len(), [0.0; 2]);
+            let bond = across.as_slice().iter().zip(holds.as_slice()).map(|(&n, &h)| (n as u32, h)).collect();
+            rec.stone = Some(Box::new(Stone { beds, min_share, bond }));
+        }
     }
 
     /// The same for a member whose links are the graph's own (its `row`): its supports, where it
@@ -1031,6 +1123,7 @@ impl LoadCore {
             extra_points: extra_points.as_slice().iter().map(|p| [p.x, p.y]).collect(),
             sup: Vec::new(),
             partners: partners.as_slice().iter().map(|&p| p as u32).collect(),
+            stone: None,
         }
     }
 
@@ -1108,6 +1201,38 @@ mod tests {
         assert_eq!(s.load[0], 110.0);
         assert_eq!(s.mode[2], JOINT);
         assert_eq!(s.ground, 110.0);
+    }
+
+    #[test]
+    fn a_stone_on_its_bed_and_by_its_bond() {
+        // Numbers: 0 and 1 under it (on the ground), 2 the stone across them, 3 the one it's mortared to.
+        let mut s = Inner { fresh: true, ..Inner::default() };
+        s.room(3);
+        let stone = || {
+            let mut r = rec(2, 0, 100.0);
+            r.sup = vec![sup(0, -0.75), sup(1, 0.75)];
+            r.stone = Some(Box::new(Stone { beds: vec![[-1.0, -0.5], [0.5, 1.0]], min_share: 0.25, bond: vec![(3, 50.0)] }));
+            r
+        };
+        let under = |n: u32| {
+            let mut r = rec(n, F_GROUNDED, 10.0);
+            r.stone = Some(Box::new(Stone { beds: vec![], min_share: 0.25, bond: vec![] }));
+            r
+        };
+        s.recs = vec![Some(stone()), Some(under(0)), Some(under(1))];
+        s.advance(3);
+        assert_eq!(s.load[..3], [60.0, 60.0, 100.0]);
+        assert_eq!((s.util[2], s.mode[2], s.ground), (0.0, BEARING, 120.0));
+        // One side gone: its line falls 0.5 m outside what's left, and the mortar has to hold it.
+        s.fresh = false;
+        s.gone[1] = true;
+        for (n, on) in [(1, true), (2, false), (0, true)] {
+            s.forget(n, on);
+        }
+        s.recs = vec![Some(stone()), Some(under(0))];
+        s.next = 0;
+        s.advance(2);
+        assert_eq!((s.load[0], s.util[2], s.mode[2]), (110.0, 100.0 * 0.5 / 50.0, BOND));
     }
 
     #[test]

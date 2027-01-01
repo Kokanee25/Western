@@ -59,7 +59,7 @@
   `building_use_points.gd` (`BuildingUsePoints`, `usepoints`: use points, `traffic_ways`); each holds `bu`, the builder),
   `Boardwalk` (#1459: stands as built, `test_valley_town`; joists butted over posts, a member grounded by
   `ground_at` under it, its awning's posts to the ground, its ledger `held` meta: grounded, by the building;
-  `StructuralAnalysis.ONE_BEARING`: a post's two edges are one support for tipping), `HitchingRail`, `WaterTrough`, `Well` and the windpump's tank (group
+  `ONE_BEARING`, loads.rs: a post's two edges are one support for tipping), `HitchingRail`, `WaterTrough`, `Well` and the windpump's tank (group
   `water_source`, as the trough: a bucket fills there), `Windpump` (its wheel turns; drawn, not
   members), `Corral`. Wood `iron` (the bank's safe, the windpump's rod and pump): a ball stops on
   it and glances off as metal, it doesn't burn, it isn't carved. A structure draws its untouched members as one mesh
@@ -116,14 +116,9 @@
   (`supported_by`), what lost its last support (`falling`, up through `StructureMember.dependents`)
   and its neighbours; the rest keep last time's loads (by contributor: 24 bytes a load,
   the contributor numbered by its row in the support graph, `LoadRecord.row`, #2209; ask `received_by(id)`).
-  **They're one packed list a building** (#2209: `_packed`, `_at[number]` where a support's begin): from the top
-  a member's list is packed as it's worked out, on whatever thread; an update's `begin_update` takes the lists
-  it will change out into `_received` (by id), and the worker packs them back (`_repack`, 10 ms in the hotel)
-  once a quarter of the packed list is dead. A support's loads are in one place or the other, never both, once an
-  update has begun. Never hold a second reference to `_packed` while it's added to: the next write copies it all. **What it
-  found is kept packed by that number too** (#2209: `_load`, `_util`, `_crit` 8 bytes each and `_mode` a
-  byte a member, NaN or 0 for none; as four dictionaries by id they were 83 bytes a load and 64 each of
-  the rest): ask by id, `load_of(id)`, `utilisation_of`, `mode_of`, `critical_t_of`; `load`,
+  **They're one packed list a building** (#2209; the core's, `packed` and `side` in loads.rs): from the top
+  a member's list is packed as it's worked out; an update takes the lists it changes out of it, and they're packed
+  back once a quarter of it is dead. **What it found is kept packed by that number too** (25 bytes a member): ask by id, `load_of(id)`, `utilisation_of`, `mode_of`, `critical_t_of`; `load`,
   `utilisation`, `mode` and `critical_t` are still there as dictionaries by id, **made on each read**
   (take one once, never index it in a loop). Full from the
   top when the graph is new (`infer_supports` → `invalidate_analysis()`), a third of the members
@@ -139,24 +134,24 @@
   ~10) goes straight to the FireSystem (which sits out the tick a stick goes off on,
   `FireSystem.sit_out`: a lit stick asks a tick ahead); a round drops at most `DROP_PER_ROUND` members (whole
   clumps). `tests/test_settle_incremental.gd` holds it to the full analysis member by member.
-  **The analysis on a worker** (more-cores step 8): `StructuralAnalysis.advance` reads no member,
-  only its `LoadRecord` (weight, capacities, weakest point, supports, geometry: the member's own
-  methods, worked out on the main thread). A structure keeps one a member (`load_record`; `record_of(id)`
-  for the analysis, from the row of one at rest as a row), taken
-  again when it's been `mark_dirty`'d since or for an analysis from the top (`records_all_stale`).
-  **The sums in the native plugin** (#2324): where the plugin is, a `Structure`'s analysis hands each member to
-  a `LoadCore` (`_hand`: a member or row whose links are the graph's own goes as its row and its state,
-  `LoadCore.take_row`, the core reading its supports, their places and the taps from the packed `SupportGraph`
-  it was given; a cut's ends and anything with links of its own as its whole `LoadRecord`, `_hand_record`), and
-  the core does `_advance`'s work: the same sums in the same order, so every load, utilisation, weakest point
-  and mode is the script's to the bit (`tools/loads_sum.gd` on every building; `tests/test_native_loads.gd`
-  holds the two to each other on the store and through saloon B's collapses). The core keeps a member's
-  record between rounds (`Structure.record_held`/`record_read`, the rule `record_of` keeps), runs a round on
-  the plugin's own pool (`start`/`wait`; gdext objects can't be called from Godot's workers) and lands it on
-  the tick the script's would. `begin`/`begin_update` (what's gone, what falls, what to work out again),
-  masonry's analysis, the trestle's and kit props' rules, the settle queue, `_snap` and `_drop` are GDScript's
-  still. `StructuralAnalysis.native` (off with `-- --analysis=script`, or with no plugin) switches back to the
-  script's sums; `tools/loads_time.gd` times the two from the top.
+  **The sums are the native plugin's** (#2324; the only ones since #2330: no script beside them, and no loads
+  without the plugin). `StructuralAnalysis` works out what's gone, what falls and what to do again (`begin`,
+  `begin_update`), and hands each member to its `LoadCore` on the main thread (`prepare`, `_hand`): a member or row whose
+  links are the graph's own goes as its row and its state (`LoadCore.take_row`; the core reads its supports, their
+  places and the taps from the packed `SupportGraph` it was given); a cut's ends and anything with links of its own
+  as its whole `LoadRecord` (`_hand_record`; the structure keeps those, `record_of(id)`); and a masonry structure's
+  stones the same way with their beds and their mortar after (`take_stone`: bearing and bond, the core's `bed`;
+  `_gives_way` and the joints stay GDScript's). The core keeps a member's record between rounds
+  (`Structure.record_held`/`record_read`: handed again once `mark_dirty`'d, and all of them from the top,
+  `records_all_stale`) and works a round out touching no Node, on the plugin's own pool (`run_async`: `start`/`wait`;
+  gdext objects can't be called from Godot's workers) or on the caller (`advance`).
+  **Reordering a sum in loads.rs changes what breaks.** `tests/test_native_loads.gd` holds it to fixed sums taken
+  from the script before it went (`tests/loads/fixed_sums.json`): the store, three stone walls, and saloon B's
+  collapses on a copy of its spec. If it says the building isn't the one the sums were taken from, its builder or
+  the timber's numbers changed: that was meant or not; take them again (`--write-sums`, the top of the file) in a PR
+  that leaves loads.rs alone. Before and after a change to the solver, or to what's handed to it: `tools/loads_sum.gd` a
+  building a run on main and on the branch (every building's loads hashed, and the stone walls'), and
+  `tools/loads_time.gd -- --fall [--far] --no-strikes` (what a collapse broke, on which tick).
   **A collapse runs on to its end** (#2326, Sean's B on #2323; it stopped after 64 rounds, a floor left hanging):
   round after round until nothing is over its limit and nothing hangs (`Structure.apply_round`: the worst
   overloaded member snaps, and what has nothing under it falls in the same round; it's out of the sums
