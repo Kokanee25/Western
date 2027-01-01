@@ -22,13 +22,13 @@ var _dirty := false
 
 func _init(size: Vector2) -> void:
 	cells = Vector2i(ceili(size.x / CELL), ceili(size.y / CELL))
+	# (made with the cloth, 20 kB: the first ball only writes to it)
+	_image = Image.create_empty(cells.x * SLOTS, cells.y, false, Image.FORMAT_RGBAH)
+	texture = ImageTexture.create_from_image(_image)
 
 
 func add(at: Vector2, r: float) -> void:
 	list.append(Vector3(at.x, at.y, r))
-	if _image == null:
-		_image = Image.create_empty(cells.x * SLOTS, cells.y, false, Image.FORMAT_RGBAH)
-		texture = ImageTexture.create_from_image(_image)
 	var reach := r + FRAY
 	var lo := Vector2i(((at - Vector2.ONE * reach) / CELL).floor()).clampi(0, 1 << 20)
 	var hi := Vector2i(((at + Vector2.ONE * reach) / CELL).floor()).min(cells - Vector2i.ONE)

@@ -37,10 +37,11 @@ static func t() -> CanvasTuning:
 @export var strength := 600.0
 @export var rip_drag := 260.0
 ## A tear's reach each way from where it starts (m): along the cloth and down it, for the least and the
-## hardest of them (`hard` J behind it).
-@export var tear_least := Vector2(0.26, 0.3)
-@export var tear_most := Vector2(0.95, 0.7)
-@export var hard := 2500.0
+## hardest of them (`hard` J behind it); and never less than `tear_round` times what went through is round.
+@export var tear_least := Vector2(0.36, 0.42)
+@export var tear_most := Vector2(1.15, 0.95)
+@export var hard := 1600.0
+@export var tear_round := 1.7
 ## Lighter than this (kg) a thing doesn't move it to be seen.
 @export var seen_kg := 2.0
 

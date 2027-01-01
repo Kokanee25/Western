@@ -65,12 +65,13 @@ var _frame := Transform3D()
 var _area: Area3D
 var _on := {}  # what's on it: body -> the side it came from (1 over, -1 under)
 var _pressed := {}  # point -> where (world)
-var _tears: Array = []  # [weave, joules] waiting, one a tick
+var _tears: Array = []  # [weave, joules, how round what did it is (m)] waiting, one a tick
 var _water: Array = []
 var _squares_at := 0
 var _lost := PackedInt32Array()
 var _lost_t := 0.0
 var _mesh: ArrayMesh
+var _colours := PackedColorArray()
 var _rng := RandomNumberGenerator.new()
 
 
@@ -88,6 +89,7 @@ func hang(s: Node3D, id: String, on: StructureMember, whole_mesh: Mesh, iron_mes
 	iron = _drawn("Iron", iron_mesh)
 	iron.visible = false
 	holes = CanvasHoles.new(Vector2(length, slope + valance))
+	material.set_shader_parameter(&"holes", holes.texture)
 	material.set_shader_parameter(&"make", Vector3(length, slope, valance))
 	_make_sheet()
 	belongs_to(s, id)
@@ -194,8 +196,17 @@ func _physics_process(delta: float) -> void:
 	Prof.stop(&"canvas", t)
 
 
+## The table of holes to the card, at the frame's end.
+func _show_holes() -> void:
+	if material.get_shader_parameter(&"holed") != true:
+		material.set_shader_parameter(&"holed", true)
+	set_process(true)
+
+
 func _process(_delta: float) -> void:
-	holes.send()
+	var u := Time.get_ticks_usec()
+	if holes.send():
+		_spend(&"send", u)
 	set_process(false)
 
 
@@ -287,10 +298,7 @@ func take_ball(from: Vector3, to: Vector3, diameter: float) -> float:
 		holes.add(x[1], diameter * 0.5 * t.hole_share * sqrt(clampf(1.0 / maxf(x[2], 0.1), 1.0, 2.0)))
 		lost += t.ball_cost
 	if lost > 0.0:
-		if material.get_shader_parameter(&"holes") == null:
-			material.set_shader_parameter(&"holes", holes.texture)
-			material.set_shader_parameter(&"holed", true)
-		set_process(true)
+		_show_holes()
 	_spend(&"ball", u)
 	return lost
 
@@ -416,6 +424,7 @@ func _press(delta: float) -> void:
 	var load_n := 0.0
 	var joules := 0.0
 	var where := Vector2.ZERO
+	var round_m := 0.0
 	var pressed := {}
 	for b: Variant in _on.keys():
 		if not is_instance_valid(b) or not (b as Node).is_inside_tree():
@@ -444,6 +453,7 @@ func _press(delta: float) -> void:
 			load_n += push
 			joules += 0.5 * mass * into * into
 			where += at * push
+			round_m = maxf(round_m, half.y)
 			if mass >= t.seen_kg:
 				_dent(pressed, at, half.y, side * (off - half.x), n, n_world)
 		elif into > 0.0:
@@ -456,7 +466,7 @@ func _press(delta: float) -> void:
 				b.velocity += n_world * side * push / mass * delta
 	_hold_down(pressed)
 	if load_n > t.strength:
-		_tears.append([where / load_n, joules])
+		_tears.append([where / load_n, joules, round_m])
 		_hold_down({})
 	if not pressed.is_empty() or not _tears.is_empty():
 		_wake()
@@ -495,16 +505,16 @@ func _hold_down(pressed: Dictionary) -> void:
 	_pressed = pressed
 
 
-## It tears at `at` (m along, m down) with `joules` behind it: down the weave and across it both ways, a cross torn a
-## little out of true, its four flaps left hanging by the lacing and the bar.
-func tear(at: Vector2, joules: float) -> void:
+## It tears at `at` (m along, m down) with `joules` behind it, something `round_m` round going through: down the weave
+## and across it both ways, a cross torn out of true, its four flaps left hanging by the lacing and the bar.
+func tear(at: Vector2, joules: float, round_m := 0.0) -> void:
 	var t := CanvasTuning.t()
 	var k := sqrt(clampf(joules / t.hard, 0.0, 1.0))
 	var cell := Vector2(length / (sheet.cols - 1), slope / sheet.bar)
 	var i := clampi(roundi(at.x / cell.x), 1, sheet.cols - 2)
 	var j := clampi(roundi(at.y / cell.y), 1, sheet.bar - 1)
-	var ci := maxi(roundi(lerpf(t.tear_least.x, t.tear_most.x, k) / cell.x), 1)
-	var cj := maxi(roundi(lerpf(t.tear_least.y, t.tear_most.y, k) / cell.y), 1)
+	var reach := t.tear_least.lerp(t.tear_most, k).max(Vector2.ONE * round_m * t.tear_round) / cell
+	var cj := maxi(roundi(reach.y), 1)
 	var top := maxi(j - cj, 0)
 	var foot := mini(j + cj, sheet.bar)
 	var edges := PackedInt32Array()
@@ -512,8 +522,8 @@ func tear(at: Vector2, joules: float) -> void:
 		edges.append(sheet.edge(i, jj, true))
 	_rip(i, top, i, foot)
 	var right := clampi(j + _rng.randi_range(-1, 1), maxi(top, 1), mini(foot, sheet.bar - 1))
-	var to_left := maxi(i - ci - _rng.randi_range(0, 1), 0)
-	var to_right := mini(i + ci + _rng.randi_range(0, 1), sheet.cols - 1)
+	var to_left := maxi(i - maxi(roundi(reach.x * _rng.randf_range(0.6, 1.1)), 1), 0)
+	var to_right := mini(i + maxi(roundi(reach.x * _rng.randf_range(0.6, 1.1)), 1), sheet.cols - 1)
 	for ii in range(to_left, i):
 		edges.append(sheet.edge(ii, j, false))
 	_rip(to_left, j, i, j)
@@ -562,7 +572,7 @@ func _on_exploded(at: Vector3, kg: float) -> void:
 	if kpa >= t.blast_tears and not down:
 		var mid := (global_transform.affine_inverse() * near_at).x + length * 0.5
 		for k in mini(int(kpa / t.blast_tears), 4):
-			_tears.append([Vector2(clampf(mid + _rng.randf_range(-0.35, 0.35) * length, 0.1, length - 0.1), slope * _rng.randf_range(0.25, 0.8)), t.hard * _rng.randf_range(0.3, 1.0)])
+			_tears.append([Vector2(clampf(mid + _rng.randf_range(-0.35, 0.35) * length, 0.1, length - 0.1), slope * _rng.randf_range(0.25, 0.8)), t.hard * _rng.randf_range(0.3, 1.0), 0.0])
 	if kpa >= t.blast_strips:
 		var from := _rng.randi_range(0, sheet.cols / 3)
 		sheet.unlace(from, from + sheet.cols / 2)
@@ -614,7 +624,7 @@ func _work(delta: float) -> void:
 		var u0 := Time.get_ticks_usec()
 		var next: Array = _tears.pop_front()
 		if there(next[0]):
-			tear(next[0], next[1])
+			tear(next[0], next[1], next[2])
 		_spend(&"tear", u0)
 		return
 	if sheet.stale or sheet.core == null:
@@ -696,6 +706,12 @@ func _draw() -> void:
 			out.append(out[sheet.grid_of[p]])
 		arrays[Mesh.ARRAY_NORMAL] = out
 	arrays[Mesh.ARRAY_TEX_UV] = sheet.uv
+	# (the shader works its marks out itself here, but a mesh laid out as the whole one is drawn by pipelines that are
+	# already made: the first tear compiles nothing)
+	if _colours.size() != sheet.points.size():
+		_colours.resize(sheet.points.size())
+		_colours.fill(Color.BLACK)
+	arrays[Mesh.ARRAY_COLOR] = _colours
 	arrays[Mesh.ARRAY_INDEX] = sheet.tris
 	_mesh.clear_surfaces()
 	_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -964,9 +980,7 @@ func load_dict(d: Dictionary) -> void:
 	for h: Vector3 in d.get("holes", []):
 		holes.add(Vector2(h.x, h.y), h.z)
 	if not holes.list.is_empty():
-		material.set_shader_parameter(&"holes", holes.texture)
-		material.set_shader_parameter(&"holed", true)
-		set_process(true)
+		_show_holes()
 	if d.has("lies"):
 		fall()
 		body.global_transform = d.lies

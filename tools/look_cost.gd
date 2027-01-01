@@ -8,14 +8,15 @@ extends SceneTree
 ##   godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real [--tag=NAME]
 ##       [--places=crossroads,steps] [--shots=DIR] [--frames=240] [--ride-secs=12] [--msaa=4] [--out=file.json]
 ##       [--stills [--warm=40]] [--region=saloon,30] [--place=NAME:HOUR:ex,ey,ez:tx,ty,tz ...] [--size=960x540]
-##       [--no-people] [--takes]
+##       [--no-people] [--takes] [--stage=res://tools/stage_awnings.gd]
 ##
 ## `--tag` names the run in its lines ("RESULT NAME place ..."), so one GPU job can run several looks in turn;
 ## `--shots` keeps a still of each place. `--no-people` hides people and horses, to compare two trees like for like
 ## (who stands where differs run to run: a man at the camera on the steps read as +460 draws, #2305); `--takes`
 ## prints the worst frame while each street mirror is taken again. `--stills` only draws them (a look under lavapipe: `--region=` loads the
 ## valley near one place, ValleyRegion). The look flags are Settings' own (read from the command line, nothing
-## saved). Under lavapipe the "GPU" time is the software rasteriser's CPU time; the render CPU (the engine's own
+## saved). `--stage=` a script whose `stage(tree, place)` is awaited before each place, to do something to the
+## valley first (#2312: the awnings torn, alight). Under lavapipe the "GPU" time is the software rasteriser's CPU time; the render CPU (the engine's own
 ## work a frame) is the number the frame budget holds (config/frame_budget.tres). Untyped where it touches game
 ## classes: -s scripts compile before the autoloads exist.
 
@@ -46,6 +47,7 @@ var size := Vector2i(1280, 720)
 var tag := "plain"
 var shots_dir := ""
 var ride_secs := 12.0
+var stage_path := ""
 
 
 func _initialize() -> void:
@@ -61,6 +63,8 @@ func _initialize() -> void:
 				var t := f[3].split_floats(",")
 				extra[f[0]] = [float(f[1]), Vector3(e[0], e[1], e[2]), Vector3(t[0], t[1], t[2]), false]
 				places.append(f[0])
+		elif a.begins_with("--stage="):
+			stage_path = a.substr(8)
 		elif a.begins_with("--tag="):
 			tag = a.substr(6)
 		elif a.begins_with("--shots="):
@@ -118,7 +122,12 @@ func _run() -> void:
 	var report := {"tag": tag, "look": settings.look_description(), "frames": frames,
 			"gpu": RenderingServer.get_video_adapter_name(), "load_ms": Time.get_ticks_msec() - t0, "places": {}}
 	print("RESULT %s loaded in %.1f s on %s" % [tag, report.load_ms / 1000.0, report.gpu])
+	var stage: RefCounted = load(stage_path).new() if stage_path != "" else null
 	for name: String in places:
+		if stage:
+			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED  # (nothing drawn while it's staged)
+			await stage.stage(self, name)
+			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		var p: Array = extra.get(name, PLACES.get(name, []))
 		if p.is_empty():
 			push_error("look_cost: no place %s" % name)
