@@ -204,8 +204,8 @@ not the lane:
   runs headless for automated tests. Pinned at **4.7.2** in `.github/workflows/build.yml`; bump both
   together.
 - **Without the native plugin** the valley, `perf_bench` and the bench tools stop with "native plugin not
-  built: run tools/setup.sh" and exit 1 (`NativeGuard`; `--no-native` keeps the slow fallback; no web
-  build since #1658).
+  built: run tools/setup.sh" and exit 1 (`NativeGuard`; `--no-native` keeps the slow fallbacks, but a
+  structure's loads have none since #2330; no web build since #1658).
 - **Look:** the realistic look (`RealLook`, #641); the 3D scene renders into a SubViewport scaled to the
   window.
 - **AI characters:** called through a small relay server that holds the API key (OpenRouter, so the model

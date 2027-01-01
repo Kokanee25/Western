@@ -45,7 +45,7 @@ The parts (promoted to `src/structures/`, `docs/PARTS.md` "Masonry"):
 - `MasonryStructure.take_blast`/`_fling`: the far leaf thrown first, each stone along the face's
   normal at `blast_throw_factor` x its impulse / its mass, passing through the standing stones
   near it till it's clear, and the settle (what else falls) `free_before_settle_s` later.
-- `StructuralAnalysis._masonry`: S1 bearing and S2 bond for masonry members (never the timber
+- `LoadCore`'s `bed` (addons/saltcreek_native/src/loads.rs; `StructuralAnalysis._masonry` till #2330): S1 bearing and S2 bond for masonry members (never the timber
   checks); the arch rule (S3) is step 3's.
 
 ### Results (2026-11-04, headless on this VM, one stick of 0.2 kg at x 2, 12 cm up, 12 cm out)

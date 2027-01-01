@@ -79,7 +79,7 @@ var _core: Object = ClassDB.instantiate(&"LoadCore")
 ## The core is working on one of the plugin's workers, up to `_run_to` of `_sorted`.
 var _core_run := false
 var _run_to := 0
-## How far `let_go_of_done` has let the members' geometry notes go (the core's).
+## How far `let_go_of_done` has let the members' geometry notes go.
 var _notes_gone := 0
 ## A record's flags as the core reads them (loads.rs, F_*).
 const F_GROUNDED := 1
@@ -749,8 +749,7 @@ func overloaded() -> Array[StringName]:
 	return out
 
 
-## A lying member: loads along it, supports under it, bending over each span.
-## What doesn't change while a member stands, worked out once and kept on it (an analysis runs
+## What doesn't change while a lying member stands, worked out once and kept on it (an analysis runs
 ## every second on a burning building): its axis and length, where along it it bears on each
 ## support, and for a rafter the rafters it meets at the ridge. Redone if it's moved or resized;
 ## Structure.infer_supports() clears it.

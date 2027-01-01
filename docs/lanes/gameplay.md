@@ -81,9 +81,9 @@ session; no history (`docs/status/`). Under 10 KB.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
   by `MeshRecipe`; town 4,065 MB. Trap: `resolve`.
-- **Loads, collapses** (LAYOUT "src/structures"): the sums are native (#2324), the script's beside them and masonry's
-  till #2330 (after a green nightly). A collapse runs to its end (#2326; `tools/films/collapse.gd`). Trap: what
-  changes a member's supports marks it dirty. Open: a blast's first second.
+- **Loads, collapses** (LAYOUT "src/structures"): the sums are the plugin's alone (#2330), held to `tests/loads/`.
+  Traps: what changes a member's supports marks it dirty; a sum reordered in loads.rs changes what breaks.
+  Open: a blast's first second.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.
