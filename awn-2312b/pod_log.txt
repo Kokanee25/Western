@@ -1,69 +1,130 @@
 pod: 0s packages
-pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 13s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX A4000, 580.119.02, 16376 MiB
+NVIDIA RTX A4000, 550.144.03, 16376 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
 libGLESv2_nvidia.so.2
 libGLX_nvidia.so.0
-libnvidia-allocator.so
 libnvidia-allocator.so.1
-libnvidia-cfg.so
 libnvidia-cfg.so.1
 libnvidia-egl-gbm.so.1
-libnvidia-egl-wayland.so.1
-libnvidia-eglcore.so.580.119.02
-libnvidia-encode.so
+libnvidia-eglcore.so.550.144.03
 libnvidia-encode.so.1
-libnvidia-fbc.so
 libnvidia-fbc.so.1
-libnvidia-glcore.so.580.119.02
-libnvidia-glsi.so.580.119.02
-libnvidia-glvkspirv.so.580.119.02
-libnvidia-gpucomp.so.580.119.02
-libnvidia-gtk2.so.580.119.02
-libnvidia-gtk3.so.580.119.02
-libnvidia-ml.so
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
 libnvidia-ml.so.1
-libnvidia-ngx.so.1
-libnvidia-nvvm.so
 libnvidia-nvvm.so.4
 libnvidia-opencl.so.1
 libnvidia-opticalflow.so
 libnvidia-opticalflow.so.1
-libnvidia-pkcs11-openssl3.so.580.119.02
-libnvidia-pkcs11.so.580.119.02
-libnvidia-present.so.580.119.02
-libnvidia-ptxjitcompiler.so
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
 libnvidia-ptxjitcompiler.so.1
-libnvidia-rtcore.so.580.119.02
-libnvidia-sandboxutils.so
-libnvidia-sandboxutils.so.1
-libnvidia-tls.so.580.119.02
-libnvidia-vksc-core.so.1
-libnvidia-wayland-client.so.580.119.02
-libvdpau_nvidia.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
 libvulkan.so.1
 ## vulkaninfo
-	apiVersion         = 4211000 (1.4.312)
+	apiVersion         = 4206869 (1.3.277)
 	deviceName         = NVIDIA RTX A4000
 	driverName         = NVIDIA
-	driverInfo         = 580.119.02
-	apiVersion         = 4211000 (1.4.312)
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
 	deviceName         = NVIDIA RTX A4000
 	driverName         = NVIDIA
-	driverInfo         = 580.119.02
+	driverInfo         = 550.144.03
 ## cpu
-48
-model name	: AMD EPYC 7402P 24-Core Processor
-pod: 12s presenting to a virtual screen (vkcube under xvfb)
-present: xvfb FAILED (vkcube: ./cube/cube.c:1212: demo_prepare_buffers: Assertion `!err' failed. Aborted (core dumped) )
-pod: 14s screen :42 up
-pod: 14s unpacking the game
+112
+model name	: AMD EPYC 7453 28-Core Processor
+pod: 14s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 16s screen :42 up
+pod: 16s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 /job/game/.godot
 /job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
-pod: 23s no Vulkan surface
+pod: 25s the request
+> @godot --headless -s res://tools/before_2312/swap.gd -- before  (9.6 s)
+RESULT swap before: 9 files
+> @godot --headless --import  (15.5 s)
+[  80% ] [90m[1mreimport[22m | close_man_golden.png[39m[0m
+[  85% ] [90m[1mreimport[22m | church_nave.png[39m[0m
+[  90% ] [90m[1mreimport[22m | church_front.png[39m[0m
+[  95% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (19 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=before  (266.3 s)
+RESULT before loaded in 167.2 s on NVIDIA RTX A4000
+RESULT before steps frame 52.05 p99 85.02 cpu 9.54 gpu 21.53 draws 5790 prims_k 40828 video_mb 3159 static_mb 1793 peak_mb 9899 draws_med 5631 draws_max 6934
+RESULT before night frame 50.19 p99 65.78 cpu 10.97 gpu 16.31 draws 4279 prims_k 15477 video_mb 3232 static_mb 1797 peak_mb 9899 draws_med 4278 draws_max 4360
+RESULT before across frame 36.50 p99 76.36 cpu 5.80 gpu 11.30 draws 2239 prims_k 9196 video_mb 3020 static_mb 1780 peak_mb 9899 draws_med 2251 draws_max 2256
+RESULT before steps_night frame 45.91 p99 62.28 cpu 8.03 gpu 14.64 draws 
+> @godot --headless -s res://tools/before_2312/swap.gd -- mine  (8.8 s)
+RESULT swap mine: 9 files
+> @godot --headless --import  (13.0 s)
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (7 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | SignArt[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | StreetAwning[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | StreetFront[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | Ballistics[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | Structure[39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | BucketViewmodel[39m[0m
+[92m[ DONE ][39
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=mine  (194.2 s)
+RESULT mine loaded in 100.9 s on NVIDIA RTX A4000
+RESULT mine steps frame 53.56 p99 100.46 cpu 9.04 gpu 21.37 draws 5790 prims_k 40828 video_mb 3151 static_mb 1836 peak_mb 5665 draws_med 5631 draws_max 6942
+RESULT mine night frame 52.36 p99 73.10 cpu 10.49 gpu 17.56 draws 4269 prims_k 15329 video_mb 3231 static_mb 1842 peak_mb 5679 draws_med 4273 draws_max 4321
+RESULT mine across frame 33.98 p99 57.00 cpu 5.31 gpu 10.97 draws 2323 prims_k 9259 video_mb 3022 static_mb 1825 peak_mb 5736 draws_med 2336 draws_max 2341
+RESULT mine steps_night frame 43.30 p99 56.13 cpu 7.57 gpu 14.02 draws 2943 prim
+> @godot --headless -s res://tools/before_2312/swap.gd -- before  (8.9 s)
+RESULT swap before: 9 files
+> @godot --headless --import  (12.3 s)
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (7 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | SignArt[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | StreetAwning[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | StreetFront[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | Ballistics[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | Structure[39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | BucketViewmodel[39m[0m
+[92m[ DONE ][39
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=before2  (193.6 s)
+RESULT before2 loaded in 101.5 s on NVIDIA RTX A4000
+RESULT before2 steps frame 53.14 p99 87.41 cpu 9.96 gpu 21.38 draws 5794 prims_k 40828 video_mb 3156 static_mb 1789 peak_mb 5195 draws_med 5634 draws_max 6939
+RESULT before2 night frame 51.36 p99 69.34 cpu 10.05 gpu 17.07 draws 4312 prims_k 15329 video_mb 3231 static_mb 1793 peak_mb 5208 draws_med 4321 draws_max 4341
+RESULT before2 across frame 34.34 p99 55.83 cpu 4.86 gpu 11.06 draws 2317 prims_k 9126 video_mb 3022 static_mb 1776 peak_mb 5270 draws_med 2303 draws_max 2333
+RESULT before2 steps_night frame 45.18 p99 60.27 cpu 7.52 gpu 14.24 d
+> @godot --headless -s res://tools/before_2312/swap.gd -- mine  (8.3 s)
+RESULT swap mine: 9 files
+> @godot --headless --import  (13.4 s)
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (7 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | SignArt[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | StreetAwning[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | StreetFront[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | Ballistics[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | Structure[39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | BucketViewmodel[39m[0m
+[92m[ DONE ][39
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_torn:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_alight:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_down:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=mine2 --stage=res://tools/stage_awnings.gd  (290.2 s)
+RESULT mine2 loaded in 101.3 s on NVIDIA RTX A4000
+RESULT mine2 steps frame 54.34 p99 84.98 cpu 10.78 gpu 21.39 draws 5790 prims_k 40828 video_mb 3148 static_mb 1789 peak_mb 5220 draws_med 5631 draws_max 6940
+RESULT mine2 night frame 60.31 p99 107.31 cpu 13.95 gpu 18.63 draws 4297 prims_k 15329 video_mb 3231 static_mb 1795 peak_mb 5242 draws_med 4303 draws_max 4338
+RESULT mine2 across frame 41.62 p99 68.31 cpu 6.67 gpu 13.71 draws 2325 prims_k 9259 video_mb 3021 static_mb 1778 peak_mb 5269 draws_med 2338 draws_max 2344
+RESULT mine2 steps_night frame 49.99 p99 68.67 cpu 8.22 gpu 17.80 draws 294
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/look --places= --stills --warm=60 --place=a_whole:14:13.5,1.7,1.5:15.0,3.0,-7.5 --place=b_close:14:14.4,1.7,-3.4:16.2,3.1,-7.2 --place=c_shot:14:18.0,1.7,-4.4:18.9,3.1,-7.2 --place=d_torn:14:14.4,1.7,-3.4:16.2,3.1,-7.2 --place=e_under:14:14.3,2.5,-8.9:16.3,3.5,-6.9 --place=f_alight:14:11.4,1.7,-3.2:13.0,3.2,-7.2 --place=g_night:21.5:11.0,1.7,-1.5:13.5,3.2,-7.5 --place=h_down:14:13.5,1.7,1.5:15.0,2.4,-7.5 --place=i_after:17.5:13.5,1.7,-1.5:15.8,1.2,-6.0 --tag=look --stage=res://tools/stage_awnings.gd  (196.3 s)
+RESULT look loaded in 100.6 s on NVIDIA RTX A4000
+pod: 1256s done (0)
