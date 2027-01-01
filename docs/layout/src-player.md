@@ -157,6 +157,10 @@
   2026-12-25: a man on the leg you're walking round to a gap is the one asked, and the way round kept (`on_leg`); what's
   loose and touching you is left out before a sweep starts (`_touching`: Jolt's sweep from a touch meets nothing after).
   Up on a loose piece with your head at a lintel and no room to stoop, `Player._step_over` lets the piece go (`_underfoot`).
+  #2334: a look with no way round is up to ~460 sweeps, so it's spread over ticks (`GapLook`, `_look_on`: `gap_look_ms`
+  a tick, `gap_look_sweeps` under --deterministic; the same sweeps in the same order). Dropped if you go `GAP_AGAIN_M`
+  from there or turn past `GAP_SAME_WAY`, or your height changes (crouched, flat); a way found is taken only if you're still held; its time counts to `gap_again_s`. A blocked leg's second look runs as you walk
+  back. `_gap_spot` is the whole look at once (tests). A new search here: never all in one tick.
 
 Even steps (#643): `tests/test_walk_steps.gd` walks 30 steps down Main Street headless (each step's
 length to `user://walk_steps.csv`; none over 1.15x the median, no tick's travel over 1.15x). A
