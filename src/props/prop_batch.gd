@@ -17,11 +17,25 @@ extends Node3D
 ## when its stretch is zeroed as the rest are. Only where the material can't change the shadow
 ## (`shadow_cull`): nothing see-through, cut out or moved in its shader. The barber's front was
 ## ~2,200 draws of his furnishings' own shadows, each in the sun's splits and six window spots.
+## The scanned wood (scan_wood.gdshader) is bowed and grained along each board in its own mesh's space,
+## so a prop drew it a mesh a way its boards lie (a counter four). In a cell each vertex carries its board's
+## turn (CUSTOM3, a quaternion) and the shader works in that: one mesh a wood (#2220: the store's, saloon's
+## and church's 264 draws are 31).
+## A prop in a building is in that storey's cell, not its patch of town's: a room's furnishings are
+## hidden with it (WallOccluders), and the street's aren't drawn for them.
 ## The Compatibility renderer picks each object's lights from a short list,
 ## so a cell spanning a room would be lit differently: there it isn't used (as StaticBatch).
 
 ## Patches of town (m): each cell's meshes are culled as one.
 const CELL := 20.0
+const SCAN_SHADER := "res://src/render/scan_wood.gdshader"
+## What a scan wood board's mesh carries (PropKit.board_mesh): its own place in CUSTOM0 to 2, as floats.
+const BOARD := Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1 | Mesh.ARRAY_FORMAT_CUSTOM2
+const BOARD_FLOATS := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+		| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+		| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+## Cells in a building: y from here, by storey (a patch of town's are its own place).
+const INDOORS := 1000
 const TEXEL_SHADERS := ["res://src/render/texel_grid.gdshader", "res://src/render/texel_grid_blocks.gdshader"]
 
 ## Vector3i -> {key -> MeshInstance3D}
@@ -34,6 +48,7 @@ var _ranges := {}
 var _dirty := {}
 var _in_cell := {}  # Vector3i -> how many props in it
 var _queued := false
+var _inside := PackedInt64Array()  # the buildings with cells, in order (a cell's x)
 ## key -> [material or null (the shadow), cast_shadow, layers]
 var _keys := {}
 ## The shadow copies (`_shadow_flat`) of meshes props share, made once a mesh while any joined prop holds
@@ -80,6 +95,12 @@ func join(prop: Node3D) -> void:
 			continue
 		var shadow := mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		var mat := mi.material_override
+		if not shadow and joins_boards(mat, mi.mesh) and is_rigid((inv * mi.global_transform).basis):
+			var bk := "w%d|%d|%d" % [mat.get_instance_id(), mi.cast_shadow, mi.layers]
+			if not _keys.has(bk):
+				_keys[bk] = [mat, mi.cast_shadow, mi.layers]
+			parts.append([bk, mi.mesh, inv * mi.global_transform, mi, -1, ""])
+			continue
 		if not shadow and not joins(mat, mi.mesh):
 			# Drawn by itself; its shadow in the cell's (#2105).
 			var cull := shadow_cull(mi)
@@ -101,7 +122,7 @@ func join(prop: Node3D) -> void:
 			(p[3] as MeshInstance3D).visible = false
 		else:
 			(p[3] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var cell := Vector3i((prop.global_position / CELL).floor())
+	var cell := cell_of(prop)
 	var gone := leave.bind(prop)
 	_props[prop] = {"cell": cell, "parts": parts, "gone": gone}
 	_in_cell[cell] = int(_in_cell.get(cell, 0)) + 1
@@ -110,6 +131,31 @@ func join(prop: Node3D) -> void:
 	if not _queued:
 		_queued = true
 		_rebuild.call_deferred()
+
+
+## The cell a prop is drawn in: its storey of the building it stands in, or its patch of town.
+func cell_of(prop: Node3D) -> Vector3i:
+	var at := prop.global_position
+	var n := prop.get_parent()
+	while n is Node3D:
+		var b := n as FalseFrontBuilding
+		if b:
+			var p := b.global_transform.affine_inverse() * at
+			if p.x > 0.0 and p.x < b.width and p.z > 0.0 and p.z < b.depth:
+				var i := _inside.find(b.get_instance_id())
+				if i < 0:
+					i = _inside.size()
+					_inside.append(b.get_instance_id())
+				var storey := 0
+				var levels: Variant = b.get(&"spec").get("levels") if b.get(&"spec") is Dictionary else null
+				if levels is Dictionary:
+					for l: Variant in (levels as Dictionary).values():
+						if l is Dictionary and l.has("top") and p.y > float(l.top) - 0.1:
+							storey += 1
+				return Vector3i(i, INDOORS + storey, 0)
+			break
+		n = n.get_parent()
+	return Vector3i((at / CELL).floor())
 
 
 ## The prop's own batches again, and its stretch of its cell's meshes gone (now).
@@ -153,6 +199,25 @@ func leave(prop: Node3D) -> void:
 				var zeros := PackedByteArray()
 				zeros.resize(int(r[2]) * stride)
 				RenderingServer.mesh_surface_update_vertex_region(mesh.get_rid(), 0, int(r[1]) * stride, zeros)
+				if key.begins_with("w"):
+					# A board's corners are moved by what they carry (its bow): that gone too, they meet at the point.
+					var wide := RenderingServer.mesh_surface_get_format_attribute_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
+					zeros.resize(0)
+					zeros.resize(int(r[2]) * wide)
+					RenderingServer.mesh_surface_update_attribute_region(mesh.get_rid(), 0, int(r[1]) * wide, zeros)
+
+
+## What it draws in a building (RoomShadows).
+func cells_in(b: Node3D) -> Array[GeometryInstance3D]:
+	var out: Array[GeometryInstance3D] = []
+	var i := _inside.find(b.get_instance_id())
+	if i >= 0:
+		for cell: Vector3i in _cells:
+			if cell.y >= INDOORS and cell.x == i:
+				for mi: Variant in (_cells[cell] as Dictionary).values():
+					if is_instance_valid(mi):
+						out.append(mi)
+	return out
 
 
 func has(prop: Node3D) -> bool:
@@ -186,6 +251,85 @@ static func joins(mat: Material, mesh: ArrayMesh) -> bool:
 		var bm := mat as BaseMaterial3D
 		return bm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and not (bm.uv1_triplanar and not bm.uv1_world_triplanar)
 	return false
+
+
+## Joined with its boards' turns carried (`_boards`): the scanned wood on boards that carry their own place,
+## not a cut's raw face nor siding whose joints are drawn shut (both read the vertex in the mesh's space).
+static func joins_boards(mat: Material, mesh: ArrayMesh) -> bool:
+	var sm := mat as ShaderMaterial
+	if sm == null or sm.shader == null or sm.shader.resource_path != SCAN_SHADER or sm.next_pass != null or mesh.get_surface_count() != 1:
+		return false
+	var f := mesh.surface_get_format(0)
+	if f & BOARD != BOARD or f & BOARD_FLOATS != BOARD_FLOATS or f & Mesh.ARRAY_FORMAT_CUSTOM3 or mesh.surface_get_array_index_len(0) <= 0:
+		return false
+	var close: Variant = sm.get_shader_parameter(&"joint_close")
+	return sm.get_shader_parameter(&"raw_cut") != true and (close == null or float(close) == 0.0)
+
+
+## Turned and moved only: neither scaled nor mirrored.
+static func is_rigid(b: Basis) -> bool:
+	return absf(b.determinant() - 1.0) < 0.001 and b.is_conformal() and absf(b.x.length() - 1.0) < 0.001
+
+
+## Boards' meshes [mesh, transform] as one, each vertex with its board's turn.
+static func _boards(parts: Array) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	var col := PackedColorArray()
+	var c: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+	var index := PackedInt32Array()
+	var flags := 0
+	for p: Array in parts:
+		flags |= (p[0] as ArrayMesh).surface_get_format(0)
+	for p: Array in parts:
+		var a := (p[0] as ArrayMesh).surface_get_arrays(0)
+		var xf: Transform3D = p[1]
+		var base := v.size()
+		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n := pv.size()
+		v.append_array(xf * pv)
+		nr.append_array(Transform3D(xf.basis, Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array))
+		uv.append_array(a[Mesh.ARRAY_TEX_UV])
+		if flags & Mesh.ARRAY_FORMAT_TEX_UV2:
+			if a[Mesh.ARRAY_TEX_UV2] is PackedVector2Array:
+				uv2.append_array(a[Mesh.ARRAY_TEX_UV2])
+			uv2.resize(base + n)
+		if flags & Mesh.ARRAY_FORMAT_COLOR:
+			if a[Mesh.ARRAY_COLOR] is PackedColorArray:
+				col.append_array(a[Mesh.ARRAY_COLOR])
+			else:
+				var white := PackedColorArray()
+				white.resize(n)
+				white.fill(Color.WHITE)
+				col.append_array(white)
+		for i in 3:
+			c[i].append_array(a[Mesh.ARRAY_CUSTOM0 + i])
+		var q := xf.basis.orthonormalized().get_rotation_quaternion()
+		var turn := PackedFloat32Array([q.x, q.y, q.z, q.w])
+		while turn.size() < n * 4:
+			turn.append_array(turn)
+		turn.resize(n * 4)
+		c[3].append_array(turn)
+		for i: int in a[Mesh.ARRAY_INDEX]:
+			index.append(i + base)
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = v
+	out[Mesh.ARRAY_NORMAL] = nr
+	out[Mesh.ARRAY_TEX_UV] = uv
+	if not uv2.is_empty():
+		out[Mesh.ARRAY_TEX_UV2] = uv2
+	if not col.is_empty():
+		out[Mesh.ARRAY_COLOR] = col
+	for i in 4:
+		out[Mesh.ARRAY_CUSTOM0 + i] = c[i]
+	out[Mesh.ARRAY_INDEX] = index
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out, [], {},
+			BOARD_FLOATS | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT))
+	return m
 
 
 ## How a shadow of `mi` is cast when its material doesn't matter to it (#2105): the face culled as
@@ -349,6 +493,7 @@ func _rebuild() -> void:
 
 func _build(cell: Vector3i) -> void:
 	var tools := {}  # key -> SurfaceTool
+	var boards := {}  # key -> [[mesh, transform]] (`_boards`)
 	var ranges := {}
 	var counts := {}
 	var indexed := {}  # key -> whether every part's mesh is indexed (then its cell's is too)
@@ -363,6 +508,12 @@ func _build(cell: Vector3i) -> void:
 			continue
 		for p: Array in e.parts:
 			var key: String = p[0]
+			if key.begins_with("w"):
+				boards.get_or_add(key, []).append([p[1], p[2]])
+				var held := (p[1] as ArrayMesh).surface_get_array_len(0)
+				ranges.get_or_add(key, []).append([prop, int(counts.get(key, 0)), held])
+				counts[key] = int(counts.get(key, 0)) + held
+				continue
 			var mesh: ArrayMesh = p[1] if indexed[key] else _flat(p[1])
 			var st: SurfaceTool = tools.get(key)
 			if st == null:
@@ -373,6 +524,7 @@ func _build(cell: Vector3i) -> void:
 			ranges.get_or_add(key, []).append([prop, int(counts.get(key, 0)), n])
 			counts[key] = int(counts.get(key, 0)) + n
 	var old: Dictionary = _cells.get(cell, {})
+	tools.merge(boards)
 	for key: String in old:
 		if not tools.has(key) and is_instance_valid(old[key]):
 			(old[key] as Node).queue_free()
@@ -387,7 +539,7 @@ func _build(cell: Vector3i) -> void:
 			mi.cast_shadow = k[1]
 			mi.layers = k[2]
 			add_child(mi)
-		mi.mesh = (tools[key] as SurfaceTool).commit()
+		mi.mesh = _boards(tools[key]) if tools[key] is Array else (tools[key] as SurfaceTool).commit()
 		now[key] = mi
 	if now.is_empty():
 		_cells.erase(cell)

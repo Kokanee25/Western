@@ -229,3 +229,78 @@ func test_loose_and_glass_props_join_at_rest_and_draw_as_before_when_they_leave(
 	check(not pb.has(cup) and as_before.call(cup), "kicked, the cup drawn and casting as before")
 	check(not pb.has(bottle) and as_before.call(bottle), "knocked, the bottle drawn and casting as before")
 	check_eq(pb.mesh_count(), 0, "nothing left in the cell")
+
+
+## Scanned wood furnishings (#2220): one mesh a wood for all of them, each vertex with its board's turn; the one
+## touched leaves and draws itself, and nothing of it is left in the mesh.
+func test_scanned_wood_is_joined_with_its_boards_turns() -> void:
+	var a: KitProp = await _place(&"lookout_stool", Vector3(0, 0, 0))
+	var b := PropKit.spawn(&"lookout_stool")
+	b.position = Vector3(1.5, 0, 0)
+	b.rotation.y = 0.7
+	world.add_child(b)
+	await physics_frames(KitProp.SETTLE_FRAMES + 2)
+	await process_frames(1)
+	var pb := _batch()
+	check(pb != null and pb.has(a) and pb.has(b), "both joined")
+	if pb == null:
+		return
+	var boards := func(p: KitProp) -> Array:
+		return p.batch_nodes().filter(func(mi: MeshInstance3D) -> bool: return PropBatch.joins_boards(mi.material_override, mi.mesh))
+	var own: Array = boards.call(a) + boards.call(b)
+	check(own.size() > 2, "drawn a mesh a way its boards lie by itself (%d)" % own.size())
+	check(own.all(func(mi: MeshInstance3D) -> bool: return not mi.visible), "its own hidden")
+	var woods := {}
+	var want := 0
+	for mi: MeshInstance3D in own:
+		woods[mi.material_override] = true
+		want += mi.mesh.surface_get_array_len(0)
+	var together := pb.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and woods.has((n as MeshInstance3D).material_override))
+	check_eq(together.size(), woods.size(), "one mesh a wood for the two")
+	var got := 0
+	for mi: MeshInstance3D in together:
+		got += mi.mesh.surface_get_array_len(0)
+		check(mi.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM3 != 0, "each vertex with its board's turn")
+	check_eq(got, want, "every vertex of theirs in it")
+	# The turn is the board's own: its long way in the world is what its own mesh's X was.
+	var src: MeshInstance3D = boards.call(b)[0]
+	var arrays := PropBatch._boards([[src.mesh, src.global_transform]]).surface_get_arrays(0)
+	var t: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM3]
+	var q := Quaternion(t[0], t[1], t[2], t[3])
+	check((q * Vector3.RIGHT).distance_to(src.global_basis.x) < 0.001 and (q * Vector3.UP).distance_to(src.global_basis.y) < 0.001, "turned as its board is")
+	var m := a.get_members()[0]
+	var at := m.global_transform.origin
+	m.add_hole(at + Vector3(0, 0, 0.3), at - Vector3(0, 0, 0.3), 0.006)
+	await process_frames(2)
+	check(not pb.has(a) and pb.has(b), "the shot one left, the other still in")
+	check(boards.call(a).any(func(mi: MeshInstance3D) -> bool: return mi.visible), "it draws its own boards again")
+	# Siding whose joints are drawn shut, and a cut's raw face, read the vertex where its own mesh has it: never joined.
+	var mat := (src.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+	mat.set_shader_parameter(&"joint_close", 0.004)
+	check(not PropBatch.joins_boards(mat, src.mesh), "not with its joints drawn shut")
+	mat.set_shader_parameter(&"joint_close", 0.0)
+	mat.set_shader_parameter(&"raw_cut", true)
+	check(not PropBatch.joins_boards(mat, src.mesh), "not a raw cut")
+
+
+## A building's furnishings are drawn a storey at a time, apart from the street's.
+func test_a_buildings_furnishings_have_cells_of_their_own() -> void:
+	var house := FalseFrontBuilding.new()
+	house.width = 6.0
+	house.depth = 8.0
+	var pb := PropBatch.new()
+	var inside := Node3D.new()
+	var porch := Node3D.new()
+	house.add_child(inside)
+	house.add_child(porch)
+	var root := Node3D.new()
+	world.add_child(root)
+	root.add_child(pb)
+	house.process_mode = Node.PROCESS_MODE_DISABLED
+	root.add_child(house)
+	inside.position = Vector3(3, 0.2, 4)
+	porch.position = Vector3(3, 0.2, -1)
+	check(pb.cell_of(inside).y >= PropBatch.INDOORS, "a room's is the building's")
+	check(pb.cell_of(porch).y < PropBatch.INDOORS, "the porch's is the street's")
+	root.queue_free()
+	await process_frames(1)
