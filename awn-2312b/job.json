@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2027-01-01T05:53:46+00:00",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.22,
+ "data_center": null,
+ "ready_s": 11,
+ "pod_minutes": 0.48,
+ "terminated": true,
+ "cost_estimate": 0.0018,
+ "month_spend_before": 0.0,
+ "month_spend_after": 0.0,
+ "month_cap": 44.0,
+ "wall_s": 32,
+ "error": "the pod's link is too slow (1.99 MB/s: the bundle would take 29 minutes, over 20): let go",
+ "run": "670",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/53094039243",
+ "branch": "claude/art-occidental-awnings",
+ "request": "requests/render/awn-2312b.txt",
+ "sha": "28c076a4101b351dfa0bfc22c490707bf9b08ac9",
+ "published": "2027-01-01T05:54:20+00:00"
+}
