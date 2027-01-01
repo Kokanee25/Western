@@ -435,6 +435,9 @@ jobs:
   # Each export launched on its own platform for 30 s (src/debug/smoke_test.gd; any error fails it): a
   # plain start, the valley (G8, #1098), then the old town (-- --world=town: the gang, a stick, a fire, a shot). Linux twice: headless, and drawn under software
   # Vulkan so the shaders compile. Only builds that pass are released.
+  # Its time (#1326): drawn, nearly all of it is one thread of llvmpipe compiling each shader variant, and a slow
+  # runner takes twice a fast one's. GALLIVM_PERF=nopt leaves out LLVM's optimising passes over code that draws some
+  # fifteen frames: the same shaders, pipelines and pictures, the drawing in about half the time.
   smoke:
     needs: export
     strategy:
@@ -469,7 +472,10 @@ jobs:
           free -m
 
       - name: Run it for 30 s
+        id: run
         shell: bash
+        env:
+          GALLIVM_PERF: ${{ matrix.how == 'drawn' && 'nopt' || '' }}
         run: |
           case "${{ runner.os }}-${{ matrix.how }}" in
             Linux-headless) tar -xzf dist/SaltCreek-linux.tar.gz; game=(./SaltCreek.x86_64 --headless) ;;
@@ -481,16 +487,20 @@ jobs:
           # The valley as players get it (no --world: a plain start is the valley since G8, #1098;
           # #1003: it once crashed on start in the export, unseen), then the old town, asked for.
           failed=0
+          took_valley=0; took_town=0
           for world in valley town; do
             out="$(pwd -W 2>/dev/null || pwd)/smoke_$world.out"  # a Windows path on Windows
             extra=(); [ "$world" = town ] && extra=(--world=town)
             set +e
+            began=$SECONDS
             # Its log as it runs (#1788: a runner killed for memory keeps nothing printed after the fact; the
             # game prints its memory every 10 s, "[smoke] memory at ...").
             echo "=== $world"
             "${limit[@]}" "${game[@]}" -- "${extra[@]}" --smoke-test --smoke-out="$out" 2>&1 | tee "smoke_$world.log"
             code=${PIPESTATUS[0]}
             set -e
+            printf -v "took_$world" %d $((SECONDS - began))
+            echo "${{ matrix.os }} ${{ matrix.how }}, $world: $((SECONDS - began)) s" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "--- verdict ($world):"
             cat "$out" || echo "(no verdict written)"
             # Its peak memory, resident and swapped (#1788: the drawn valley ~17.5 GB in December 2026; the runner
@@ -503,10 +513,29 @@ jobs:
               fi
             fi
             if [ $code -ne 0 ] || ! grep -q "^\[smoke\] ok" "$out"; then
-              echo "::error::the ${{ matrix.os }} ${{ matrix.how }} build failed its smoke test in the $world (exit $code)"
+              if [ $code -eq 124 ]; then
+                echo "::error::the ${{ matrix.os }} ${{ matrix.how }} smoke in the $world ran out of time (900 s): slower, not crashed (#1326)"
+              else
+                echo "::error::the ${{ matrix.os }} ${{ matrix.how }} build failed its smoke test in the $world (exit $code)"
+                echo "crashed=true" >> "$GITHUB_OUTPUT"
+              fi
               failed=1
             fi
           done
+          # What the valley would take on the slowest runner (#1326: #2306 was green as a PR on a fast runner and ran
+          # out of time on main's slow ones). The town changes little, so its time says how fast this runner is.
+          if [ "${{ matrix.how }}" = drawn ] && [ $failed -eq 0 ]; then
+            python3 - "$took_valley" "$took_town" <<'PY' || failed=1
+          SLOWEST_TOWN, MOST = 190, 800  # s: the town on the slowest runner (304 s before nopt, which makes it 0.63 of that); the valley's 900 s limit less a margin
+          import sys
+          valley, town = map(int, sys.argv[1:])
+          slow = valley * max(SLOWEST_TOWN, town) / max(town, 1)
+          print(f"the drawn valley on the slowest runner: about {slow:.0f} s of its 900 ({valley} s here, the town {town} s)")
+          if slow > MOST:
+              print(f"::error::the drawn valley took {valley} s here but would take about {slow:.0f} s on a slow runner (limit 900, at most {MOST}): find what it draws or compiles more of (#1326)")
+              sys.exit(1)
+          PY
+          fi
           exit $failed
 
       - name: What the crash guard wrote (on a failure)
@@ -523,9 +552,13 @@ jobs:
 
       - name: The same run under gdb (on a failure, the drawn build)
         # Where the crash is: every thread's backtrace at the signal. The watchdog's own SIGSEGV
-        # (a freeze it ends) shows as tgkill from 'saltcreek-crash-watchdog'.
-        if: failure() && matrix.how == 'drawn'
+        # (a freeze it ends) shows as tgkill from 'saltcreek-crash-watchdog'. Not for a run out of time: nothing
+        # crashed, and a second run took the job past its own limit, which ends it "cancelled", not red (#1326).
+        if: failure() && matrix.how == 'drawn' && steps.run.outputs.crashed == 'true'
+        timeout-minutes: 8
         shell: bash
+        env:
+          GALLIVM_PERF: nopt
         run: |
           sudo apt-get install -y -q gdb > /dev/null
           rm -f smoke.out

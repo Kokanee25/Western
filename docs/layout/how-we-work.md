@@ -54,7 +54,7 @@ Read only the heading you need.
   `config/test_map.json` maps from its files (`python3 tools/test_select.py --base=origin/main` shows it);
   after main is merged in, what that push touched plus the mission `canary`. `[full]` in the last commit
   runs everything; a new folder or kind of file does too until a rule maps it.
-- **A red main is fixed first** (#1326): `main_red.yml` posts a red's first build to the session log, and
+- **A red main is fixed first** (#1326): `main_red.yml` posts a red's first build (or one cancelled by its time limit) to the session log, and
   the next session fixes it before its own step. The fix's PR says in a line what broke it and why its PR
   was green (replay the shard with `--files=`, `LEAK` lines, `--shuffle=N`); if no check would catch it,
   add one.

@@ -117,15 +117,39 @@ func _r(key: String, pid: String, what: String) -> float:
 	return float(v)
 
 
+## A look's own memory (#1326): each man's block of his day and his tags worked out once, however many exchanges he is in
+## (a man in a dozen was asked for four times each: half a look's cost). Kept only inside `fitting`.
+var _looking := false
+var _look_blocks := {}
+var _look_tags := {}
+
+
+## His block now (ValleyFolk.block_now).
+func _block(pid: StringName, pd: Dictionary) -> Dictionary:
+	if not _looking:
+		return folk.block_now(pd, folk.hour())
+	if not _look_blocks.has(pid):
+		_look_blocks[pid] = folk.block_now(pd, folk.hour())
+	return _look_blocks[pid]
+
+
 # --- Where a man is, as the cards and the board say it -------------------------------------------
 
 ## His place tags now (people.json's `places`), the nearest first: a spot's own (`tags.spots`), a
 ## bar's customer or its barman (`saloon.bar`), his spot's lot (`tags.lots`), else the street.
 func tags_of(pid: StringName, _man: HumanBody = null) -> Array:
+	if not _looking:
+		return _tags_now(pid)
+	if not _look_tags.has(pid):
+		_look_tags[pid] = _tags_now(pid)
+	return _look_tags[pid]
+
+
+func _tags_now(pid: StringName) -> Array:
 	var p := folk._person(pid)
 	if not p.has("day"):
 		return []
-	var b := folk.block_now(p, folk.hour())
+	var b := _block(pid, p)
 	var t: Dictionary = d.get("tags", {})
 	var name := String(b.get("at", "")) if b.get("at") is String else ""
 	var spots: Dictionary = t.get("spots", {})
@@ -156,7 +180,7 @@ func free_man(pid: StringName, now: float, table := false) -> HumanBody:
 		return null
 	if folk.room != null and folk.room.hushed(man.global_position):
 		return null  # (a fight in the room, #2206: the barkeep asked "You sitting in Friday?" over it)
-	var doing := String(folk.block_now(pd, folk.hour()).get("do", ""))
+	var doing := String(_block(pid, pd).get("do", ""))
 	if doing == "sleep":
 		return null
 	if doing == "play":
@@ -192,6 +216,15 @@ func busy(pid: StringName) -> bool:
 ## The exchanges that could start now among the free men near you, the best first: never heard
 ## before the longest unheard, the more particular `if` first, then by the day's own shuffle.
 func fitting(now: float, table := false) -> Array:
+	_look_blocks.clear()
+	_look_tags.clear()
+	_looking = true
+	var found := _fitting(now, table)
+	_looking = false
+	return found
+
+
+func _fitting(now: float, table: bool) -> Array:
 	var p := _player()
 	if p == null:
 		return []
@@ -278,7 +311,7 @@ func _at_odds(cast: Array) -> bool:
 func _at_cards(ex: Dictionary) -> bool:
 	for who: String in ex.cast:
 		var pd := folk._person(StringName(who))
-		if pd.is_empty() or not pd.has("day") or String(folk.block_now(pd, folk.hour()).get("do", "")) != "play" \
+		if pd.is_empty() or not pd.has("day") or String(_block(StringName(who), pd).get("do", "")) != "play" \
 				or not tags_of(StringName(who)).has("saloon.table"):
 			return false
 	return true

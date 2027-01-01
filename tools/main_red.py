@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The red-main alarm (#1410; .github/workflows/main_red.yml).
 
-When main's "Test and build" ends in failure, post one line to the session log (the newest open
+When main's "Test and build" ends in failure, or cancelled (#1326: merges never cancel each other on main, so that
+is a job past its time limit: three in December 2026 released nothing, unsaid), post one line to the session log (the newest open
 issue titled "Session log...", else #951) with the build number, the commit, the failing jobs and
 the run's link. Once per red: nothing is posted when main's previous finished build (by run
-number, cancelled ones ignored) had failed too; the next green build ends the red.
+number) had failed too; the next green build ends the red.
 
   python3 tools/main_red.py --run=ID              # post for that run (what the workflow does)
   python3 tools/main_red.py --run=ID --dry-run    # print the line instead
@@ -19,6 +20,7 @@ import subprocess
 import sys
 
 FALLBACK_LOG = 951
+RED = ("failure", "cancelled", "timed_out")
 
 
 def gh(path, method="GET", fields=None):
@@ -38,25 +40,26 @@ def repo():
 def main_runs():
     """main's finished push builds that passed or failed, newest run number first."""
     runs = gh(f"repos/{repo()}/actions/workflows/build.yml/runs?branch=main&event=push&status=completed&per_page=50")
-    done = [r for r in runs["workflow_runs"] if r["conclusion"] in ("success", "failure")]
+    done = [r for r in runs["workflow_runs"] if r["conclusion"] in ("success",) + RED]
     return sorted(done, key=lambda r: r["run_number"], reverse=True)
 
 
 def first_of_red(run, runs):
     """True when `run` failed and the build before it (by run number) didn't."""
-    if run["conclusion"] != "failure":
+    if run["conclusion"] not in RED:
         return False
     before = [r for r in runs if r["run_number"] < run["run_number"]]
-    return not before or before[0]["conclusion"] != "failure"
+    return not before or before[0]["conclusion"] not in RED
 
 
 def failing_jobs(run_id):
     jobs = gh(f"repos/{repo()}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
     out = []
     for j in jobs:
-        if j["conclusion"] == "failure":
-            step = next((s["name"] for s in j.get("steps", []) if s["conclusion"] == "failure"), "")
-            out.append(j["name"] + (f" ({step})" if step else ""))
+        if j["conclusion"] in RED:
+            step = next((s["name"] for s in j.get("steps", []) if s["conclusion"] in RED), "")
+            late = "" if j["conclusion"] == "failure" else "ran out of time or was cancelled"
+            out.append(j["name"] + (f" ({', '.join(x for x in (step, late) if x)})" if step or late else ""))
     return out
 
 
@@ -84,6 +87,9 @@ def self_test():
     assert not first_of_red(runs[2], runs)      # green
     assert first_of_red(runs[3], runs)          # nothing before it
     assert first_of_red(r(11, "failure"), [r(11, "failure")])
+    late = [r(6, "failure"), r(5, "cancelled"), r(4, "success")]
+    assert first_of_red(late[1], late)          # a job past its time limit: red too (#1326)
+    assert not first_of_red(late[0], late)      # said at 5
     out = line(runs[1], ["test (3/8) (Run tests)"])
     assert out == "main red: build 9 (abcdef1, Merge PR 9) failed in test (3/8) (Run tests): u/9", out
     print("main_red self-test: ok")

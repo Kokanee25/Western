@@ -16,6 +16,11 @@ Windows headless), each in the old town and then the valley (#1003), and only th
 its verdict says `memory peak N MB`; the job streams the log (a runner killed for memory keeps nothing) and puts each peak
 in the run's summary. The drawn valley peaks ~17.5 GB under lavapipe (~7 GB llvmpipe's shader variants), so its runner
 gets 8 GB more swap. A PR changing a `*.gdshader`/`*.gdshaderinc` (test_map.json's `drawn_smoke`, `test_select.py`'s
-`drawn` output) exports and runs the smoke too. No macOS build since
+`drawn` output), the smoke itself or `build.yml` exports and runs the smoke too. **Time (#1326):** drawn, it is one thread
+of llvmpipe compiling shader variants (~1,080 pipelines in the valley), so a slow runner takes twice a fast one's time. `GALLIVM_PERF=nopt`
+(LLVM's optimising passes left out; the same shaders and pipelines) halves the drawing. Each world has 900 s; the job also
+works out the valley's time on the slowest runner seen (its time by the town's: `SLOWEST_TOWN`) and is red past 800, so a PR on
+a fast runner says it, not main on a slow one. Out of time is a red of its own, with no second run under gdb (that took the job past its
+limit, which ends "cancelled"); `main_red.py` reports a cancelled main build too. No macOS build since
 2026-11-03 (Sean tests only on Windows; a macOS runner bills 10x): the `native-build` action and
 the export preset still know it.
