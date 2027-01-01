@@ -51,7 +51,7 @@
       "test_stair_ramp.gd", "test_trestle.gd", "test_inside_woods.gd", "test_wood_use.gd",
       "test_town_buildings.gd", "test_cemetery.gd", "test_valley.gd", "test_valley_town.gd",
       "test_valley_church.gd", "test_undertaker_valley.gd", "test_hotel_valley.gd", "test_valley_farmhouse.gd", "test_farmhouse.gd",
-      "test_support_graph.gd", "test_member_memory.gd", "test_shared_strips.gd", "test_shared_boards.gd", "test_board_instances.gd", "test_collapse_steady.gd", "test_member_rest_rows.gd", "test_wreck_breaks.gd", "test_wreck_landing.gd", "test_line_shack_lean_to.gd", "test_parts_sync.gd", "test_native_loads.gd"
+      "test_support_graph.gd", "test_member_memory.gd", "test_shared_strips.gd", "test_shared_boards.gd", "test_board_instances.gd", "test_collapse_steady.gd", "test_collapse_runs_on.gd", "test_member_rest_rows.gd", "test_wreck_breaks.gd", "test_wreck_landing.gd", "test_line_shack_lean_to.gd", "test_parts_sync.gd", "test_native_loads.gd"
     ],
     "blast": [
       "test_blast_*", "test_dynamite*", "test_rubble*", "test_settle_incremental.gd", "test_breakage_lab.gd",

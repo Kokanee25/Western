@@ -51,8 +51,9 @@ commit; nothing of it is in this repository yet). Everything it writes is under
   "On the same tick" is counted apart: the order is the simulation, the tick is the settle
   queue's pacing.
 - **Bodies:** each piece's size, mass, place, turn, speed and spin as launched, in the order made.
-- **Left by Godot's 64 rounds:** the settle queue stops after 64 rounds; this is what was still
-  over its limit, and what still had no way down, when it did.
+- **Left by Godot's 64 rounds:** the settle queue stopped after 64 rounds when the study was done; this is
+  what was still over its limit, and what still had no way down, when it did. (Since #2326 it runs on till
+  both are none, and what hangs falls as it's found: the core at that commit does neither.)
 
 ## Traps
 

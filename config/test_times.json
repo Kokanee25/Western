@@ -59,6 +59,7 @@
  "test_coach.gd": 0.5,
  "test_coach_fight.gd": 1.4,
  "test_coach_heist.gd": 3.7,
+ "test_collapse_runs_on.gd": 60.0,
  "test_collapse_steady.gd": 3.3,
  "test_colt_trigger.gd": 69.9,
  "test_come_round.gd": 13.2,

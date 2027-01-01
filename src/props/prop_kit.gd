@@ -475,43 +475,94 @@ static func dress_lib(m: StructureMember, look: String, cut := {}) -> void:
 ## their boards one way.
 static func board_mesh(length: float, width: float, thick: float, seed: float, warp: float, nails: Vector2, ground_y: float, role := 0.0,
 		segments := 0) -> ArrayMesh:
+	var arrays := board_arrays(length, width, thick, seed, warp, nails, ground_y, role, segments)
+	var fmt := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, fmt)
+	mesh.custom_aabb = AABB(Vector3(-0.02, -width * 0.5 - 0.02, -thick * 0.5 - 0.02), Vector3(length + 0.04, width + 0.04, thick + 0.04))
+	mesh.set_meta(&"arrays", arrays)
+	mesh.set_meta(&"board_frame", true)
+	return mesh
+
+
+## `board_mesh`'s arrays, no mesh made of them (`strips_mesh` joins several).
+static func board_arrays(length: float, width: float, thick: float, seed: float, warp: float, nails: Vector2, ground_y: float, role := 0.0,
+		segments := 0) -> Array:
 	var nx := segments if segments > 0 else board_segments(length)
-	var ny := 2
+	var hw := width * 0.5
+	var ht := thick * 0.5
+	# Six faces, each a grid: along the board s, across it t (the two long faces two strips wide, the
+	# edges and the ends one). Written out in place with no call a vertex (#2326: a floor coming down
+	# makes hundreds of boards' own meshes), the same floats as working each out from s and t.
+	var n_of := PackedInt32Array([nx, nx, nx, nx, 1, 1])
+	var m_of := PackedInt32Array([2, 2, 1, 1, 1, 1])
+	var total := (nx + 1) * 10 + 8
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var c0 := PackedFloat32Array()
-	var c1 := PackedFloat32Array()
-	var c2 := PackedFloat32Array()
 	var idx := PackedInt32Array()
-	var hw := width * 0.5
-	var ht := thick * 0.5
-	var grid := func(nu: int, nv: int, at: Callable, normal: Vector3, face: float) -> void:
-		var base := v.size()
+	v.resize(total)
+	n.resize(total)
+	uv.resize(total)
+	c0.resize(total * 4)
+	idx.resize(nx * 36 + 12)
+	var at := 0
+	var c := 0
+	var k := 0
+	for f in 6:
+		var nu := n_of[f]
+		var nv := m_of[f]
+		var normal: Vector3 = _BOARD_NORMALS[f]
+		var base := at
 		for j in nv + 1:
+			var t := float(j) / nv
 			for i in nu + 1:
-				var p: Vector3 = at.call(float(i) / nu, float(j) / nv)
-				v.append(p)
-				n.append(normal)
-				if face == 1.0:
-					uv.append(Vector2(p.y, p.z))
-				elif face == 2.0:
-					uv.append(Vector2(p.x, p.z))
-				else:
-					uv.append(Vector2(p.x, p.y))
-				c0.append_array([seed, clampf(p.x / length, 0.0, 1.0), clampf(p.y / maxf(hw, 0.001), -1.0, 1.0), face])
-				c1.append_array([length, width, thick, warp])
-				c2.append_array([nails.x, nails.y, ground_y, role])
+				var s := float(i) / nu
+				var p: Vector3
+				var w: Vector2
+				match f:
+					0:
+						p = Vector3(s * length, (t * 2.0 - 1.0) * hw, ht)
+						w = Vector2(p.x, p.y)
+					1:
+						p = Vector3((1.0 - s) * length, (t * 2.0 - 1.0) * hw, -ht)
+						w = Vector2(p.x, p.y)
+					2:
+						p = Vector3((1.0 - s) * length, hw, (t * 2.0 - 1.0) * ht)
+						w = Vector2(p.x, p.z)
+					3:
+						p = Vector3(s * length, -hw, (t * 2.0 - 1.0) * ht)
+						w = Vector2(p.x, p.z)
+					4:
+						p = Vector3(0.0, (1.0 - s * 2.0) * hw, (t * 2.0 - 1.0) * ht)
+						w = Vector2(p.y, p.z)
+					_:
+						p = Vector3(length, (s * 2.0 - 1.0) * hw, (t * 2.0 - 1.0) * ht)
+						w = Vector2(p.y, p.z)
+				v[at] = p
+				n[at] = normal
+				uv[at] = w
+				c0[c] = seed
+				c0[c + 1] = clampf(p.x / length, 0.0, 1.0)
+				c0[c + 2] = clampf(p.y / maxf(hw, 0.001), -1.0, 1.0)
+				c0[c + 3] = _BOARD_FACES[f]
+				c += 4
+				at += 1
 		for j in nv:
 			for i in nu:
 				var a := base + j * (nu + 1) + i
-				idx.append_array([a, a + nu + 1, a + 1, a + 1, a + nu + 1, a + nu + 2])
-	grid.call(nx, ny, func(s, t): return Vector3(s * length, (t * 2.0 - 1.0) * hw, ht), Vector3.BACK, 0.0)
-	grid.call(nx, ny, func(s, t): return Vector3((1.0 - s) * length, (t * 2.0 - 1.0) * hw, -ht), Vector3.FORWARD, 0.0)
-	grid.call(nx, 1, func(s, t): return Vector3((1.0 - s) * length, hw, (t * 2.0 - 1.0) * ht), Vector3.UP, 2.0)
-	grid.call(nx, 1, func(s, t): return Vector3(s * length, -hw, (t * 2.0 - 1.0) * ht), Vector3.DOWN, 2.0)
-	grid.call(1, 1, func(s, t): return Vector3(0.0, (1.0 - s * 2.0) * hw, (t * 2.0 - 1.0) * ht), Vector3.LEFT, 1.0)
-	grid.call(1, 1, func(s, t): return Vector3(length, (s * 2.0 - 1.0) * hw, (t * 2.0 - 1.0) * ht), Vector3.RIGHT, 1.0)
+				idx[k] = a
+				idx[k + 1] = a + nu + 1
+				idx[k + 2] = a + 1
+				idx[k + 3] = a + 1
+				idx[k + 4] = a + nu + 1
+				idx[k + 5] = a + nu + 2
+				k += 6
+	var c1 := Structure._repeated(Vector4(length, width, thick, warp), total)
+	var c2 := Structure._repeated(Vector4(nails.x, nails.y, ground_y, role), total)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
@@ -521,15 +572,12 @@ static func board_mesh(length: float, width: float, thick: float, seed: float, w
 	arrays[Mesh.ARRAY_CUSTOM1] = c1
 	arrays[Mesh.ARRAY_CUSTOM2] = c2
 	arrays[Mesh.ARRAY_INDEX] = idx
-	var fmt := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
-			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
-			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, fmt)
-	mesh.custom_aabb = AABB(Vector3(-0.02, -hw - 0.02, -ht - 0.02), Vector3(length + 0.04, width + 0.04, thick + 0.04))
-	mesh.set_meta(&"arrays", arrays)
-	mesh.set_meta(&"board_frame", true)
-	return mesh
+	return arrays
+
+
+## Which way each face of `board_mesh` looks, and its kind (CUSTOM0.w: 0 a long face, 2 an edge, 1 an end).
+const _BOARD_NORMALS: Array[Vector3] = [Vector3.BACK, Vector3.FORWARD, Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT]
+const _BOARD_FACES: Array[float] = [0.0, 0.0, 2.0, 2.0, 1.0, 1.0]
 
 
 ## How many lengths a board's long faces are cut into (its bow and twist bend at them): board_mesh's.
@@ -757,7 +805,7 @@ static func strips_mesh(length: float, width: float, thick: float, strip: float,
 	var y := -width * 0.5
 	for i in widths.size():
 		var wi: float = widths[i]
-		var arr: Array = board_mesh(length, wi, thick, strip_seed(rng, i), warp, nails, ground_y).get_meta(&"arrays")
+		var arr: Array = board_arrays(length, wi, thick, strip_seed(rng, i), warp, nails, ground_y)
 		parts.append([arr, y + wi * 0.5])
 		y += wi
 	var out := []
@@ -774,8 +822,7 @@ static func strips_mesh(length: float, width: float, thick: float, strip: float,
 		var a: Array = p[0]
 		var off := Vector3(0.0, float(p[1]), 0.0)
 		var base := v.size()
-		for q: Vector3 in a[Mesh.ARRAY_VERTEX]:
-			v.append(q + off)
+		v.append_array(Transform3D(Basis.IDENTITY, off) * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array))
 		counts.append(v.size() - base)
 		n.append_array(a[Mesh.ARRAY_NORMAL])
 		uv.append_array(a[Mesh.ARRAY_TEX_UV])
