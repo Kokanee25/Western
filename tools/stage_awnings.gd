@@ -5,6 +5,33 @@ extends RefCounted
 ## Untyped where it touches game classes (look_cost's reason).
 
 const ALIGHT := 9.0
+const SLOW_US := 1000
+
+var _aws: Array = []
+var _tick := 0
+var _most := {}
+var _slow := 0
+
+
+## Every tick from the first place on: what each awning spent on it, and any over SLOW_US printed beside a fixed
+## sum timed on the same tick (slow too, it's the machine that stood still and not the awning).
+func _watch() -> void:
+	_tick += 1
+	var u := Time.get_ticks_usec()
+	var s := 0.0
+	for k in 2000:
+		s += sqrt(k)
+	var control := Time.get_ticks_usec() - u
+	for aw in _aws:
+		if not is_instance_valid(aw):
+			continue
+		for k in aw.cost:
+			_most[k] = maxi(int(_most.get(k, 0)), aw.cost[k])
+			if aw.cost[k] > SLOW_US:
+				_slow += 1
+				if _slow <= 60:
+					print("STAGE slow tick %d %s %s: all of it %s; the fixed sum %d us" % [_tick, aw.name, k, aw.cost, control])
+		aw.cost = {}
 
 
 func stage(tree: SceneTree, place: String) -> void:
@@ -13,6 +40,9 @@ func stage(tree: SceneTree, place: String) -> void:
 	if aws.is_empty():
 		push_error("stage_awnings: no awnings on %s" % b)
 		return
+	if _aws.is_empty():
+		_aws = aws
+		tree.physics_frame.connect(_watch)
 	if place.ends_with("shot"):
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
@@ -35,14 +65,20 @@ func stage(tree: SceneTree, place: String) -> void:
 		await _ticks(tree, 360)
 	elif place.ends_with("alight"):
 		var aw = aws[2]
+		if tree.get_first_node_in_group(&"fire_system") == null:  # (the valley has none, FireSystem.in_play: this tool's own)
+			var fire: Node = load("res://src/fire/fire_system.gd").new()
+			fire.name = "FireSystem"
+			b.get_parent().add_child(fire)
+			await _ticks(tree, 10)
 		aw.ignite(Vector2(aw.length * 0.35, aw.slope * 0.75))
 		await _ticks(tree, int(ALIGHT * 60.0))
 	elif place.ends_with("down"):
 		b.break_member(b.get_member(aws[1].beam))
 		await _ticks(tree, 300)
 	for aw in aws:
-		print("STAGE %s %s at %s: awake %s, alight %s, down %s, cost %s" % [place, aw.name, aw.global_position, aw.awake, aw.alight(), aw.down, aw.cost])
-		aw.cost = {}
+		print("STAGE %s %s at %s: awake %s, alight %s, down %s" % [place, aw.name, aw.global_position, aw.awake, aw.alight(), aw.down])
+	print("STAGE %s the most on a tick since the last place: %s; slow ticks so far %d" % [place, _most, _slow])
+	_most = {}
 
 
 func _ticks(tree: SceneTree, n: int) -> void:

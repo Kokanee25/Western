@@ -655,11 +655,15 @@ func _work(delta: float) -> void:
 	if _gust != Vector3.ZERO:
 		sheet.core.add_velocity(_gust)
 		_gust = Vector3.ZERO
+	var u1 := Time.get_ticks_usec()
 	sheet.core.step(delta)
 	sheet.points = sheet.core.points()
+	_spend(&"solve", u1)
 	if down:
 		_lie()
+	u1 = Time.get_ticks_usec()
 	_draw()
+	_spend(&"draw", u1)
 	_astray_t -= delta
 	if _astray_t <= 0.0:
 		_astray_t = 0.15
