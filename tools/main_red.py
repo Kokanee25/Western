@@ -2,7 +2,7 @@
 """The red-main alarm (#1410; .github/workflows/main_red.yml).
 
 When main's "Test and build" ends in failure, or cancelled (#1326: merges never cancel each other on main, so that
-is a job past its time limit: three in December 2026 released nothing, unsaid), post one line to the session log (the newest open
+is a job past its time limit: eleven of a hundred in December 2026 released nothing, unsaid), post one line to the session log (the newest open
 issue titled "Session log...", else #951) with the build number, the commit, the failing jobs and
 the run's link. Once per red: nothing is posted when main's previous finished build (by run
 number) had failed too; the next green build ends the red.
