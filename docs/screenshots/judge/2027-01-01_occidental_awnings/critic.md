@@ -26,3 +26,18 @@ What was done, before round 2:
 - The duck is sewn in widths, hemmed at the head, laced by eyelets with a little rust under them; the bound edge is worked out a
   pixel at a time.
 - The staged shots come from a man standing in the street (they had come from overhead), half of them at the valance.
+
+## Round 2 (`awn-2312e`, the shot one nearer and from under it too): PASS, narrowly
+
+A fresh critic, the same brief and photographs, ten stills. Scores 7, 7, 6, 5, 7, 6, 6, 7, 5, 5. "At playing size and distance, seven of
+the ten read straight away as canvas awnings that are whole, shot, torn or burning." Its giveaways, worst first: the wreck on the
+ground still too tidy and its frame not joined up; torn flaps creased like card; the holes too alike; the iron a plain black line
+that vanished for a stretch inside the tear; flames in a row beside clean canvas, with little smoke. What held up: the whole
+awnings beside the real photographs, the bar bowed where the weight hit, the same damage from picture to picture, the charred ends,
+the firelight at night.
+
+Put right after it, looked at in the lab only, not judged again: the bar that vanished (the seam let go round it and the cloth sagged
+through the iron: it keeps its seam now while it hangs) and the arms that touched neither bar (an eye at each end joins them).
+
+Left: flaps creased like card (the sheet's points are 13 cm apart: a finer one costs more a tick), holes of one family of
+shapes, the iron's plain paint, canvas that doesn't brown well ahead of the flame, little smoke.

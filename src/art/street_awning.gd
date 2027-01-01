@@ -549,13 +549,12 @@ func tear(at: Vector2, joules: float, round_m := 0.0) -> void:
 	_rip(i, right, to_right, right)
 	_wake()
 	sheet.cut(edges)
-	# The lacing and the bar's seam go by it, and what's left hangs slack.
+	# The lacing goes by it, and what's left hangs slack. (Its seam holds: it goes round the bar, and let go here the
+	# cloth would sag through the iron and not over it.)
 	sheet.slack = maxf(sheet.slack, t.slack_torn)
 	var gives := roundi(t.pulls * k / cell.x)
 	if gives > 0:
 		sheet.unlace(i - _rng.randi_range(0, gives), i + _rng.randi_range(0, gives))
-		if foot == sheet.bar:
-			sheet.unseam(i - _rng.randi_range(0, gives), i + _rng.randi_range(0, gives))
 	_show_rips()
 	if not down:
 		bend(at.x - length * 0.5, lerpf(t.bend_least, t.bend_most, k), t.bend_wide, 0.04 * k)

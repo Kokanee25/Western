@@ -42,7 +42,7 @@ static func t() -> CanvasTuning:
 @export var tear_most := Vector2(1.15, 0.95)
 @export var hard := 1600.0
 @export var tear_round := 1.7
-## What gives round it: the lacing and the bar's seam pulled out this far each side of a tear (m, the hardest), and
+## What gives round it: the lacing pulled out this far each side of a tear (m, the hardest), and
 ## how much longer than its frame the cloth is once it's torn, and once it's down (a share: the slack it hangs in).
 @export var pulls := 0.5
 @export var slack_torn := 0.03

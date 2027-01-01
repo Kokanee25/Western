@@ -55,8 +55,8 @@ something happens to it, and no physics body until it falls.
   cell (a full one joins its two nearest).
 - **Tears** (`CanvasSheet`): a grid (13 cm) whose lines are cut; only the points at a cut are parted, then the garments' solver
   (`ClothCore`, native) is made again from what's left. What's on it is found by an `Area3D` and pushed back by `give` and `drag`; over
-  `strength` newtons it tears a cross and goes on, slowed. One awning tears or is remade a tick. The lacing and the bar's seam by a
-  tear pull out (`unlace`, `unseam`) and the cloth is made a little longer than its frame (`slack`): that is what lets it hang.
+  `strength` newtons it tears a cross and goes on, slowed. One awning tears or is remade a tick. The lacing by a tear pulls
+  out (`unlace`; the seam round the bar, `unseam`, only as it falls: let go on a hung one, the cloth sags through the iron) and the cloth is made a little longer than its frame (`slack`): that is what lets it hang.
 - **Its iron bends** (`bend`: at most four, `bent(point)` in the script and the same sum in the shader's `vertex`; the bar and arms are built in
   lengths so there are points to move): the front bar bows where something goes through, and folds away from the ground where it lands (`_land`).
   The cloth's pins and the shared shadow (`cast_now`) go with it. Bends are in the save.

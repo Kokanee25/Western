@@ -282,6 +282,9 @@ static func _awning(b: Structure, d: Dictionary, beam_id: String, words: String,
 		var x: float = ax * (length - 0.03)
 		for n in ARM_LENGTHS:
 			boxes.append([Vector3(0.028, 0.028, slope / ARM_LENGTHS), Vector3(x, -0.085, 0) + head.lerp(bar, (n + 0.5) / ARM_LENGTHS), IRON, Basis(Vector3.RIGHT, dir.cross(Vector3.RIGHT), dir)])
+		# (an eye at each end joins it to the bars, which the cloth's sag keeps it clear of)
+		for end: Vector3 in [head + Vector3(0, -0.055, 0.012), bar + Vector3(0, -0.055, -0.004)]:
+			boxes.append([Vector3(0.036, 0.09, 0.02), Vector3(x, 0, 0) + end, IRON])
 		var knee_a := head.lerp(bar, 0.62) + Vector3(x, -0.085, 0)
 		var knee_b := Vector3(x, -bh * 0.5 + 0.025, bd * 0.5 + 0.008)
 		var kd := (knee_a - knee_b).normalized()
