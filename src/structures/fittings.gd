@@ -191,8 +191,8 @@ func _index(m: Object, item: Dictionary) -> void:
 ## meshes of their own; plain containers are looked into; members, batches and the people aren't.
 func _candidates(root: Node, out: Array[Node3D]) -> void:
 	for c in root.get_children():
-		if c is StructureMember or c is HumanBody or c is Backdrop or c is DryGrass or c is Structure or c is RigidBody3D:
-			continue  # (a loose body falls by itself)
+		if c is StructureMember or c is HumanBody or c is Backdrop or c is DryGrass or c is Structure or c is RigidBody3D or c is ThinCloth:
+			continue  # (a loose body falls by itself, an awning with its own beam: #2312)
 		if not (c is Node3D) or (c is MeshInstance3D and String(c.name).begins_with("Batch")):
 			continue
 		var n := c as Node3D

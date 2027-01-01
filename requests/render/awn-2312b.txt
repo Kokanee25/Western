@@ -1,0 +1,15 @@
+# (Fourth try: no pod in stock, a renamed request not run, then a card with no Vulkan surface and a slow link.) #2312: the New Occidental's awnings, like for like (people and horses hidden): main's own files against this branch's, turn about on one pod; then the awnings shot, torn, alight and down, each measured; then the judged stills.
+@godot --headless -s res://tools/before_2312/swap.gd -- before
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=before
+@godot --headless -s res://tools/before_2312/swap.gd -- mine
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=mine
+@godot --headless -s res://tools/before_2312/swap.gd -- before
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=before2
+@godot --headless -s res://tools/before_2312/swap.gd -- mine
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,night --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_night:21.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_torn:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_alight:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=steps_down:14:8.9,1.7,-4.2:11.2,1.1,-9.0 --no-people --tag=mine2 --stage=res://tools/stage_awnings.gd
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/look --places= --stills --warm=60 --place=a_whole:14:13.5,1.7,1.5:15.0,3.0,-7.5 --place=b_close:14:14.4,1.7,-3.4:16.2,3.1,-7.2 --place=c_shot:14:18.0,1.7,-4.4:18.9,3.1,-7.2 --place=d_torn:14:14.4,1.7,-3.4:16.2,3.1,-7.2 --place=e_under:14:14.3,2.5,-8.9:16.3,3.5,-6.9 --place=f_alight:14:11.4,1.7,-3.2:13.0,3.2,-7.2 --place=g_night:21.5:11.0,1.7,-1.5:13.5,3.2,-7.5 --place=h_down:14:13.5,1.7,1.5:15.0,2.4,-7.5 --place=i_after:17.5:13.5,1.7,-1.5:15.8,1.2,-6.0 --tag=look --stage=res://tools/stage_awnings.gd
+@post 2312

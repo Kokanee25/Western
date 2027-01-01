@@ -393,39 +393,34 @@ func test_the_sign_and_the_slate_are_members_and_hang_on_what_holds_them() -> vo
 func test_the_awnings_hang_on_their_beams_alone() -> void:
 	await physics_frames(8)  # (Fittings looks once the building has settled)
 	var fit: Fittings = lab.fittings
+	check(not fit.items.any(func(it: Dictionary) -> bool: return it.node is ThinCloth), "no fitting: an awning looks after itself (#2312)")
 	var seen := 0
-	for it: Dictionary in fit.items:
-		if not it.node is StreetAwning:
-			continue
+	for aw: StreetAwning in ThinCloth.of(b):
 		seen += 1
-		var aw := it.node as StreetAwning
-		var held: Array = []
-		for e: Array in it.members:
-			held.append((e[0] as StructureMember).member_id)
-		check_eq(held, [aw.beam], "%s is held by its beam and nothing else" % aw.name)
-		check(aw.get_node_or_null("Canvas") != null and aw.get_node_or_null("Words") != null, "canvas and its words")
+		check(aw.held(), "%s is held by its beam" % aw.name)
+		check(aw.cloth.visible and not aw.iron.visible and aw.loose == null, "whole, it's its one mesh")
+		check(aw.material.get_shader_parameter(&"words") is Texture2D, "its words painted in the cloth")
 		# Its iron is in the cloth's mesh (one draw, one caster): the vertices whose colour's alpha is 0.
-		var cols: PackedColorArray = (aw.get_node("Canvas") as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		var cols: PackedColorArray = aw.cloth.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		var iron := 0
 		for c in cols:
 			if c.a < 0.5:
 				iron += 1
 		check(iron >= 8 * 36 and iron < cols.size(), "its bars, arms and knees in the cloth's mesh (%d of %d vertices)" % [iron, cols.size()])
-		check_eq(aw.get_child_count(), 2, "an awning is its cloth and its words")
-		check_eq((aw.get_node("Canvas") as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "up, it casts with the others")
-		var box: AABB = fit._box_of(aw)
+		check_eq(aw.cloth.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "up, it casts with the others")
+		var box: AABB = aw.global_transform * aw.cloth.mesh.get_aabb()
 		check(box.position.y > b.global_position.y + float(b._lv.ground) + 2.2, "%s clears a man on the walk (%.2f over it)" % [aw.name, box.position.y - b.global_position.y - float(b._lv.ground)])
 	check_eq(seen, 3, "three bays of canvas")
 	# The three cast as one: a shadow-only mesh of their cloths and iron.
 	var shade := b.get_node_or_null("AwningShade") as MeshInstance3D
 	if not check(shade != null and shade.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "the awnings' one shadow"):
 		return
-	var all_v: int = (shade.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var all_i: int = (shade.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
 	var box0: AABB = (b.get_node("Awning0") as Node3D).transform * ((b.get_node("Awning0/Canvas") as MeshInstance3D).mesh.get_aabb())
 	check(shade.mesh.get_aabb().grow(0.01).encloses(box0), "it holds the first bay's cloth where that hangs")
 	check_eq((_named("street/sign").get_node("HangingSign/Board") as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "the sign's board casts none")
 	check_eq((_named("front/fare_slate").get_node("FareSlate/Slate") as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "nor the slate")
-	# A beam broken: its awning is no longer held (Fittings drops it as a light thing), the next bay's still is.
+	# A beam broken: its awning is no longer held (it comes down by itself), the next bay's still is.
 	var aw1 := b.get_node("Awning1") as StreetAwning
 	b.break_member(b.get_member(aw1.beam))
 	await physics_frames(40)
@@ -434,12 +429,12 @@ func test_the_awnings_hang_on_their_beams_alone() -> void:
 		check(body.mass < 40.0, "as canvas and a little iron, not a crate (%.0f kg)" % body.mass)
 	var aw0: Node = b.get_node_or_null("Awning0")
 	check(aw0 != null and aw0.get_parent() == b, "the next bay's hangs on")
-	# Down, it casts its own shadow, and the two still up cast without it.
-	check_eq((aw1.get_node("Canvas") as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "the fallen awning casts its own")
+	# Coming down, its cloth casts its own shadow, and the two still up cast without that.
+	check_eq(aw1.loose.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "the falling canvas casts its own")
 	var left := b.get_node_or_null("AwningShade") as MeshInstance3D
 	if check(left != null, "the others' one shadow is still there"):
-		var left_v: int = (left.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-		check(left_v < all_v and left_v > all_v / 2, "without the fallen one's cloth (%d of %d vertices)" % [left_v, all_v])
+		var left_i: int = (left.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+		check(left_i < all_i and left_i > all_i / 2, "without the falling one's cloth (%d of %d)" % [left_i, all_i])
 
 
 func test_the_windows_words_go_with_their_panes() -> void:

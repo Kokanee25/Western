@@ -11,10 +11,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831), their strength Sean's on #1842.
   Traps: a lab run's first variant renders darker. Grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's
   `render_valley.gd -- --grade=NAME`. Day exposure by the sun (`config/looks/real_light.json`). SDFGI off (#643).
-- **The New Occidental's front** (#2305; #2306 `PorchShade`; #2313 the way in). Next: the awnings (#2312). Stills:
-  `look_cost.gd -- --stills --region=saloon,16 --places= --place=NAME:HOUR:eye:target`; cost: `--no-people`.
-  Traps: a shadow caster costs ~40 draws; a full-frame quad goes on `VIS_AIR`. Move what people walk by (`door_x`,
-  a spot): run `town_streets`, `strangers_valley`, `manners_valley`, `card_game`, `valley_ground` first.
+- **The New Occidental's front** (#2305, #2306, #2313; awnings #2312, unseen burning till #1129). Next: the
+  horses' coats, #2332. Stills: `look_cost.gd -- --stills --places= --place=NAME:HOUR:eye:target`
+  (`--stage=` awnings torn, alight); cost: `--no-people`.
+  Traps: a shadow caster costs ~40 draws; a full-frame quad goes on `VIS_AIR`. Moved `door_x`: run
+  `town_streets`, `strangers_valley`, `manners_valley`, `card_game`, `valley_ground`.
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
   "src/render"): passing woods R1, C1, F2; the approved paints, `floor_fir_worn` FL1 (#825), `furniture_oak` FN1 and
   `furniture_painted_pine` FN2 are the library's (each with its ages); `furniture_walnut` FN3 parked. Buildings take finishes by name.
@@ -26,7 +27,6 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
   `docs/concept/judge/MATERIAL.md`): a swatch passes at "game" or better with no tile tell. Cheap judge
   (`critic.py cheap`, `--refs=<Studio>/references`) for whole views. Judges vary about a grade run to run.
-
 - **Fire** (#2166; `docs/briefs/flames.md`, LAYOUT "src/fire"): `FireLook` draws everything alight in three batches, from our own
   Mantaflow library (`tools/blender/fire/`); dials `config/fire_look.tres`. Look: `tools/fire_stage.gd` (20 s a picture), then
   `tools/fire_views.gd` in the valley. Traps: the grade turns a flame mauve, straw or brown outside a narrow band (`flame_colours`; `grade.orange_keep` spares flame);
@@ -68,7 +68,6 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (re-run after rooms, furniture or routines change). Traps: kit props share one material (`PropKit.lib_material`: no wear
   context); `wear_debug`
   recompiles every shader; rooms on the GPU (lavapipe ~20 min a view).
-
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
 - **Joints shut** (#1725): `joint_close`. Trap: a gap over 4 mm brings the moiré back (valley only).
 - **The daylight look** (#1639, its dials in `real_dials.json`). Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).

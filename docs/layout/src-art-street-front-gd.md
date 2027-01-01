@@ -32,9 +32,9 @@ Saloon B (`config/buildings/saloon_b.json`) is the one building that asks.
 - **`StreetFront.dress`** (`front.street`): `sign` (a member `street/sign` hung under a named beam, in the
   top band so it rests on what it touches: the beam gone, it has no load path; the board is drawn by its
   child `HangingSign`, letters from `SignArt.letters`); `awnings` (a **`StreetAwning`** a named beam: canvas
-  sheet, valance and iron frame in one mesh (`awning_canvas.gdshader`; the iron by its colour's alpha), painted
-  words; the ones still up cast as one shadow-only mesh, `StreetFront.shade`, a fallen one its own; touching its beam alone, so
-  `Fittings` drops it when that beam breaks, at its own weight (`fitting_mass`)); `glass` (gilt words on the
+  sheet, valance and iron frame in one mesh (`awning_canvas.gdshader`; the iron by its colour's alpha), its words
+  painted in the cloth's shader from a mask (`SignArt.type_mask`); they cast as one shadow-only mesh, `StreetFront.shade`, each
+  its own only while it moves); `glass` (gilt words on the
   panes inside a box: children of the pane, gone with it); `slate` (a member on the wall's boards, drawn by
   its child `FareSlate`); `porch` (the shade under the walk's roof: a **`PorchShade`** a box,
   `src/render/porch_shade.gd`: a reflection probe that mirrors and draws nothing (`intensity` 0, no layers
@@ -44,4 +44,34 @@ Saloon B (`config/buildings/saloon_b.json`) is the one building that asks.
   `VIS_GLASS`; not a room, so the eye's exposure stays the street's). All of it is freed and made again on
   a rebuild (meta `street_front`).
 
-Not yet (PR 2 of #2305): canvas that tears, takes a ball, burns and is saved.
+**An awning's canvas** (#2312; `src/art/street_awning.gd`, numbers in `config/canvas.tres`): one still mesh until
+something happens to it, and no physics body until it falls.
+
+- **`ThinCloth`** (`src/art/thin_cloth.gd`) is the one interface for cloth stretched on something. The rest of the game asks it in a
+  line each: `Ballistics.step` (`ball`: holes it, returns the joules lost), `BucketViewmodel._fly` (`met`: a splash
+  stops at it), `Structure` (`state`, `changed`, `restore`: key `cloths` in a building's save). `Fittings` passes it by.
+  A new cloth (a tent, a wagon's cover) extends it and answers `near`, `take_ball`, `meets`, `save_dict`, `load_dict`.
+- **Holes** (`CanvasHoles`): every ball's, in the weave's metres, kept for good; the shader reads a table of 12 cm cells, 8 holes a
+  cell (a full one joins its two nearest).
+- **Tears** (`CanvasSheet`): a grid (13 cm) whose lines are cut; only the points at a cut are parted, then the garments' solver
+  (`ClothCore`, native) is made again from what's left. What's on it is found by an `Area3D` and pushed back by `give` and `drag`; over
+  `strength` newtons it tears a cross and goes on, slowed. One awning tears or is remade a tick. The lacing by a tear pulls
+  out (`unlace`; the seam round the bar, `unseam`, only as it falls: let go on a hung one, the cloth sags through the iron) and the cloth is made a little longer than its frame (`slack`): that is what lets it hang.
+- **Its iron bends** (`bend`: at most four, `bent(point)` in the script and the same sum in the shader's `vertex`; the bar and arms are built in
+  lengths so there are points to move): the front bar bows where something goes through, and folds away from the ground where it lands (`_land`).
+  The cloth's pins and the shared shadow (`cast_now`) go with it. Bends are in the save.
+- **Fire**: flame within `catch_reach` for `catch_seconds` lights it; the burnt edge is the same sum in the script (`burnt`) and the
+  shader (`burn_way` must be `burn_up`, `burn_down`); up to `flames` of `FireSystem`'s own small fires ride the edge, and those light the beam and
+  the next awning. `Events.doused` puts it out by the litre. All burnt, its iron stands (`spent`).
+- **Its beam gone** (`held`, looked at four times a second; a cut beam's pieces count) it comes down itself, a light body turning
+  as it falls, most of its lacing and a length of its seam gone (`falls_off`).
+- Still again, a torn one's cloth is in the one shadow mesh as it hangs.
+
+Traps: its loose cloth has the whole one's vertex layout, so the first tear compiles no pipeline; a render script that remakes a mesh each
+tick with `render_loop_enabled` off hangs Vulkan (nothing flushes the uploads): `disable_3d` instead.
+
+**The valley has no fire** (`FireSystem.in_play`, #458; #1129), so in play nothing lights an awning there yet: `tools/stage_awnings.gd`
+(`look_cost.gd --stage=`) adds a fire system of its own, and prints any tick an awning spends over 1 ms beside a fixed sum timed on the same
+tick (both slow: the machine, not the awning).
+
+Not yet: a sound for the tear; the bucket line doesn't aim at canvas (it goes for burning members).

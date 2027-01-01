@@ -8,8 +8,7 @@ class_name StreetFront
 ## The sign's board and the slate are members of the building (a ball splinters them, they burn, they
 ## come down with the beam or the boards that hold them); what's drawn on each rides it, as a false
 ## front's painted letters do. A pane's words are the pane's child, shot out with it. An awning is
-## canvas on an iron frame, drawn only for now (StreetAwning: a fitting, hung on its beam alone, that
-## Fittings drops when the beam goes; its cloth tears, burns and takes a ball in the awnings' second step).
+## canvas on an iron frame, hung on its beam alone (StreetAwning: it comes down with it, tears, burns, takes a ball).
 ## A spec without the key builds as it did.
 ##
 ## The words that have no painted board (the factory's `letters_<text>`) are set in IM Fell English, the
@@ -20,6 +19,8 @@ const META := &"street_front"
 ## The band a hung board or a slate goes in: over every other (SpecBuilding's run 0 to 6), so it rests on what it touches.
 const TOP_BAND := 7
 const CANVAS := "res://src/render/awning_canvas.gdshader"
+const BAR_LENGTHS := 8
+const ARM_LENGTHS := 4
 const TYPE := "res://assets/fonts/IMFellEnglishSC-Regular.ttf"
 const HAND := "res://assets/fonts/CedarvilleCursive-Regular.ttf"
 const BLACK := Color(0.035, 0.032, 0.03)
@@ -43,11 +44,14 @@ static func dress(b: Structure, spec: Dictionary) -> Array:
 	var out := PropKit._axis(String(spec.get("out", "-z")))
 	if spec.has("sign"):
 		made.append(_sign(b, spec.sign, out))
+	for old: StreetAwning in ThinCloth.of(b).filter(func(c: Node) -> bool: return c is StreetAwning):
+		(old.body if old.down and is_instance_valid(old.body) else old).queue_free()
+	b.remove_meta(ThinCloth.META)
 	var aw: Dictionary = spec.get("awnings", {})
 	var beams: Array = aw.get("beams", [])
 	for i in beams.size():
 		made.append(_awning(b, aw, String(beams[i]), String((aw.get("words", []) as Array)[i]) if i < (aw.get("words", []) as Array).size() else "", out, i))
-	shade(b)
+	reshade(b)  # (once they're in the world)
 	made.append_array(_porch(b, spec.get("porch", {})))
 	for g: Dictionary in spec.get("glass", []):
 		made.append_array(_glass_words(b, g, out))
@@ -62,31 +66,33 @@ static func dress(b: Structure, spec: Dictionary) -> Array:
 	return made
 
 
-## The awnings still up on `b` cast as one: a shadow-only mesh of their cloths and iron ("AwningShade"). Each a
-## caster of its own, it is drawn again in the pass of every lamp and window light that reaches the walk (three
-## awnings: a hundred draws a frame while people move there). One that comes down casts its own (StreetAwning).
+## The awnings on `b` cast as one: a shadow-only mesh of their cloths and iron ("AwningShade"). Each a caster of
+## its own, it is drawn again in the pass of every lamp and window light that reaches the walk (three awnings: a
+## hundred draws a frame while people move there). Made again when one's changed: one come loose or fallen is in it as it
+## lies, and casts its own only while it moves (StreetAwning).
 static func shade(b: Node3D) -> void:
-	var old := b.get_node_or_null(^"AwningShade")
-	if old:
-		old.name = "AwningShadeOld"
-		old.queue_free()
+	if b == null or not is_instance_valid(b):
+		return
+	b.remove_meta(&"reshade")
+	var t := Prof.start()
+	var old := b.get_node_or_null(^"AwningShade") as MeshInstance3D
 	var v := PackedVector3Array()
 	var idx := PackedInt32Array()
-	for c in b.get_children():
-		var aw := c as StreetAwning
-		var cloth := (aw.get_node_or_null(^"Canvas") as MeshInstance3D) if aw != null and not aw.is_queued_for_deletion() else null
-		if cloth == null:
-			continue
-		aw.front = b
-		cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var a := cloth.mesh.surface_get_arrays(0)
-		var xf := aw.transform * cloth.transform
-		var base := v.size()
-		for p: Vector3 in a[Mesh.ARRAY_VERTEX]:
-			v.append(xf * p)
-		for i: int in a[Mesh.ARRAY_INDEX]:
-			idx.append(base + i)
-	if v.is_empty():
+	var inv := b.global_transform.affine_inverse()
+	var mine := ThinCloth.of(b).filter(func(c: Node) -> bool: return c is StreetAwning and c.is_inside_tree())
+	# Every one's points as made, in the same order, and the triangles of what of it is still so; then the loose
+	# cloths (so a tear adds its own triangles and no others are counted out again).
+	for aw: StreetAwning in mine:
+		idx.append_array(aw.cast_index(v.size()))
+		v.append_array((inv * aw.global_transform) * aw.cast_now())
+	for aw: StreetAwning in mine:
+		if aw.loose_casts():
+			var base := v.size()
+			v.append_array(inv * aw.sheet.points)
+			idx.append_array(aw.loose_index(base))
+	if idx.is_empty():
+		if old:
+			old.visible = false
 		return
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -94,15 +100,25 @@ static func shade(b: Node3D) -> void:
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var node := MeshInstance3D.new()
-	node.name = "AwningShade"
-	node.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED  # (cloth: a shadow from either side)
-	node.material_override = mat
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	node.set_meta(META, true)
-	b.add_child(node)
+	if old == null:
+		old = MeshInstance3D.new()
+		old.name = "AwningShade"
+		var mat := StandardMaterial3D.new()
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED  # (cloth: a shadow from either side)
+		old.material_override = mat
+		old.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		old.set_meta(META, true)
+		b.add_child(old)
+	old.mesh = mesh
+	old.visible = true
+	Prof.stop(&"canvas", t)
+
+
+## That, before the next frame's drawn: once, however many of them changed.
+static func reshade(b: Node3D) -> void:
+	if b != null and is_instance_valid(b) and not b.has_meta(&"reshade"):
+		b.set_meta(&"reshade", true)
+		shade.call_deferred(b)
 
 
 ## The shade under the walk's roof (PorchShade): `porch` {under (the share of the open fill), blend (m), boxes
@@ -216,20 +232,22 @@ static func _awning(b: Structure, d: Dictionary, beam_id: String, words: String,
 	var val := float(d.get("valance", 0.26))
 	var node := StreetAwning.new()
 	node.name = "Awning%d" % k
-	node.beam = beam.member_id
-	# What it weighs when it comes down (Fittings' `fitting_mass`): duck at 0.5 kg a square metre and its iron.
-	node.set_meta(&"fitting_mass", 6.0 + 7.0 * length)
 	node.transform = Transform3D(face, beam.position)
 	# Its head on the beam's street face, its front bar out and down.
 	var head := Vector3(0, bh * 0.5 - 0.07, bd * 0.5 + 0.014)
 	var bar := head + Vector3(0, -drop, reach)
 	var slope := head.distance_to(bar)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(beam_id) + 2305
+	node.head = head
+	node.bar = bar
+	node.length = length
+	node.slope = slope
+	node.valance = val
+	node.phase = rng.randf() * TAU
 	var cols := maxi(int(length / 0.04), 24) + 1  # (a scallop is a foot: eight points draw its curve)
 	var srows := 7
 	var vrows := 5
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(beam_id) + 2305
-	var phase := rng.randf() * TAU
 	var pts: Array[PackedVector3Array] = []
 	var uvs: Array[PackedVector2Array] = []
 	var cols_c: Array[PackedColorArray] = []
@@ -238,53 +256,65 @@ static func _awning(b: Structure, d: Dictionary, beam_id: String, words: String,
 		var ruv := PackedVector2Array()
 		var rc := PackedColorArray()
 		for i in cols:
-			var u := float(i) / (cols - 1)
-			var x := (u - 0.5) * length
-			# Between its three arms the cloth bellies a little, most at the slope's middle.
-			var belly := 0.5 - 0.5 * cos(u * TAU * 2.0)
+			var x := length * i / (cols - 1)
+			var v := slope * j / (srows - 1)
 			if j < srows:
-				var v := float(j) / (srows - 1)
-				var p := head.lerp(bar, v)
-				p.y -= sin(v * PI) * (0.055 + 0.05 * belly) + 0.012 * sin(v * 9.0 + x * 5.3 + phase)
-				row.append(Vector3(x, p.y, p.z))
-				ruv.append(Vector2(x + length * 0.5, v * slope))
 				rc.append(Color(0, 0, 0))
 			else:
-				var t := float(j - srows + 1) / vrows
 				# The hem scalloped (a foot a scallop), the valance in soft folds, deeper toward the hem.
-				var scallop := absf(sin((x + length * 0.5) * PI / 0.305))
-				var hang := val * t * (1.0 - 0.3 * (1.0 - sqrt(scallop)) * t)
-				var fold := (0.01 + 0.03 * t) * (sin(x * 7.3 + phase) + 0.5 * sin(x * 15.1 + phase * 1.7))
-				row.append(Vector3(x, bar.y - hang, bar.z + fold))
-				ruv.append(Vector2(x + length * 0.5, slope + hang))
+				var t := float(j - srows + 1) / vrows
+				v = slope + val * t * (1.0 - 0.3 * (1.0 - sqrt(absf(sin(x * PI / 0.305)))) * t)
 				# (the band the words stand on: all but the top and the hem; the hem bound)
 				rc.append(Color(1.0 if t > 0.15 and t < 0.95 else 0.0, t, 1.0 if t > 0.95 else 0.0))
+			row.append(node.surface(x, v))
+			ruv.append(Vector2(x, v))
 		pts.append(row)
 		uvs.append(ruv)
 		cols_c.append(rc)
-	var cloth := MeshInstance3D.new()
-	cloth.name = "Canvas"
 	# The iron: the head and front bars, an arm at each end and the middle, a knee under each to the beam's foot.
-	var boxes := [[Vector3(length + 0.08, 0.03, 0.03), bar + Vector3(0, -0.016, 0), IRON], [Vector3(length, 0.026, 0.026), head + Vector3(0, -0.014, 0), IRON]]
+	# (the front bar and the arms in lengths end to end: what bends them, StreetAwning.bend, moves their points)
+	var boxes := [[Vector3(length, 0.026, 0.026), head + Vector3(0, -0.014, 0), IRON]]
+	for n in BAR_LENGTHS:
+		var run := (length + 0.08) / BAR_LENGTHS
+		boxes.append([Vector3(run, 0.03, 0.03), bar + Vector3((n + 0.5) * run - (length + 0.08) * 0.5, -0.016, 0), IRON])
 	var dir := (bar - head).normalized()
 	for ax in [-0.5, 0.0, 0.5]:
 		var x: float = ax * (length - 0.03)
-		boxes.append([Vector3(0.028, 0.028, slope), Vector3(x, 0, 0) + (head + bar) * 0.5 + Vector3(0, -0.085, 0), IRON, Basis(Vector3.RIGHT, dir.cross(Vector3.RIGHT), dir)])
+		for n in ARM_LENGTHS:
+			boxes.append([Vector3(0.028, 0.028, slope / ARM_LENGTHS), Vector3(x, -0.085, 0) + head.lerp(bar, (n + 0.5) / ARM_LENGTHS), IRON, Basis(Vector3.RIGHT, dir.cross(Vector3.RIGHT), dir)])
+		# (an eye at each end joins it to the bars, which the cloth's sag keeps it clear of)
+		for end: Vector3 in [head + Vector3(0, -0.055, 0.012), bar + Vector3(0, -0.055, -0.004)]:
+			boxes.append([Vector3(0.036, 0.09, 0.02), Vector3(x, 0, 0) + end, IRON])
 		var knee_a := head.lerp(bar, 0.62) + Vector3(x, -0.085, 0)
 		var knee_b := Vector3(x, -bh * 0.5 + 0.025, bd * 0.5 + 0.008)
 		var kd := (knee_a - knee_b).normalized()
 		boxes.append([Vector3(0.022, 0.022, knee_a.distance_to(knee_b)), (knee_a + knee_b) * 0.5, IRON, Basis(Vector3.RIGHT, kd.cross(Vector3.RIGHT), kd)])
-	# (the iron is in the cloth's own mesh, marked by its colour's alpha: an awning is one draw, and casts as one)
-	cloth.mesh = _sheet(pts, uvs, cols_c, _boxes(boxes))
-	cloth.material_override = _canvas_material(d)
-	node.add_child(cloth)
+	# (the iron is in the whole cloth's own mesh, marked by its colour's alpha: an awning is one draw; alone for when
+	# the cloth's come loose. Its words are painted in the cloth's own shader: a hole or a tear goes through them.)
+	var frame := _boxes(boxes)
+	var mat := _canvas_material(d).duplicate() as ShaderMaterial
 	if words != "":
-		var stripe: Array = d.get("stripe", [0.2, 0.36, 0.27])
-		var label := _words(words, load(TYPE), val * 0.46, length * 0.8, Color(float(stripe[0]) * 0.75, float(stripe[1]) * 0.75, float(stripe[2]) * 0.75))
-		label.position = bar + Vector3(0, -val * 0.52, 0.03)
-		node.add_child(label)
+		_paint_words(mat, words, load(TYPE), length, slope, val, d)
+	node.hang(b, "awning/%d" % k, beam, _sheet(pts, uvs, cols_c, frame), _sheet([], [], [], frame), mat)
 	b.add_child(node)
 	return node
+
+
+## A valance's words, painted on its band in the stripes' colour: the type drawn to a mask (`SignArt.type_mask`) and
+## laid where it stands on the cloth.
+static func _paint_words(mat: ShaderMaterial, words: String, type: Font, length: float, slope: float, val: float, d: Dictionary) -> void:
+	var mask := SignArt.type_mask(words, type, 96)
+	if mask == null:
+		return
+	var per := val * 0.46 / (0.68 * 96.0)  # m a texel (the capitals stand 0.68 of the type's size)
+	if mask.get_width() * per > length * 0.8:
+		per = length * 0.8 / mask.get_width()
+	var size := Vector2(mask.get_width(), mask.get_height()) * per
+	var mid := Vector2(length * 0.5, slope + val * 0.52)
+	var stripe: Array = d.get("stripe", [0.2, 0.36, 0.27])
+	mat.set_shader_parameter(&"words", mask)
+	mat.set_shader_parameter(&"words_at", Vector4(mid.x - size.x * 0.5, mid.y - size.y * 0.5, size.x, size.y))
+	mat.set_shader_parameter(&"ink", Color(float(stripe[0]) * 0.75, float(stripe[1]) * 0.75, float(stripe[2]) * 0.75))
 
 
 ## Gilt words on a window's glass: `glass` [{x [from, to], y [from, to] (the wall's box the panes are
@@ -490,7 +520,7 @@ static func _boxes(list: Array) -> ArrayMesh:
 ## `solid`: a mesh of plain triangles joined to it (an awning's iron), its colour's alpha 0 to say so.
 static func _sheet(pts: Array[PackedVector3Array], uvs: Array[PackedVector2Array], colours: Array[PackedColorArray], solid: ArrayMesh = null) -> ArrayMesh:
 	var rows := pts.size()
-	var cols := pts[0].size()
+	var cols := pts[0].size() if rows > 0 else 0
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var uv := PackedVector2Array()

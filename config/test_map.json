@@ -91,7 +91,7 @@
       "test_room_light.gd", "test_lamp_air.gd", "test_saloon_light.gd", "test_lamp_shadows.gd", "test_wall_lamps_hang.gd", "test_window_clear.gd", "test_shot_match.gd",
       "test_street.gd", "test_signs.gd", "test_tone_fade.gd", "test_probe_mosaic.gd", "test_inside_woods.gd",
       "test_valley_ground_art.gd", "test_wood_use.gd", "test_eased_edges.gd", "test_building_age.gd",
-      "test_day_cycle.gd", "test_wear_*", "test_street_front.gd"
+      "test_day_cycle.gd", "test_wear_*", "test_street_front.gd", "test_street_awning.gd"
     ],
     "sound": [
       "test_sounds.gd", "test_game_audio.gd", "test_men_sounds.gd", "test_sound_lab.gd", "test_train_sound.gd", "test_band.gd", "test_first_night_arrival.gd",
@@ -150,7 +150,7 @@
     {"name": "the notebook's entries (#1847)", "paths": ["config/notebook.json"], "tests": ["test_notebook.gd", "test_day_one.gd", "test_sheriff_opening.gd"]},
     {"name": "dressing (what's placed in the valley, where the missions play)", "paths": ["src/props/prop_dressing.gd*", "src/art/*_dressing.gd*", "src/art/valley_scatter*.gd*"], "tests": ["@missions", "@valley"]},
     {"name": "props", "paths": ["src/props/**", "assets/props/**"], "tests": ["@props", "@canary", "test_member_memory.gd"]},
-    {"name": "the look", "paths": ["src/render/**", "src/art/**", "src/ui/**", "assets/textures/**", "config/looks/**", "config/material_library.json", "config/room_light.tres", "config/sun_shafts.tres", "config/look_panel.json", "config/valley_ground_art.tres", "**/*.gdshader", "**/*.gdshaderinc", "**/*.gdshader.uid", "**/*.gdshaderinc.uid"], "tests": ["@look", "test_instance_uniforms.gd"]},
+    {"name": "the look", "paths": ["src/render/**", "src/art/**", "src/ui/**", "assets/textures/**", "config/looks/**", "config/material_library.json", "config/room_light.tres", "config/canvas.tres", "config/sun_shafts.tres", "config/look_panel.json", "config/valley_ground_art.tres", "**/*.gdshader", "**/*.gdshaderinc", "**/*.gdshader.uid", "**/*.gdshaderinc.uid"], "tests": ["@look", "test_instance_uniforms.gd"]},
     {"name": "the old street's guard (#1753)", "paths": ["config/old_street_callers.json", "tools/film_world.py", "tools/gpu_render.py", "tools/lab_film.py", "experiments/*/film.txt"], "tests": ["test_old_street_guard.gd"]},
     {"name": "footfall (#1760)", "paths": ["config/footfall.json"], "tests": ["test_footfall.gd", "@look"]},
     {"name": "sound", "paths": ["src/audio/**", "assets/audio/**", "config/sound.tres", "config/train_sound.tres"], "tests": ["@sound"]},
