@@ -1,4 +1,4 @@
-# #2220: what makes the draws: every place as it was (no occluders; each part out in turn, each lamp's own cost), then with the walls hiding what's behind them.
+# #2220: what makes the draws: every place as it was (no occluders; each part out in turn, each lamp's own cost), then with the walls hiding what's behind them. (sent again)
 @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/draw_census.gd -- --world=valley --real --tag=before --no-occluders --parts --lights --frames=180 --out=$OUT/before.json --shots=$OUT/shots_before
 @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/draw_census.gd -- --world=valley --real --tag=occluders --lights --frames=180 --out=$OUT/occluders.json --shots=$OUT/shots_occluders
 @post 2220
