@@ -172,6 +172,86 @@ func test_deep_behind_a_leaf_the_walk_looks_again_and_you_get_out() -> void:
 	check(out, "out of the pocket and through (at %s)" % player.global_position)
 
 
+## A look for the way through is spread over ticks (#2334: saloon B's west wall, 20-50 ms in one): the same sweeps in
+## the same order, so the same way round (or none) as all at once.
+func test_a_look_spread_over_ticks_finds_what_it_would_at_once() -> void:
+	_box(Vector3(6, 2.4, 0.2), Vector3(-3.5, 1.2, -2.0))
+	_box(Vector3(6, 2.4, 0.2), Vector3(3.35, 1.2, -2.0))
+	_box(Vector3(0.05, 2.0, 0.9), Vector3(0.325, 1.0, -1.45))  # (the leaf: from the wall's face to z -1)
+	_box(Vector3(0.4, 0.9, 0.4), Vector3(-2.0, 0.45, -0.9))  # (a table by the wall)
+	await _player(Vector3(0.3, 0, 0), Vector3(0.3, 0, -6))
+	await physics_frames(10)
+	var gw := player.give_way
+	var found := 0
+	var none := 0
+	for at: Vector3 in [Vector3(0.3, 0.02, -0.65), Vector3(0.75, 0.02, -1.55), Vector3(1.15, 0.02, -1.55), Vector3(-1.1, 0.02, -1.55),
+			Vector3(-2.0, 0.02, -1.55), Vector3(4.0, 0.02, -1.55), Vector3(-4.0, 0.02, -1.55)]:
+		player.global_position = at
+		await physics_frames(1)
+		for skip: float in [0.0, 1.0, -1.0]:
+			for most: float in [0.9, 1.35]:
+				gw._gap_most = most
+				var s0 := gw.sweeps
+				var whole := gw._gap_spot(Vector3(0, 0, -1), skip)
+				var whole_sweeps := gw.sweeps - s0
+				var k := gw._new_look(player.global_transform, Vector3(0, 0, -1), skip)
+				s0 = gw.sweeps
+				var goes := 0
+				while not k.done and goes < 1000:
+					gw._look_on(k, gw._look_budget())
+					goes += 1
+				check(k.legs == whole, "at %s, side %d left out, %.2f m: %s as at once %s" % [at, skip, most, k.legs, whole])
+				check_eq(gw.sweeps - s0, whole_sweeps, "by the same sweeps")
+				found += 0 if whole.is_empty() else 1
+				none += 1 if whole.is_empty() else 0
+	check(found >= 5 and none >= 5, "both kinds looked at (%d found, %d none)" % [found, none])
+
+
+## Pushing on into a wall with no way round it: the look goes on tick after tick, never the whole of it in one.
+func test_held_at_a_wall_no_tick_does_the_whole_look() -> void:
+	_box(Vector3(12, 2.4, 0.2), Vector3(0, 1.2, -1.0))
+	await _player(Vector3(0, 0, -0.5), Vector3(0, 0, -8))
+	var gw := player.give_way
+	var before := gw.sweeps
+	var most := 0
+	Input.action_press(&"move_forward")
+	for i in 180:
+		var was := gw.sweeps
+		await physics_frames(1)
+		most = maxi(most, gw.sweeps - was)
+	Input.action_release(&"move_forward")
+	check(gw.sweeps - before > 300, "he looks, and looks again further (%d sweeps in 3 s)" % (gw.sweeps - before))
+	check(most <= int(gw.d.gap_look_sweeps) + 2, "no tick makes more than its share (%d)" % most)
+	check(player.global_position.z > -0.9 and absf(player.global_position.x) < 0.2, "and the wall holds you where you pushed (%s)" % player.global_position)
+
+
+## The way round found, then blocked as you take it (#1752): back to where you looked from, the other side looked at on
+## your way there, and through by it.
+func test_the_way_round_blocked_you_go_by_the_other_side() -> void:
+	_box(Vector3(0.9, 2.4, 0.2), Vector3(0, 1.2, -1.0))  # (a pier, open floor to both sides)
+	await _player(Vector3(0, 0, -0.5), Vector3(0, 0, -8))
+	var gw := player.give_way
+	Input.action_press(&"move_forward")
+	var took := await wait_until(func() -> bool: return gw._gap_to != Vector3.INF, 60 * 3)
+	check(took, "a way round it found")
+	var first := gw._gap_sgn
+	var right := Vector3(1, 0, 0) * first
+	_box(Vector3(0.1, 2.4, 3.0), Vector3(0, 1.2, 0.3) + right * (player.tuning.radius + 0.1))  # (that side shut, close by you)
+	var most := 0
+	var out := false
+	for i in 60 * 8:
+		var was := gw.sweeps
+		await physics_frames(1)
+		most = maxi(most, gw.sweeps - was)
+		if player.global_position.z < -1.6:
+			out = true
+			break
+	Input.action_release(&"move_forward")
+	check(out, "round it and on (at %s)" % player.global_position)
+	check(out and player.global_position.dot(right) < 0.2, "by the other side")
+	check(most <= int(gw.d.gap_look_sweeps) + 4, "no tick made the whole look (%d sweeps at most)" % most)
+
+
 ## A slanted leg behind you, grazing your shoulder (#2212: a bunk's, in the shack): the look back slides past it.
 func test_a_slanted_leg_behind_you_does_not_stop_the_look_back() -> void:
 	_box(Vector3(6, 2.4, 0.2), Vector3(-3.5, 1.2, -2.0))

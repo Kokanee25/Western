@@ -130,8 +130,7 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 	if flat.length() < 0.1 or player == null or not player.is_on_floor() or player.ladder != null:
 		_stuck_t = 0.0
 		_gap_t = 0.0
-		_gap_to = Vector3.INF
-		_gap_legs.clear()
+		_drop_gap()
 		contact = null
 		return wish
 	var wished := flat.normalized()
@@ -141,7 +140,7 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 	# shack's open leaf, the one way round it: touching him threw the way round away, and you walked back into the
 	# pocket behind the leaf, over and over: main's red of 2026-12-25).
 	var on_leg := false
-	if _gap_to != Vector3.INF and wished.dot(_gap_way_at) >= 0.7 and _gap_t <= GAP_MOST_S:
+	if _gap_to != Vector3.INF and wished.dot(_gap_way_at) >= GAP_SAME_WAY and _gap_t <= GAP_MOST_S:
 		var leg := Vector3(_gap_to.x - me.x, 0.0, _gap_to.z - me.z)
 		if leg.length() > GAP_THERE_M:
 			on_leg = true
@@ -179,8 +178,7 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 		_stuck_t = 0.0
 		return _to_gap(wish, wished, flat.length(), delta)
 	if not on_leg:
-		_gap_to = Vector3.INF
-		_gap_legs.clear()
+		_drop_gap()
 	if near_man != contact:
 		contact = near_man
 		_stuck_t = 0.0
@@ -242,12 +240,17 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 		var to := _gap_to - me
 		to.y = 0.0
 		_gap_t += delta
-		if way.dot(_gap_way_at) < 0.7 or _gap_t > GAP_MOST_S:
-			_gap_to = Vector3.INF
-			_gap_legs.clear()
+		if way.dot(_gap_way_at) < GAP_SAME_WAY or _gap_t > GAP_MOST_S:
+			_drop_gap()
 			_gap_again = false
 			_gap_t = 0.0
 			return wish
+		# Going back to look the other side: that look's under way as you walk, and you wait for it there (#2334).
+		if _gap_look != null:
+			_look_on(_gap_look, _look_budget())
+			if not _gap_look.done and to.length() < GAP_THERE_M:
+				_gap_stall = 0.0
+				return wish
 		# Stopped on a leg (#1752: a bunk's thin leg the look's sweep slipped past, in one order of the physics'
 		# bodies and not another): back to where you looked from, and look again with that side left out, so
 		# both sides are always tried, whatever the order.
@@ -256,21 +259,30 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 			_gap_stall = 0.0
 			_gap_legs.clear()
 			if _gap_again:
-				_gap_to = Vector3.INF
+				_drop_gap()
 				_gap_again = false
 				_gap_t = 0.0
 				return wish
 			_gap_again = true
 			_gap_to = _gap_origin
+			_gap_look = _new_look(Transform3D(player.global_basis, _gap_origin), way, _gap_sgn)
 			to = _gap_to - me
 			to.y = 0.0
 		if to.length() < GAP_THERE_M:
 			# There: on to the next leg (back off the wall, then along it), or your walk takes you through.
 			if _gap_legs.is_empty() and _gap_again:
+				if _gap_look == null:
+					_gap_look = _new_look(Transform3D(player.global_basis, _gap_origin), way, _gap_sgn)
+					_look_on(_gap_look, _look_budget())
+				if not _gap_look.done:
+					_gap_stall = 0.0
+					return wish
 				_gap_again = false
-				_gap_legs = _gap_spot(way, _gap_sgn)
+				_gap_legs = _gap_look.legs
+				_gap_sgn = _gap_look.sgn if not _gap_legs.is_empty() else _gap_sgn
+				_gap_look = null
 			if _gap_legs.is_empty():
-				_gap_to = Vector3.INF
+				_drop_gap()
 				_gap_t = 0.0
 				return wish
 			_gap_to = _gap_legs.pop_front()
@@ -278,6 +290,14 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 			to = _gap_to - me
 			to.y = 0.0
 		return to.normalized() * stick
+	# A look for the way through under way (#2334): on with it, unless you've gone from there or turned.
+	if _gap_look != null:
+		if Vector2(me.x - _gap_look.from.origin.x, me.z - _gap_look.from.origin.z).length() < GAP_AGAIN_M and way.dot(_gap_look.way) >= GAP_SAME_WAY:
+			_gap_look.t += delta
+			_look_on(_gap_look, _look_budget())
+			_look_done()
+			return wish
+		_gap_look = null
 	if not player.is_on_wall() or player.get_wall_normal().dot(way) > _n("gap_square", 0.2) or moved >= _stuck_mps:
 		_gap_t = 0.0
 		return wish
@@ -297,15 +317,34 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 	_gap_origin = me
 	_gap_again = false
 	_gap_most = _n("gap_wide_m", 1.35) if held else _n("gap_m", 0.75)
-	var legs := _gap_spot(way)
-	if not legs.is_empty():
+	_gap_look = _new_look(player.global_transform, way)
+	_look_on(_gap_look, _look_budget())
+	_look_done()
+	return wish
+
+
+## The look from where you're held, if it's finished: the way round taken, or none there (and how long that took
+## counts to `gap_again_s`, so the next one comes when it did when a look was all one tick's).
+func _look_done() -> void:
+	if not _gap_look.done:
+		return
+	if not _gap_look.legs.is_empty():
 		_gap_stall = 0.0
-		_gap_to = legs.pop_front()
-		_gap_legs = legs
+		_gap_sgn = _gap_look.sgn
+		_gap_to = _gap_look.legs.pop_front()
+		_gap_legs = _gap_look.legs
 		_gap_none_at = Vector3.INF
 	else:
-		_gap_none_at = me
-	return wish
+		_gap_none_at = _gap_look.from.origin
+		_gap_held_s = _gap_look.t
+	_gap_look = null
+
+
+## The way round (and a look for one) let go.
+func _drop_gap() -> void:
+	_gap_to = Vector3.INF
+	_gap_legs.clear()
+	_gap_look = null
 
 
 ## The way to where the way through the wall before you starts ([]: none within `gap_m` along it): a hand or two
@@ -315,34 +354,102 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 ## behind an open leaf on its hinge side (#2000: the storeroom's corner where Kett hides, the leaf to your side,
 ## the partition before you), the way round is back past the leaf's end: as far back as `GAP_BACK_MOST_M`.
 func _gap_spot(way: Vector3, skip := 0.0) -> Array[Vector3]:
-	var side := Vector3(-way.z, 0.0, way.x)
-	var most := _gap_most if _gap_most > 0.0 else _n("gap_m", 0.75)
-	var xf := player.global_transform
-	for i in roundi(GAP_BACK_MOST_M / GAP_BACK_STEP_M):
-		# Backed off a step, slid along what's there as your walk would be (#2212: a slanted leg behind you stopped
-		# the look before it began, and held you there).
-		var step := -way * GAP_BACK_STEP_M
-		if not _through(xf, step):
-			var n := Vector3(_hit_n.x, 0.0, _hit_n.z).normalized()
-			step = step.slide(n) + n * GAP_OFF_M
-			if step.dot(-way) < GAP_BACK_STEP_M * 0.25 or not _through(xf, step):
-				break
-		xf = xf.translated(step)
-		var back_m := (player.global_position - xf.origin).dot(way)
-		var open := {1.0: skip != 1.0, -1.0: skip != -1.0}  # (a side stops at its first step that isn't clear)
-		var at := GAP_STEP_M
-		while at <= most + 0.01 and (open[1.0] or open[-1.0]):
-			for sgn: float in [1.0, -1.0]:
-				if not open[sgn]:
-					continue
-				var off := side * sgn * at
-				if not _through(xf, off):
-					open[sgn] = false
-				elif _through(xf.translated(off), way * (back_m + GAP_ON_M)):
-					_gap_sgn = sgn
-					return [xf.origin, xf.origin + off] as Array[Vector3]
-			at += GAP_STEP_M
-	return []
+	var k := _new_look(player.global_transform, way, skip)
+	_look_on(k, null)
+	if not k.legs.is_empty():
+		_gap_sgn = k.sgn
+	return k.legs
+
+
+## One look for the way through, as far as it's got. Held at a wall with no way round it's up to ~460 sweeps: all in one
+## tick they were a 20-50 ms frame every `gap_again_s` you pushed on (#2334: saloon B's fight, the player in cover by the
+## west wall), so a look goes on over as many ticks as it needs, `gap_look_ms` of each (`_look_budget`), the same
+## sweeps in the same order.
+class GapLook:
+	extends RefCounted
+	var from: Transform3D  # (where you stood)
+	var way: Vector3
+	var most: float  # (m to each side)
+	var xf: Transform3D  # (backed off to here)
+	var backs := 0  # (steps back taken)
+	var at := INF  # (m to the side, next)
+	var right := true  # (the side asked next)
+	var open := {1.0: false, -1.0: false}  # (a side stops at its first step that isn't clear)
+	var skip := 0.0  # (a side left out)
+	var legs: Array[Vector3] = []  # (found: the points to walk to)
+	var sgn := 0.0  # (found: its side)
+	var done := false
+	var t := 0.0  # (s since it began)
+
+
+var _gap_look: GapLook
+## Sweeps made (`_through`), for the budget's count and the tests.
+var sweeps := 0
+
+
+func _new_look(from: Transform3D, way: Vector3, skip := 0.0) -> GapLook:
+	var k := GapLook.new()
+	k.from = from
+	k.xf = from
+	k.way = way
+	k.skip = skip
+	k.most = _gap_most if _gap_most > 0.0 else _n("gap_m", 0.75)
+	return k
+
+
+func _look_budget() -> WorkBudget:
+	return WorkBudget.new(_n("gap_look_ms", 1.5), int(_n("gap_look_sweeps", 12.0)))
+
+
+## On with a look till it's done or this tick's budget is (null: to its end).
+func _look_on(k: GapLook, budget: WorkBudget) -> void:
+	while not k.done:
+		var s0 := sweeps
+		if k.at > k.most + 0.01 or not (k.open[1.0] or k.open[-1.0]):
+			_look_back(k)
+		else:
+			_look_aside(k)
+		if budget != null:
+			budget.spend(sweeps - s0)
+			if budget.over():
+				return
+
+
+## Backed off a step, slid along what's there as your walk would be (#2212: a slanted leg behind you stopped the look
+## before it began, and held you there).
+func _look_back(k: GapLook) -> void:
+	if k.backs >= roundi(GAP_BACK_MOST_M / GAP_BACK_STEP_M):
+		k.done = true
+		return
+	k.backs += 1
+	var step := -k.way * GAP_BACK_STEP_M
+	if not _through(k.xf, step):
+		var n := Vector3(_hit_n.x, 0.0, _hit_n.z).normalized()
+		step = step.slide(n) + n * GAP_OFF_M
+		if step.dot(-k.way) < GAP_BACK_STEP_M * 0.25 or not _through(k.xf, step):
+			k.done = true
+			return
+	k.xf = k.xf.translated(step)
+	k.open = {1.0: k.skip != 1.0, -1.0: k.skip != -1.0}
+	k.at = GAP_STEP_M
+	k.right = true
+
+
+## A step to one side from there, and if it's clear, on past where you stood.
+func _look_aside(k: GapLook) -> void:
+	var s := 1.0 if k.right else -1.0
+	var off := Vector3(-k.way.z, 0.0, k.way.x) * s * k.at
+	if k.open[s]:
+		if not _through(k.xf, off):
+			k.open[s] = false
+		elif _through(k.xf.translated(off), k.way * ((k.from.origin - k.xf.origin).dot(k.way) + GAP_ON_M)):
+			k.sgn = s
+			k.legs = [k.xf.origin, k.xf.origin + off] as Array[Vector3]
+			k.done = true
+			return
+	if not k.right:
+		k.at += GAP_STEP_M
+	k.right = not k.right
 
 
 ## A step `aside` from `xf` clear, and from there a metre on along `way`.
@@ -367,6 +474,7 @@ func _through(xf: Transform3D, on: Vector3, past_men := true) -> bool:
 	var ex: Array[RID] = _touching(xf, past_men)
 	for i in 4:
 		q.exclude_bodies = ex
+		sweeps += 1
 		var r := PhysicsTestMotionResult3D.new()
 		if not PhysicsServer3D.body_test_motion(player.get_rid(), q, r):
 			return true
@@ -407,6 +515,8 @@ var _gap_from := Vector3.ZERO
 var _gap_to := Vector3.INF
 var _gap_way_at := Vector3.ZERO
 const GAP_AGAIN_M := 0.1
+## Still going the way the look (or the way round) was for: this much of it along yours (the cosine).
+const GAP_SAME_WAY := 0.7
 var _gap_none_at := Vector3.INF
 var _gap_held_s := 0.0  # (held at `_gap_none_at` since the last look there)
 var _gap_most := 0.0  # (how far to a side this way was looked for; 0: `gap_m`)
