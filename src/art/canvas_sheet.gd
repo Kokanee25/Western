@@ -20,6 +20,9 @@ var weave := PackedVector2Array()
 var cuts := {}
 var gone := PackedByteArray()
 var unlaced := {}
+var unseamed := {}  # (the same along the bar)
+## How much longer the cloth is than where it was made (a share): 0 taut.
+var slack := 0.0
 
 ## The points as they are now (the grid's first, then those a cut made), and which grid point each is.
 var points := PackedVector3Array()
@@ -56,6 +59,8 @@ func _init(columns: int, lines: int, bar_row: int, at: PackedVector3Array, in_we
 func whole() -> void:
 	cuts.clear()
 	unlaced.clear()
+	unseamed.clear()
+	slack = 0.0
 	_extra.clear()
 	_spare.clear()
 	gone.fill(0)
@@ -143,6 +148,14 @@ func unlace(from: int, to: int) -> void:
 	_pin()
 
 
+## Its seam along the bar pulled out from column `from` to `to`.
+func unseam(from: int, to: int) -> void:
+	for i in range(maxi(from, 0), mini(to, cols - 1) + 1):
+		unseamed[i] = true
+	stale = true
+	_pin()
+
+
 ## The squares round grid point `g` in the bunches that still hold together there, a point each.
 func _part(g: int) -> void:
 	var i := g % cols
@@ -219,6 +232,8 @@ func _pin() -> void:
 					pins.append(p)
 	for i in cols:
 		var g := bar * cols + i
+		if unseamed.has(i):
+			continue
 		if not _extra.has(g):
 			if not _spare.has(g):
 				pins.append(g)
@@ -245,7 +260,7 @@ func to_dict(frame: Transform3D) -> Dictionary:
 	for q in gone.size():
 		if gone[q]:
 			burnt.append(q)
-	return {"cuts": cuts.keys(), "unlaced": unlaced.keys(), "gone": burnt, "grid": Array(grid_of), "corners": Array(_corner),
+	return {"cuts": cuts.keys(), "unlaced": unlaced.keys(), "unseamed": unseamed.keys(), "slack": slack, "gone": burnt, "grid": Array(grid_of), "corners": Array(_corner),
 			"spare": _spare.keys(), "points": Array(frame.affine_inverse() * points)}
 
 
@@ -266,6 +281,9 @@ func from_dict(d: Dictionary, frame: Transform3D) -> bool:
 		cuts[e] = true
 	for i: int in d.unlaced:
 		unlaced[i] = true
+	for i: int in d.get("unseamed", []):
+		unseamed[i] = true
+	slack = float(d.get("slack", 0.0))
 	for p: int in d.spare:
 		_spare[p] = true
 	for q: int in d.gone:
@@ -291,7 +309,7 @@ func make() -> void:
 	var made := PackedVector3Array()
 	made.resize(points.size())
 	for p in points.size():
-		made[p] = rest[grid_of[p]]
+		made[p] = rest[grid_of[p]] * (1.0 + slack)
 	core.build(made, tris, t.density)
 	# Put where it is: all held, moved there in a step, and let go but for its pins.
 	var every := PackedInt32Array(range(points.size()))

@@ -131,6 +131,15 @@ func test_it_holds_what_is_light_and_tears_under_what_is_not() -> void:
 			hang += 1
 	check(hang > 8, "they hang open (%d points a hand's breadth down)" % hang)
 	check(aw.held() and not aw.down, "and the rest hangs on")
+	var mid := aw.bar + Vector3.RIGHT * aw.bends[0].x if aw.bends.size() > 0 else aw.bar
+	check(aw.bar.y - aw.bent(mid).y > 0.08, "its front bar's bowed where it went through (%.2f m)" % (aw.bar.y - aw.bent(mid).y))
+	check(aw.bent(aw.head) == aw.head, "its head on the beam as it was")
+	check(not aw.sheet.unlaced.is_empty() and aw.sheet.unlaced.size() < aw.sheet.cols / 2, "its lacing pulled out by the tear (%d of %d)" % [aw.sheet.unlaced.size(), aw.sheet.cols])
+	var seam := INF  # (the cloth still sewn to the bar is where the bar is)
+	for p: int in aw.sheet.pins:
+		if aw.sheet.grid_of[p] / aw.sheet.cols == aw.sheet.bar and not aw.sheet._spare.has(p):
+			seam = minf(seam, -aw.sheet.points[p].distance_to(aw.global_transform * aw.bent(aw.sheet.rest[aw.sheet.grid_of[p]])))
+	check(seam > -0.01, "and the cloth goes with the bar (%.3f m off at most)" % -seam)
 	var hole := aw.meets(from, from + Vector3.DOWN * 2.2)
 	print("  canvas: torn, %d points hanging; straight down through the tear it meets %s; cost %s" % [hang, hole, aw.cost])
 	check_eq(aw.loose.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "still, it casts with the others")
@@ -223,6 +232,13 @@ func test_its_beam_gone_it_comes_down_by_itself() -> void:
 	check(box.grow(0.3).has_point(aw.global_transform * ((aw.head + aw.bar) * 0.5)), "the cloth lies with its iron (%s)" % box)
 	await wait_until(func() -> bool: return not aw.awake, 1800)
 	check(not aw.awake, "and lies still")
+	check(aw.bends.size() >= 2 and aw.sheet.unlaced.size() > aw.sheet.cols / 2, "bent where it hit, most of its lacing gone (%d bends, %d off)" % [aw.bends.size(), aw.sheet.unlaced.size()])
+	var low := INF
+	var high := -INF
+	for p in aw.sheet.points:
+		low = minf(low, p.y)
+		high = maxf(high, p.y)
+	check(low > -0.05, "nothing of it under the ground (%.2f m)" % low)
 	print("  canvas: fallen, cost %s" % aw.cost)
 
 
@@ -255,6 +271,7 @@ func test_all_of_it_is_saved() -> void:
 	check(a1.down and not a1.awake and not a0.awake and not a2.awake, "all still")
 	check(b.maybe_changed() and not Structure.untouched(b.to_dict()), "something for a save to keep")
 	var saved: Dictionary = bytes_to_var(var_to_bytes(b.to_dict()))
+	var bends := [a0.bends.duplicate(), a1.bends.duplicate()]
 	var was := {"cuts": a0.sheet.cuts.size(), "points": a0.sheet.points.duplicate(), "gone": a2.sheet.gone.duplicate(), "lies": a1.global_position}
 	await after_each()
 	await before_each()
@@ -266,6 +283,7 @@ func test_all_of_it_is_saved() -> void:
 	a2 = _aw(2)
 	check(not a0.there(Vector2(1.0, 0.5)), "the ball's hole is there")
 	check_eq(a0.sheet.cuts.size(), was.cuts, "the tear's there")
+	check_eq([a0.bends, a1.bends], bends, "their iron as bent as it was")
 	var off := 0.0
 	for p in mini(a0.sheet.points.size(), (was.points as PackedVector3Array).size()):
 		off = maxf(off, a0.sheet.points[p].distance_to(was.points[p]))

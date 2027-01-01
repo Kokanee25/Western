@@ -19,6 +19,8 @@ const META := &"street_front"
 ## The band a hung board or a slate goes in: over every other (SpecBuilding's run 0 to 6), so it rests on what it touches.
 const TOP_BAND := 7
 const CANVAS := "res://src/render/awning_canvas.gdshader"
+const BAR_LENGTHS := 8
+const ARM_LENGTHS := 4
 const TYPE := "res://assets/fonts/IMFellEnglishSC-Regular.ttf"
 const HAND := "res://assets/fonts/CedarvilleCursive-Regular.ttf"
 const BLACK := Color(0.035, 0.032, 0.03)
@@ -82,7 +84,7 @@ static func shade(b: Node3D) -> void:
 	# cloths (so a tear adds its own triangles and no others are counted out again).
 	for aw: StreetAwning in mine:
 		idx.append_array(aw.cast_index(v.size()))
-		v.append_array((inv * aw.global_transform) * aw.cast_points)
+		v.append_array((inv * aw.global_transform) * aw.cast_now())
 	for aw: StreetAwning in mine:
 		if aw.loose_casts():
 			var base := v.size()
@@ -270,11 +272,16 @@ static func _awning(b: Structure, d: Dictionary, beam_id: String, words: String,
 		uvs.append(ruv)
 		cols_c.append(rc)
 	# The iron: the head and front bars, an arm at each end and the middle, a knee under each to the beam's foot.
-	var boxes := [[Vector3(length + 0.08, 0.03, 0.03), bar + Vector3(0, -0.016, 0), IRON], [Vector3(length, 0.026, 0.026), head + Vector3(0, -0.014, 0), IRON]]
+	# (the front bar and the arms in lengths end to end: what bends them, StreetAwning.bend, moves their points)
+	var boxes := [[Vector3(length, 0.026, 0.026), head + Vector3(0, -0.014, 0), IRON]]
+	for n in BAR_LENGTHS:
+		var run := (length + 0.08) / BAR_LENGTHS
+		boxes.append([Vector3(run, 0.03, 0.03), bar + Vector3((n + 0.5) * run - (length + 0.08) * 0.5, -0.016, 0), IRON])
 	var dir := (bar - head).normalized()
 	for ax in [-0.5, 0.0, 0.5]:
 		var x: float = ax * (length - 0.03)
-		boxes.append([Vector3(0.028, 0.028, slope), Vector3(x, 0, 0) + (head + bar) * 0.5 + Vector3(0, -0.085, 0), IRON, Basis(Vector3.RIGHT, dir.cross(Vector3.RIGHT), dir)])
+		for n in ARM_LENGTHS:
+			boxes.append([Vector3(0.028, 0.028, slope / ARM_LENGTHS), Vector3(x, -0.085, 0) + head.lerp(bar, (n + 0.5) / ARM_LENGTHS), IRON, Basis(Vector3.RIGHT, dir.cross(Vector3.RIGHT), dir)])
 		var knee_a := head.lerp(bar, 0.62) + Vector3(x, -0.085, 0)
 		var knee_b := Vector3(x, -bh * 0.5 + 0.025, bd * 0.5 + 0.008)
 		var kd := (knee_a - knee_b).normalized()

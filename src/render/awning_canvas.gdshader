@@ -41,6 +41,14 @@ uniform vec4 burns[6];
 uniform int burn_n = 0;
 uniform vec2 burn_way = vec2(1.9, 0.75);
 
+// Its iron's bends (StreetAwning.bent): where along, how far down, how wide each side, how far back; `reach` how far
+// out its head and its front bar are.
+uniform vec4 bends[4];
+uniform int bend_n = 0;
+uniform vec2 reach = vec2(0.0, 1.0);
+
+const float PANEL = 0.735;  // a width of duck, seam to seam
+const float EYELET = 0.21;
 const float CELL = 0.12;
 const int SLOTS = 8;
 
@@ -49,6 +57,14 @@ float hash1(float x) {
 }
 
 void vertex() {
+	if (bend_n > 0 && COLOR.a < 0.5) {
+		float s = clamp((VERTEX.z - reach.x) / (reach.y - reach.x), 0.0, 1.0);
+		vec3 p = VERTEX;
+		for (int i = 0; i < bend_n; i++) {
+			p -= vec3(0.0, bends[i].y, bends[i].w) * max(1.0 - abs(VERTEX.x - bends[i].x) / bends[i].z, 0.0) * s * s;
+		}
+		VERTEX = p;
+	}
 	if (wind > 0.0) {
 		vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float t = TIME * 1.3 + w.x * 1.7 + w.z * 0.9;
@@ -64,15 +80,29 @@ void fragment() {
 	vec3 marks = COLOR.rgb;
 	float shade = 1.0;   // soiled, scorched
 	float charred = 0.0;
+	float pale = 0.0;    // broken threads
 	float glow = 0.0;
+	float doubled = 0.0; // two thicknesses: a seam, a hem
+	float stitch = 0.0;
+	float rust = 0.0;
 	if (cloth) {
+		float deep = make.z * (0.7 + 0.3 * sqrt(abs(sin(UV.x * 3.14159265 / 0.305))));
+		float t = (UV.y - make.y) / deep;
+		float tp = px / make.z;
+		marks = vec3(smoothstep(0.05 - tp, 0.05 + tp, t) * (1.0 - smoothstep(0.87 - tp, 0.87 + tp, t)), clamp(t, 0.0, 1.0), smoothstep(0.87 - tp, 0.87 + tp, t));
+		// Its widths sewn together, the head turned over its rope, and the eyelets it's laced by, a little rust run
+		// down from each.
+		float seam = abs(fract(UV.x / PANEL + 0.31) - 0.5) * PANEL;
+		float hemmed = min(abs(UV.y - make.y), UV.y);
+		doubled = max(1.0 - smoothstep(0.011, 0.011 + px, seam), 1.0 - smoothstep(0.022, 0.022 + px, hemmed));
+		stitch = (1.0 - smoothstep(0.0012, 0.0012 + px, abs(seam - 0.0095))) * clamp(0.0024 / px, 0.0, 1.0);
+		float ey = (fract(UV.x / EYELET) - 0.5) * EYELET;
+		float which = hash1(floor(UV.x / EYELET) + 3.0);
+		rust = which * (1.0 - smoothstep(0.004, 0.016 + 0.02 * which, abs(ey + 0.012 * (n1 - 0.5)))) * (1.0 - smoothstep(0.03, 0.12 + 0.55 * which * which, UV.y));
 		if (sheet) {
-			float deep = make.z * (0.7 + 0.3 * sqrt(abs(sin(UV.x * 3.14159265 / 0.305))));
-			float t = (UV.y - make.y) / deep;
 			if (t > 1.0) {
 				discard;
 			}
-			marks = vec3(t > 0.05 && t < 0.87 ? 1.0 : 0.0, clamp(t, 0.0, 1.0), t > 0.87 ? 1.0 : 0.0);
 			for (int i = 0; i < rip_n; i++) {
 				vec2 a = rips[i].xy;
 				vec2 ab = rips[i].zw - a;
@@ -99,8 +129,12 @@ void fragment() {
 				}
 				vec2 to = in_cell - h.xy;
 				float d = length(to);
-				// Round, its broken threads standing into it; the lead and powder black the ball wiped off on its rim.
-				float fray = h.z * (0.86 + 0.28 * hash1(floor(atan(to.y, to.x) * 3.5) + h.x * 900.0));
+				// Split where the ball went, out of round along the weave, its broken threads standing into it; the lead and
+				// powder black it wiped off on the rim, pale broken cotton past that, and the cloth drawn up round it.
+				float ang = atan(to.y, to.x);
+				float spun = h.x * 900.0;
+				float split = pow(abs(cos(ang * 1.5 + spun)), 6.0) * 0.55;
+				float fray = h.z * (0.62 + split + 0.3 * hash1(floor(ang * 4.5) + spun));
 				float cover = clamp((h.z * h.z * 3.14) / max(px * px, 1e-9), 0.0, 1.0);
 				if (px < h.z) {
 					if (d < fray) {
@@ -109,7 +143,10 @@ void fragment() {
 				} else if (d < px) {
 					shade *= 1.0 - 0.8 * cover;  // (smaller than a pixel: a dark speck, never a shimmer)
 				}
-				shade *= mix(0.55, 1.0, smoothstep(h.z, h.z + 0.0045, d));
+				shade *= mix(0.42, 1.0, smoothstep(fray, fray + 0.003, d));
+				pale = max(pale, (1.0 - smoothstep(fray + 0.002, fray + 0.007, d)) * smoothstep(fray, fray + 0.003, d));
+				float drawn = 1.0 - smoothstep(h.z, h.z + 0.019, d);
+				shade *= 1.0 - 0.34 * drawn * (0.5 + 0.5 * sin(ang * 7.0 + spun));
 			}
 		}
 		for (int i = 0; i < burn_n; i++) {
@@ -154,6 +191,9 @@ void fragment() {
 	float near = 1.0 - smoothstep(0.25, 0.9, max(fwidth(wv.x), fwidth(wv.y)));
 	float weave = (sin(wv.x * 6.2832) * sin(wv.y * 6.2832)) * near;
 	c *= 1.0 + 0.07 * weave;
+	c = mix(c, c * vec3(0.62, 0.4, 0.24), 0.75 * rust);
+	c = mix(c, vec3(0.8, 0.76, 0.66), 0.7 * pale);
+	c *= 1.0 - 0.14 * doubled - 0.3 * stitch;
 	c *= shade;
 	// Scorched brown, then black toward the burnt edge.
 	c = mix(c, c * vec3(0.45, 0.3, 0.18), smoothstep(0.0, 0.45, charred));
@@ -164,7 +204,7 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
-	BACKLIGHT = c * through * (1.0 - charred);
+	BACKLIGHT = c * through * (1.0 - charred) * (1.0 - 0.45 * doubled);
 	EMISSION = vec3(1.0, 0.24, 0.03) * glow * 5.0;
 	if (!cloth) {
 		// Its iron (the frame's bars and arms are in the cloth's mesh): black paint gone dull, a little rust.

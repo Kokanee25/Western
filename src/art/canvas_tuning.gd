@@ -42,11 +42,22 @@ static func t() -> CanvasTuning:
 @export var tear_most := Vector2(1.15, 0.95)
 @export var hard := 1600.0
 @export var tear_round := 1.7
+## What gives round it: the lacing and the bar's seam pulled out this far each side of a tear (m, the hardest), and
+## how much longer than its frame the cloth is once it's torn, and once it's down (a share: the slack it hangs in).
+@export var pulls := 0.5
+@export var slack_torn := 0.03
+@export var slack_down := 0.07
+## Its iron bends where something goes through by it: the front bar down this far (m), the least and the hardest, in
+## a kink this wide each side (m). Dropped, it lands on a corner and folds: `falls_off` of its lacing gone.
+@export var bend_least := 0.05
+@export var bend_most := 0.3
+@export var bend_wide := 0.95
+@export var falls_off := 0.62
 ## Lighter than this (kg) a thing doesn't move it to be seen.
 @export var seen_kg := 2.0
 
-## A ball's hole against the ball (cloth closes on it a little), and what it costs a ball (J).
-@export var hole_share := 0.92
+## A ball's hole against the ball (old duck stretched on iron splits round it), and what it costs a ball (J).
+@export var hole_share := 1.9
 @export var ball_cost := 2.0
 
 ## A blast (kPa at the cloth): it bellies from `blast_moves`, tears from `blast_tears`, once more for each

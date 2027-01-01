@@ -7,8 +7,8 @@ extends RefCounted
 
 const CELL := 0.12
 const SLOTS := 8
-## How far past its edge a hole shows (m: its frayed threads, the smear the ball wiped off on it).
-const FRAY := 0.004
+## How far past its edge a hole shows (m: its frayed threads, the smear the ball wiped off on it, the pucker round it).
+const FRAY := 0.02
 
 ## [x, y, r] each, in the order they were made.
 var list := PackedVector3Array()

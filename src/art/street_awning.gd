@@ -19,6 +19,7 @@ const BURNS := 6
 const RIPS := 24
 const LOOK_EVERY := 0.25
 const FLAMES_EVERY := 0.2
+const BENDS := 4
 ## Off where it was made by more than this (m), a square's met where it is, not where it was made.
 const ASTRAY := 0.035
 
@@ -43,6 +44,8 @@ var holes: CanvasHoles
 ## The weave burnt away: [where it caught (m along, m down), how far out it's gone, burning (1) or out (0)].
 var burns: Array[Vector4] = []
 var rips := PackedVector4Array()
+## Its iron's bends: [where along the front bar (m from its middle), how far down there, how wide each side, how far back].
+var bends := PackedVector4Array()
 var wet := 0.0
 var down := false
 var spent := false
@@ -73,6 +76,9 @@ var _lost_t := 0.0
 var _mesh: ArrayMesh
 var _colours := PackedColorArray()
 var _rng := RandomNumberGenerator.new()
+var _bent := PackedVector4Array()  # as far as they've gone yet
+var _fell := 0.0  # how fast it was coming down the tick before
+var _landed := false
 
 
 ## Hung: its make set, its meshes in. `whole_mesh` its cloth and iron, `iron_mesh` the iron alone.
@@ -91,6 +97,7 @@ func hang(s: Node3D, id: String, on: StructureMember, whole_mesh: Mesh, iron_mes
 	holes = CanvasHoles.new(Vector2(length, slope + valance))
 	material.set_shader_parameter(&"holes", holes.texture)
 	material.set_shader_parameter(&"make", Vector3(length, slope, valance))
+	material.set_shader_parameter(&"reach", Vector2(head.z, bar.z))
 	_make_sheet()
 	belongs_to(s, id)
 
@@ -265,9 +272,11 @@ func fall() -> void:
 	body.continuous_cd = true
 	body.set_meta(&"ballistic_thickness", 0.0)  # (three thin bars: a ball goes on; its cloth is ThinCloth's)
 	body.add_to_group(&"fallen")
-	# What it lies on: the frame's flat, and the bar its valance hung from.
-	for s: Array in [[Vector3(length, 0.05, slope), Transform3D(_slope_basis(), (head + bar) * 0.5 + Vector3(0, -0.085, 0))],
-			[Vector3(length, 0.04, 0.04), Transform3D(Basis(), bar)]]:
+	# What it lies on: its arms, and its two bars.
+	var lies := [[Vector3(length, 0.04, 0.04), Transform3D(Basis(), bar)], [Vector3(length, 0.04, 0.04), Transform3D(Basis(), head)]]
+	for x: float in [-0.5, 0.0, 0.5]:
+		lies.append([Vector3(0.04, 0.04, slope), Transform3D(_slope_basis(), (head + bar) * 0.5 + Vector3(x * (length - 0.03), -0.085, 0))])
+	for s: Array in lies:
 		var box := BoxShape3D.new()
 		box.size = s[0]
 		var cs := CollisionShape3D.new()
@@ -278,7 +287,15 @@ func fall() -> void:
 	var host: Node = structure.get_parent() if is_instance_valid(structure) and structure.get_parent() != null else get_parent()
 	host.add_child(body)
 	body.global_transform = at
+	# One end lets go first: it comes down turning.
+	_side = -1.0 if _rng.randf() < 0.5 else 1.0
+	body.angular_velocity = at.basis * Vector3(_rng.randf_range(-0.5, 0.9), _side * _rng.randf_range(0.3, 0.8), _side * _rng.randf_range(0.9, 1.7))
 	reparent(body, true)
+	var t := CanvasTuning.t()
+	var off := int(sheet.cols * t.falls_off)
+	sheet.slack = maxf(sheet.slack, t.slack_down)
+	sheet.unlace(0 if _side < 0.0 else sheet.cols - off, off if _side < 0.0 else sheet.cols - 1)
+	sheet.unseam(sheet.cols * 3 / 4 if _side < 0.0 else 0, sheet.cols - 1 if _side < 0.0 else sheet.cols / 4)
 	StreetFront.reshade(structure)
 	_spend(&"fall", u)
 
@@ -532,7 +549,61 @@ func tear(at: Vector2, joules: float, round_m := 0.0) -> void:
 	_rip(i, right, to_right, right)
 	_wake()
 	sheet.cut(edges)
+	# The lacing and the bar's seam go by it, and what's left hangs slack.
+	sheet.slack = maxf(sheet.slack, t.slack_torn)
+	var gives := roundi(t.pulls * k / cell.x)
+	if gives > 0:
+		sheet.unlace(i - _rng.randi_range(0, gives), i + _rng.randi_range(0, gives))
+		if foot == sheet.bar:
+			sheet.unseam(i - _rng.randi_range(0, gives), i + _rng.randi_range(0, gives))
 	_show_rips()
+	if not down:
+		bend(at.x - length * 0.5, lerpf(t.bend_least, t.bend_most, k), t.bend_wide, 0.04 * k)
+
+
+## Its front bar bent at `x` (m from its middle): `by` m down and `back` in, in a kink `wide` each side, its arms with it.
+func bend(x: float, by: float, wide: float, back := 0.0) -> void:
+	if bends.size() >= BENDS:
+		# (bent as often as is told apart: the nearest goes further)
+		var best := 0
+		for k in bends.size():
+			if absf(bends[k].x - x) < absf(bends[best].x - x):
+				best = k
+		bends[best] += Vector4(0.0, by * 0.5, 0.0, back * 0.5)
+	else:
+		bends.append(Vector4(x, by, wide, back))
+		_bent.append(Vector4(x, 0.0, wide, 0.0))
+	_wake()
+
+
+## A point of its frame (its own space) where the bends have put it: the head stays, the bar goes all the way.
+func bent(p: Vector3) -> Vector3:
+	var s := clampf((p.z - head.z) / (bar.z - head.z), 0.0, 1.0)
+	s *= s
+	if s > 0.0:
+		for b in _bent:
+			var u := 1.0 - absf(p.x - b.x) / b.z
+			if u > 0.0:
+				p -= Vector3(0.0, b.y, b.w) * (u * s)
+	return p
+
+
+## The bends gone a little further this tick. True while any has further to go.
+func _give() -> bool:
+	if _bent == bends:
+		return false
+	for k in bends.size():
+		_bent[k] = bends[k] if _bent[k].distance_squared_to(bends[k]) < 1e-5 else _bent[k].lerp(bends[k], 0.3)
+	_show_bends()
+	return true
+
+
+func _show_bends() -> void:
+	var table := _bent.duplicate()
+	table.resize(BENDS)
+	material.set_shader_parameter(&"bends", table)
+	material.set_shader_parameter(&"bend_n", _bent.size())
+	_cast_bent = PackedVector3Array()
 
 
 func _rip(i0: int, j0: int, i1: int, j1: int) -> void:
@@ -642,12 +713,17 @@ func _work(delta: float) -> void:
 		return
 	var u := Time.get_ticks_usec()
 	var now := global_transform
-	if now != _frame:
+	if down and not _landed and is_instance_valid(body):
+		var v := body.linear_velocity.length()
+		if _fell - v > 1.2:
+			_land()
+		_fell = v
+	if _give() or now != _frame:
 		_frame = now
 		var to := PackedVector3Array()
 		to.resize(sheet.pins.size())
 		for k in sheet.pins.size():
-			to[k] = now * sheet.rest[sheet.grid_of[sheet.pins[k]]]
+			to[k] = now * bent(sheet.rest[sheet.grid_of[sheet.pins[k]]])
 		sheet.core.move_pins(sheet.pins, to)
 		_still = 0.0
 	if not _pressed.is_empty():
@@ -679,6 +755,18 @@ func _work(delta: float) -> void:
 		_rest()
 
 
+## It hits: the corner it came down on folds and the bar kinks past the middle, away from the ground whichever way up
+## it lies; what bowed it before is beaten nearly flat.
+func _land() -> void:
+	_landed = true
+	for k in bends.size():
+		bends[k].y *= 0.25
+	var up := body.global_basis.inverse() * Vector3.UP
+	for hit: Vector3 in [Vector3(_side * length * 0.5, _rng.randf_range(0.2, 0.34), length * 0.45),
+			Vector3(-_side * length * _rng.randf_range(0.1, 0.25), _rng.randf_range(0.12, 0.2), length * 0.3)]:
+		bend(hit.x, -up.y * hit.y, hit.z, -up.z * hit.y + 0.06)
+
+
 ## Nothing of it under the ground it's fallen on.
 func _lie() -> void:
 	var f := _floor()
@@ -696,6 +784,7 @@ func _floor() -> float:
 
 
 var _floor_y := INF
+var _side := 1.0
 
 
 func _draw() -> void:
@@ -973,6 +1062,7 @@ func save_dict() -> Dictionary:
 	if loose != null:
 		d["sheet"] = sheet.to_dict(_frame)
 		d["rips"] = Array(rips)
+		d["bends"] = Array(bends)
 		d["burns"] = burns.duplicate()
 		d["spent"] = spent
 	if down and is_instance_valid(body):
@@ -989,7 +1079,9 @@ func load_dict(d: Dictionary) -> void:
 		fall()
 		body.global_transform = d.lies
 		body.linear_velocity = Vector3.ZERO
+		body.angular_velocity = Vector3.ZERO
 		body.sleeping = true
+		_landed = true
 	if not d.has("sheet"):
 		return
 	_wake()
@@ -997,6 +1089,9 @@ func load_dict(d: Dictionary) -> void:
 	if not sheet.from_dict(d.sheet, _frame):
 		_rest()
 		return
+	bends = PackedVector4Array(d.get("bends", []))
+	_bent = bends.duplicate()
+	_show_bends()
 	rips = PackedVector4Array(d.get("rips", []))
 	_show_rips()
 	burns.assign(d.get("burns", []))
@@ -1041,6 +1136,18 @@ func loose_casts() -> bool:
 	return loose != null and loose.visible and not awake
 
 
+## Its points as they are for that caster: as made, but for bent iron.
+func cast_now() -> PackedVector3Array:
+	if _bent.is_empty():
+		return cast_points
+	if _cast_bent.is_empty():
+		_cast_bent = cast_points.duplicate()
+		for k in range(_cast_tris[_iron_from], _cast_bent.size()):
+			_cast_bent[k] = bent(_cast_bent[k])
+	return _cast_bent
+
+
+var _cast_bent := PackedVector3Array()
 var cast_points := PackedVector3Array()
 var _cast_tris := PackedInt32Array()
 var _cast_from := {}

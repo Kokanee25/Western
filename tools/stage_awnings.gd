@@ -48,8 +48,10 @@ func stage(tree: SceneTree, place: String) -> void:
 		rng.seed = 5
 		for k in 14:
 			var aw = aws[0]
-			var p: Vector3 = aw.global_transform * aw.surface(rng.randf_range(0.3, aw.length - 0.3), rng.randf_range(0.3, aw.slope + 0.1))
-			aw.take_ball(p + Vector3(0.1, 0.8, 0.5), p - Vector3(0.1, 0.8, 0.5), 0.0114)
+			# From where a man stands shooting at it, down in the street.
+			var eye: Vector3 = aw.global_transform * Vector3(-0.6, aw.bar.y - 1.9, aw.bar.z + 3.2)
+			var p: Vector3 = aw.global_transform * aw.surface(rng.randf_range(0.15, aw.length - 0.15), aw.slope + rng.randf_range(0.04, 0.2) if k % 2 == 0 else rng.randf_range(0.4, aw.slope))
+			aw.take_ball(eye, p + (p - eye).normalized() * 0.6, 0.0114)
 	elif place.ends_with("torn"):
 		var aw = aws[1]
 		var box := RigidBody3D.new()
