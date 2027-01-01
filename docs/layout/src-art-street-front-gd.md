@@ -62,4 +62,7 @@ something happens to it, and no physics body at any time.
 - **Its beam gone** (`held`, looked at four times a second; a cut beam's pieces count) it comes down itself, a light body, its cloth laced to it.
 - Still again, a torn one's cloth is in the one shadow mesh as it hangs.
 
+Traps: its loose cloth has the whole one's vertex layout, so the first tear compiles no pipeline; a render script that remakes a mesh each
+tick with `render_loop_enabled` off hangs Vulkan (nothing flushes the uploads): `disable_3d` instead.
+
 Not yet: a sound for the tear; the bucket line doesn't aim at canvas (it goes for burning members).
