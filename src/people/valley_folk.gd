@@ -563,8 +563,8 @@ func spot(at: Variant) -> Dictionary:
 func spot_of(p: Dictionary) -> Dictionary:
 	return roster.spot_of(p)
 
-func post_of(p: Dictionary) -> Array:
-	return roster.post_of(p)
+func post_of(p: Dictionary, block := {}) -> Array:
+	return roster.post_of(p, block)
 
 func _person(id: StringName) -> Dictionary:
 	return roster._person(id)

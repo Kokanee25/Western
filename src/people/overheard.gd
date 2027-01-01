@@ -196,7 +196,7 @@ func free_man(pid: StringName, now: float, table := false) -> HumanBody:
 		return null  # he's just said something to you
 	# Stood (or sat) at his spot, not walking to it: a man turned to face another mid-stride walks
 	# where he isn't looking (a round's legs keep him `in` while he goes between them).
-	var post: Array = folk.post_of(pd)
+	var post: Array = folk.post_of(pd, _block(pid, pd))
 	if not post.is_empty() and post[0] is Vector3 \
 			and Vector2(man.global_position.x - post[0].x, man.global_position.z - post[0].z).length() > 2.0:
 		return null
@@ -218,6 +218,7 @@ func busy(pid: StringName) -> bool:
 func fitting(now: float, table := false) -> Array:
 	_look_blocks.clear()
 	_look_tags.clear()
+	_quarrels = _quarrels_now()
 	_looking = true
 	var found := _fitting(now, table)
 	_looking = false
@@ -281,11 +282,7 @@ func _fitting(now: float, table: bool) -> Array:
 			continue
 		found.append([0 if last < 0 else 1, last, -(TownBarks.specificity(c) + (ex.cast as Array).size()),
 				TownScript.seed_of(id, "%d:%d" % [day, folk.run_seed]) % 9973, id, men])
-	found.sort_custom(func(x: Array, y: Array) -> bool:
-		for i in 5:
-			if x[i] != y[i]:
-				return x[i] < y[i]
-		return false)
+	found.sort()  # (rows in order of their parts, left to right; the ids tell any two apart)
 	return found
 
 
@@ -295,16 +292,25 @@ const ODDS_HAPPEN := [&"pester", &"pester_stopped", &"fist_fight", &"fight_stopp
 
 
 func _at_odds(cast: Array) -> bool:
+	return (_quarrels if _looking else _quarrels_now()).any(func(q: Array) -> bool: return cast.has(q[0]) and cast.has(q[1]))
+
+
+## Who's been at whom today or yesterday ([who, whom] each), read from the news once a look.
+var _quarrels: Array = []
+
+
+func _quarrels_now() -> Array:
+	var out := []
 	if folk.news == null:
-		return false
+		return out
 	var today := folk.town_day()
 	for i in range(folk.news.records.size() - 1, -1, -1):
 		var r: Dictionary = folk.news.records[i]
 		if int(r.get("day", today)) < today - 1:
-			return false
-		if r.get("happen", &"") in ODDS_HAPPEN and cast.has(String(r.who)) and cast.has(String(r.whom)):
-			return true
-	return false
+			break
+		if r.get("happen", &"") in ODDS_HAPPEN:
+			out.append([String(r.who), String(r.whom)])
+	return out
 
 
 ## A table exchange is the card table's own (started between hands) if its cast sit at the cards.

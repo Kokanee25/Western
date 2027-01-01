@@ -375,11 +375,12 @@ func spot(at: Variant) -> Dictionary:
 	return (vf.data.get("spots", {}) as Dictionary).get(String(at), {})
 
 
-## His spot now: his block's, else the first spot in his day (where he'd be when he's out).
-func spot_of(p: Dictionary) -> Dictionary:
+## His spot now: his block's, else the first spot in his day (where he'd be when he's out). `block`: his block now,
+## from a caller that has it already (#1326).
+func spot_of(p: Dictionary, block := {}) -> Dictionary:
 	if p.has("post"):
 		return p.post
-	var b := vf.daybook.block_now(p, vf.daybook.hour())
+	var b: Dictionary = block if not block.is_empty() else vf.daybook.block_now(p, vf.daybook.hour())
 	if b.has("at"):
 		return spot(b.at)
 	for x: Dictionary in FolkDayBook.blocks_of(p, vf.daybook.day_kind(vf.daybook.town_day())):
@@ -389,8 +390,8 @@ func spot_of(p: Dictionary) -> Dictionary:
 
 
 ## Where he stands or sits now (his spot's point), and the point he faces there.
-func post_of(p: Dictionary) -> Array:
-	return spot_point(spot_of(p))
+func post_of(p: Dictionary, block := {}) -> Array:
+	return spot_point(spot_of(p, block))
 
 
 # --- The people ------------------------------------------------------------------------------

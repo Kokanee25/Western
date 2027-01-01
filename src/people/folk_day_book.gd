@@ -1307,7 +1307,7 @@ func bark_ctx(id: StringName, man: HumanBody) -> Dictionary:
 	for k: String in ["in", "at"]:
 		if b.has(k):
 			at.append(String(b[k]))
-	var sp := vf.roster.spot_of(p) if p.has("day") else {}
+	var sp := vf.roster.spot_of(p, b) if p.has("day") else {}
 	# A spot in a building's own room (`hall`: #1213's `bar_back_day` and `bar_day_*`, #1230's night bar) is that building's
 	# (#1240: behind saloon B's bar by day the barkeep lost his bar lines, and noon's street went thin).
 	var hall := String(sp.get("hall", ""))
