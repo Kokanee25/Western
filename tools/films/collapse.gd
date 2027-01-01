@@ -130,6 +130,7 @@ func _run() -> void:
 		s.light()
 		print("RESULT %d sticks at %s" % [int(opts.sticks), p])
 	var total := 0
+	var took := {}  # the row's timers while the queue worked
 	var worst := [0, 0]
 	var idle := 0
 	var busy := 0
@@ -156,8 +157,9 @@ func _run() -> void:
 		for k: StringName in row:
 			var v: int = sum_of.call(k)
 			tick += v - int(at[k])
+			took[k] = int(took.get(k, 0)) + v - int(at[k]) if idle == 0 else int(took.get(k, 0))
 			at[k] = v
-		total += tick
+		total += tick if idle == 0 else 0
 		in_s += tick
 		if tick > worst[0]:
 			worst = [tick, t]
@@ -189,5 +191,8 @@ func _run() -> void:
 			return "%s %d at (%.0f, %.0f, %.0f)" % [k, where[k][0], where[k][1].x / where[k][0], where[k][1].y / where[k][0], where[k][1].z / where[k][0]])))
 	print("RESULT structures (the budget's row) %.2f ms a tick over the %.1f s it took, the worst %.1f on tick %d; each second's mean: %s" % [
 			total / 1000.0 / maxf(settled, 1.0), settled / 60.0, worst[0] / 1000.0, worst[1], ", ".join(by_s)])
+	var names := took.keys()
+	names.sort_custom(func(x: StringName, y: StringName) -> bool: return took[x] > took[y])
+	print("RESULT   of it: %s" % ", ".join(names.map(func(k: StringName) -> String: return "%s %.2f" % [k, took[k] / 1000.0 / maxf(settled, 1.0)])))
 	print("RESULT bodies: %d before, %d at the most, %.1f%% of max_bodies %d" % [before, most_bodies, 100.0 * most_bodies / limit, limit])
 	quit()

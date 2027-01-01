@@ -3746,6 +3746,16 @@ func _physics_step(delta: float) -> void:
 	for rb in rubble:
 		if is_instance_valid(rb) and not rb.sleeping:
 			var v := rb.linear_velocity
+			if gated and v.length_squared() <= off2 and rb.max_contacts_reported == 0:
+				# Awake and barely moving, its contacts not reported: no landing of its to read its speed for
+				# (`_on_rubble_hit`), only whether it's still over the ground, a share of them a tick (#2326: a
+				# long fall keeps hundreds awake, lying there).
+				if (tick + rb.get_instance_id()) % RESCUE_TICKS == 0:
+					if rb.global_position.y < lost_below:
+						lost.append(rb)
+					elif ground:
+						ground.rescue(rb)
+				continue
 			if v.length_squared() > RUNAWAY_SPEED * RUNAWAY_SPEED:
 				v = _runaway(rb, v, lost)
 			rb.set_meta(&"v", v)
