@@ -303,6 +303,7 @@ var _events: Array = []
 var _pieces: Array = []
 var _hits: Array = []
 var _seen := {}
+var _in_clumps := {}  # members that fell as part of a clump
 var _scan_queued := false
 
 
@@ -331,6 +332,12 @@ func _scan() -> void:
 		if _seen.has(rb) or not is_instance_valid(rb):
 			continue
 		_seen[rb] = true
+		var of: Array = rb.get_meta(&"members", [])
+		if of.size() == 1 and _in_clumps.has(of[0]):
+			continue  # (a clump that broke up where it landed: the physics', not the loads')
+		if of.size() > 1:
+			for id: StringName in of:
+				_in_clumps[id] = true
 		_pieces.append([_tick, rb.get_meta(&"members", []), rb.mass, rb.global_transform, rb.linear_velocity, rb.angular_velocity])
 
 
@@ -355,6 +362,10 @@ func _build(native: bool) -> void:
 	sv.add_child(_late)
 	await physics_frames(10)
 	_b = _lab.building
+	# What the loads bring down, not what its rubble breaks where it lands: that follows the physics engine's
+	# history (#1357), and a collapse runs on to its end now (#2326), rubble landing all through it.
+	_b.tuning = _b.tuning.duplicate()
+	_b.tuning.impact_toughness = INF
 	var q := SettleQueue.find(get_tree())
 	for i in 900:
 		if q == null or q.idle():
@@ -369,6 +380,7 @@ func _build(native: bool) -> void:
 	_pieces = []
 	_hits = []
 	_seen = {}
+	_in_clumps = {}
 	for rb in _b.rubble:
 		_seen[rb] = true
 

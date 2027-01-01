@@ -157,11 +157,23 @@
   masonry's analysis, the trestle's and kit props' rules, the settle queue, `_snap` and `_drop` are GDScript's
   still. `StructuralAnalysis.native` (off with `-- --analysis=script`, or with no plugin) switches back to the
   script's sums; `tools/loads_time.gd` times the two from the top.
+  **A collapse runs on to its end** (#2326, Sean's B on #2323; it stopped after 64 rounds, a floor left hanging):
+  round after round until nothing is over its limit and nothing hangs (`Structure.apply_round`: the worst
+  overloaded member snaps, and what has nothing under it falls in the same round; it's out of the sums
+  already, so when it falls changes nothing that snaps). In the queue what hangs is taken loose first, each
+  member drawn on its own from now (`loosen`, `LOOSEN_A_TICK` 12 a tick, a big clump within `LOOSEN_WITHIN`
+  40 ticks), then goes as one clump (`_drop_clump`); a round and the next one's analysis are on ticks of their
+  own, so a fall is about two and a half ticks a round and ~1.1-1.4 ms a tick here (saloon B's corner: 768 members
+  over 350 ticks; its far corner 2,060 over 760). Past `TURN_ROUNDS` 64 rounds a building gives way to another
+  that's been asked to settle, and takes its turn after. `tools/loads_time.gd -- --fall [--far]` times one and
+  says what it left; `tests/test_collapse_runs_on.gd`. Trap: two falls in one game can differ by a board or two,
+  by where the rubble lands (#1357); a test that holds one to another turns strikes off (`impact_toughness` INF).
+  Trap: whatever changes what a member rests on marks it dirty (`_relink`: a cut's stub): its record's kept otherwise.
   The settle queue (`SettleQueue`, src/structures/settle_queue.gd, group `settle_queue`; a FireSystem's child,
   run from its tick, or the valley's own, on its physics frame, #1128; `Structure.settle` hands an over-budget
   settle to `SettleQueue.find`, none = whole on its frame): `start_analysis` (main), the records copied a slice a frame (`prepare`,
   `CHECK_MEMBERS` 120 for a routine look, `SETTLE_MEMBERS` 150 a slice while it's coming down,
-  `SETTLE_FRAME_MS` 8), the rest on a worker (`run_async`, the pool, high priority), applied
+  `SETTLE_FRAME_MS` 2), the rest on a worker (`run_async`, the pool, high priority), applied
   (`apply_round`) on a tick fixed by its size (1 + members / `WORKER_MEMBERS_A_TICK` 200), never
   when it's done, so a run is the same with and without it (`-- --analysis-worker=off`: the same work on the
   main thread on the same ticks). Anything that touches an analysis or its records

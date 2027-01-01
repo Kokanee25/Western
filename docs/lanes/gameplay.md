@@ -29,7 +29,7 @@ session; no history (`docs/status/`). Under 10 KB.
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`.
   The screen against what's so (#2010-#2113: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door,nj_fixes}.gd`).
   Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`); Joe walked out (`joe_out_step`), the ride waits `joe_wait_s`.
-  The jail lock on E (`jail.lock_needs_e`; tests set it false).
+  The jail lock on E (`jail.lock_needs_e`).
   **The stand-off** (#1887, `standoff` data): with the badge Joe walks you in and calls Kett out; held (T's "Easy.", E by
   him, between them) the crew break it; let go, one shot at Kett (`CompanionBrain.fury`); no badge, "Creep in". PROPOSED.
   Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: #2075,
@@ -80,16 +80,17 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
-  by `MeshRecipe`, kit meshes shared, the analysis packed, a light reads rows; town 4,065 MB. Trap: `resolve`.
-  **The load sums are native** (#2324; `LoadCore`, after Sean's Rust core): the script's to the bit, 4-5x quicker;
-  `-- --analysis=script` is the old; masonry's still script. Next: #2326.
+  by `MeshRecipe`; town 4,065 MB. Trap: `resolve`.
+- **Loads, collapses** (LAYOUT "src/structures"): the sums are native (#2324), the script's beside them and masonry's
+  till #2330 (after a green nightly). A collapse runs to its end (#2326; `tools/films/collapse.gd`). Trap: what
+  changes a member's supports marks it dirty. Open: a blast's first second.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
   (`FolkRoster._take_live`); a scene's E isn't the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"). Open: Harlan's bed (#1126).
-  Trap: the valley's `apply` under 1.5 s (`test_save_game`; #2081: 0.84 s, mostly a blast's tiles and carved skins).
+  Trap: the valley's `apply` under 1.5 s (`test_save_game`).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230).

@@ -70,3 +70,7 @@ preacher to begin). On the GPU: `@godot ... -s res://tools/films/funeral.gd -- -
 --region-men=<the mourners> --place --stills --size=640x360` (a minute to load, nine for five shots' first and
 last frames; no undertaker's shop in the region, so the box is the scene's plain one and nothing is carried).
 A shot's `from`/`at` are [east, up, south] of the grave. The next moment's film: copy it.
+
+**A building coming down in the valley** (#2326; `tools/films/collapse.gd`, its head says how): a charge, or a corner let go,
+then what the game makes of it to its end: structures' ms a tick, the bodies at the most, what's left over its limit or
+hanging; drawn, a still at each second asked for (`--region=saloon,24`: software draws it here in ~8 minutes, 8 GB swap).
