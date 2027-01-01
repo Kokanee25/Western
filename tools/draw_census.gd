@@ -446,8 +446,10 @@ func _spike() -> Node3D:
 	await _frames(30)
 	b.call(&"settle")
 	if valley.get(&"wall_occluders"):
-		for st: Structure in [b] + b.find_children("*", "Structure", true, false):
-			valley.wall_occluders.add(st)
+		# (untyped: a `-s` script is compiled before the autoloads Structure names are there)
+		for st: Node in b.find_children("*", "", true, false) + [b]:
+			if st.get_script() and st.has_signal(&"member_hurt"):
+				valley.wall_occluders.add(st)
 	await _frames(10)
 	return b
 
