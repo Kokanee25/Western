@@ -1,11 +1,11 @@
 class_name LoadRecord
 extends RefCounted
-## What StructuralAnalysis.advance reads of a member, copied off it on the main thread
-## (more-cores step 8): the analysis works on these, not the member, so it can run on a worker
-## that touches no Node. Each number is worked out by the member's own methods, the same
-## expressions the analysis used to call as it went, so it comes out the same to the bit. A
-## structure keeps one per member and copies again only what's changed since (Structure.mark_dirty,
-## the dirty contract), and all of them for an analysis from the top.
+## What a member's loads are worked out from, copied off it on the main thread (more-cores step 8) and
+## handed to the analysis's core (StructuralAnalysis._hand), which reads no Node. Each number is worked
+## out by the member's own methods. Most members hand over only `take_state`'s part; the whole record is
+## for one with links of its own (a cut's ends, a hinged lid) and a masonry structure's stones, and a
+## structure keeps those, copying again only what's changed since (Structure.mark_dirty, the dirty
+## contract), and all of them for an analysis from the top.
 
 var member_id: StringName
 ## Its row in the structure's support graph as it was taken (StructureMember._links), -1 with links of
@@ -33,8 +33,7 @@ var b_capacity := 0.0
 ## Where it's weakest along it: `weak_given` (a hole or carved notch), else wherever's asked.
 var weak_given := false
 var weak_t := 0.0
-## A lying member's geometry (StructuralAnalysis._geometry, its own copy: the analysis adds its
-## support groups to it as it goes).
+## A lying member's geometry (StructuralAnalysis.geometry_of).
 var geo := {}
 ## Masonry (MasonryStructure.masonry_record; the spec's S1 and S2): its axis along the wall, its
 ## half-length, its bed on each support (id -> Vector2(t0, t1) along it), the share of its bed it
@@ -58,12 +57,12 @@ func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> voi
 	if masonry:
 		geo = {}
 		return
-	geo = StructuralAnalysis.geometry_of(m, structure).duplicate() if not upright else {}
+	geo = StructuralAnalysis.geometry_of(m, structure) if not upright else {}
 
 
 ## What changes a member, and nothing of what it rests on: its weight (char and carved wood taken
 ## off), what stands on it, whether it's on the ground, how it's checked and what it holds, and its
-## weak point. All of `take` but the supports and the geometry: the native analysis (LoadCore, #2324)
+## weak point. All of `take` but the supports and the geometry: the analysis's core (LoadCore, #2324)
 ## reads those from the support graph itself and is handed these (StructuralAnalysis._hand), with
 ## `own_copy` off (the loads standing on it read where they are, not copied).
 func take_state(m: StructureMember, tuning: TimberTuning, own_copy := true) -> void:
@@ -98,7 +97,7 @@ func take_row(rows: MemberRows, r: int, tuning: TimberTuning, structure: Structu
 	supported_by = rows.rests_on(r, g).duplicate()
 	support_at = rows.bearing_points(r, g)
 	masonry = false
-	geo = StructuralAnalysis.geometry_of_row(rows, r, structure).duplicate() if not upright else {}
+	geo = StructuralAnalysis.geometry_of_row(rows, r, structure) if not upright else {}
 
 
 ## `take_state` for a member at rest as a row: the same numbers by the same sums.
@@ -140,14 +139,3 @@ func _strengths(kind: StringName, wood: StringName, dims: Vector2, keep: float, 
 	if bending:
 		var w := tuning.wood(wood)
 		b_capacity = float(w.bending) * dims.x * dims.y * dims.y / 6.0 * keep
-
-
-## Where it bears on its support `s` (structure space).
-func bears_at(s: StringName) -> Vector3:
-	var k := supported_by.find(s)
-	return support_at[k] if k >= 0 else origin
-
-
-## Where along it it's weakest: its notch, else `default` (StructureMember.weakest_t).
-func weakest(default := 0.0) -> float:
-	return weak_t if weak_given else default

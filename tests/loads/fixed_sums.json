@@ -1,0 +1,81 @@
+{
+	"a corner released": {
+		"bearings lost": "6876 0d20bd5e4d72b32b",
+		"broken": "767 b4d54bec8bd29e59",
+		"built": "7098 members 040cb1ab2d9b9e3d, timber a74a387df8583011",
+		"failures": "767",
+		"in their order": "f2fe8c108a2fa110",
+		"on their ticks": "1995cc58c67d82cc",
+		"pieces as launched": "336 98599005eefb9b83",
+		"the loads after": "load 4701723.785368398 #c096d381 | utilisation 85.178162354 #01e95e80 | critical_t -350.754965544 #773d5329 | mode 0.000000000 #67b6d512 | ground 2031427.376968664 | falling 0 #f4627479 | over 4ccd01b9611b42d7",
+		"the random stream": "3910745286743863749",
+		"what balls met": "0 c9d2ce39455f99b0"
+	},
+	"a forced break": {
+		"bearings lost": "203 c3179ee756e0eaed",
+		"broken": "39 d7d7e8e071608d2e",
+		"built": "7098 members 040cb1ab2d9b9e3d, timber a74a387df8583011",
+		"failures": "39",
+		"in their order": "34644b40fe6c9f0c",
+		"on their ticks": "599c1be7dc88a1d0",
+		"pieces as launched": "14 56a98e5584ac0a9c",
+		"the loads after": "load 5435587.679038403 #b4e7cfb4 | utilisation 34.433142127 #8db5fd1e | critical_t -621.018408298 #79d44115 | mode 0.000000000 #b9c82cc8 | ground 2351868.012983525 | falling 0 #f4627479 | over 4ccd01b9611b42d7",
+		"the random stream": "-2091292926313142755",
+		"what balls met": "0 c9d2ce39455f99b0"
+	},
+	"four balls": {
+		"bearings lost": "0 cc26bf0c7b9429c7",
+		"broken": "0 c9d2ce39455f99b0",
+		"built": "7098 members 040cb1ab2d9b9e3d, timber a74a387df8583011",
+		"failures": "0",
+		"in their order": "c9d2ce39455f99b0",
+		"on their ticks": "c9d2ce39455f99b0",
+		"pieces as launched": "0 c9d2ce39455f99b0",
+		"the loads after": "load 5443072.383825623 #79059c02 | utilisation 27.299746029 #194c076e | critical_t -663.217011601 #0bdeb97a | mode 0.000000000 #a4c84fc8 | ground 2354169.159137501 | falling 0 #f4627479 | over 4ccd01b9611b42d7",
+		"the random stream": "-4411197208482903155",
+		"what balls met": "10 1675a607dd740ef8"
+	},
+	"saved and loaded mid-collapse": {
+		"bearings lost": "6876 0d20bd5e4d72b32b",
+		"before the save": "355 failures, 0 missed by the load",
+		"broken": "767 b4d54bec8bd29e59",
+		"built": "7098 members 040cb1ab2d9b9e3d, timber a74a387df8583011",
+		"failures": "767",
+		"in their order": "d28e761d6a21d413",
+		"on their ticks": "6cd4b4ca9a283f44",
+		"pieces as launched": "336 c4540cab35aa6845",
+		"the loads after": "load 4701723.785368398 #dfe3f25d | utilisation 85.178162354 #e2787ceb | critical_t -350.754965544 #773d5329 | mode 0.000000000 #67b6d512 | ground 2031427.376968659 | falling 0 #f4627479 | over 4ccd01b9611b42d7",
+		"the random stream": "-4927255622445617379",
+		"what balls met": "0 c9d2ce39455f99b0"
+	},
+	"the store": {
+		"1 from the top": "load 170878.721844099 #4038ede2 | utilisation 4.047875025 #3eadf61f | critical_t 111.700327829 #c604a238 | mode 0.000000000 #1ea1f167 | ground 53450.721613136 | falling 0 #f4627479 | handed 2826 #70efe2d6 | over 4ccd01b9611b42d7",
+		"2 a board broken": "load 170800.921974557 #94c77cd5 | utilisation 4.047072381 #05bec01b | critical_t 111.700327829 #c604a238 | mode 0.000000000 #1ea1f167 | ground 53438.885231164 | falling 0 #f4627479 | handed 2820 #11d12275 | over 4ccd01b9611b42d7",
+		"3 another board": "load 170267.614123262 #f7b5aa95 | utilisation 4.034817524 #131c6c3f | critical_t 111.700327829 #c604a238 | mode 0.000000000 #1ea1f167 | ground 53309.761108976 | falling 0 #f4627479 | handed 2814 #1e38a780 | over 4ccd01b9611b42d7",
+		"4 a man on a joist": "load 171867.614123262 #2f56c407 | utilisation 4.194830666 #f83344fe | critical_t 111.700327829 #c604a238 | mode 0.000000000 #1ea1f167 | ground 54109.761108976 | falling 0 #f4627479 | handed 2814 #9e60e84f | over 4ccd01b9611b42d7",
+		"5 a joist cut": "load 169416.060413898 #c8da4287 | utilisation 4.072481490 #e0d96588 | critical_t 113.975327894 #5bb69810 | mode 0.000000000 #e8507f68 | ground 52908.335906160 | falling 0 #f4627479 | handed 2758 #444ab1a2 | over 4ccd01b9611b42d7",
+		"6 a stud broken": "load 169312.409252902 #5a217c4e | utilisation 4.089894787 #9e3f0f8a | critical_t 111.275327966 #d3678d38 | mode 0.000000000 #c1ae0295 | ground 52837.213401702 | falling 0 #f4627479 | handed 2754 #78bbbfb0 | over 4ccd01b9611b42d7",
+		"7 a post broken": "load 158402.137591748 #4d8921b9 | utilisation 3.765305897 #b05e22c0 | critical_t 77.928305671 #479126b2 | mode 0.000000000 #728b4fe2 | ground 49536.744159234 | falling 0 #f4627479 | handed 2632 #cd8c66ba | over 4ccd01b9611b42d7",
+		"8 a rafter broken": "load 157110.174394812 #8ebc4a88 | utilisation 3.855637701 #25fcb280 | critical_t -30.746696427 #689481d7 | mode 0.000000000 #03a4f025 | ground 49261.758971008 | falling 0 #f4627479 | handed 2589 #df4a5a7c | over 4ccd01b9611b42d7",
+		"9 from the top again": "load 157110.174394812 #6640a2cc | utilisation 3.855637701 #b317175b | critical_t -30.746696427 #689481d7 | mode 0.000000000 #03a4f025 | ground 49261.758971008 | falling 0 #f4627479 | handed 2540 #2b65fbee | over 4ccd01b9611b42d7",
+		"built": "478 members 0d7ed67d472d9ca7, timber 357a74daa034e520"
+	},
+	"three stone walls": {
+		"built": "",
+		"wall_panel seed 1, a man on wall_panel_1/panel/c13/w0/04": "0 of 294 broken, 0 held by their bond: load 1234527.707508179 #156391dd | utilisation 3.104304165 #a7832da6 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #09a947f9 | ground 174034.154561892 | falling 0 #f4627479 | handed 556 #1677b1e4",
+		"wall_panel seed 1, a stick at its foot": "43 of 294 broken, 9 held by their bond: load 1120569.053199582 #5a13f63a | utilisation 17.182360196 #4e08d3f5 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #d1f3580a | ground 150856.898162152 | falling 0 #f4627479 | handed 465 #8fca2cc3",
+		"wall_panel seed 1, from the top": "0 of 294 broken, 0 held by their bond: load 1218567.707508179 #f46da936 | utilisation 2.464793328 #1f95e45e | critical_t 0.000000000 #208ccbee | mode 0.000000000 #09a947f9 | ground 172894.154561892 | falling 0 #f4627479 | handed 556 #6bd17d6c",
+		"wall_panel seed 1, from the top again": "43 of 294 broken, 9 held by their bond: load 1120569.053199582 #541f306c | utilisation 17.182360196 #ffcdaed2 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #d1f3580a | ground 150856.898162152 | falling 0 #f4627479 | handed 446 #2b3c36fd",
+		"wall_panel seed 1, wall_panel_1/panel/c02/w1/02 out": "1 of 294 broken, 0 held by their bond: load 1233582.506189256 #40edcfe7 | utilisation 3.385956920 #e0ec676d | critical_t 0.000000000 #208ccbee | mode 0.000000000 #5ba7196f | ground 173719.087455585 | falling 0 #f4627479 | handed 555 #12232477",
+		"wall_panel seed 2, a man on wall_panel_2/panel/c14/w0/04": "0 of 312 broken, 0 held by their bond: load 1313477.265043475 #8a64d44f | utilisation 2.772698896 #150e1b0b | critical_t 0.000000000 #208ccbee | mode 0.000000000 #60e533b1 | ground 174039.237293977 | falling 0 #f4627479 | handed 585 #f7786691",
+		"wall_panel seed 2, a stick at its foot": "55 of 312 broken, 6 held by their bond: load 1164441.034557682 #c3a085af | utilisation 18.339793389 #812d592c | critical_t 0.000000000 #208ccbee | mode 0.000000000 #3de9b57b | ground 146483.269800381 | falling 0 #f4627479 | handed 473 #7f80611b",
+		"wall_panel seed 2, from the top": "0 of 312 broken, 0 held by their bond: load 1296377.265043475 #0d332bd4 | utilisation 2.193171462 #7b9c0e63 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #60e533b1 | ground 172899.237293977 | falling 0 #f4627479 | handed 585 #cdb866bc",
+		"wall_panel seed 2, from the top again": "55 of 312 broken, 6 held by their bond: load 1164441.034557682 #ff7a12ba | utilisation 18.339793389 #548411c5 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #3de9b57b | ground 146483.269800381 | falling 0 #f4627479 | handed 449 #306d7e22",
+		"wall_panel seed 2, wall_panel_2/panel/c02/w0/02 out": "1 of 312 broken, 0 held by their bond: load 1312026.237953293 #0969e86d | utilisation 5.246745907 #2f2cb715 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #5ea4cf3d | ground 173555.561597250 | falling 0 #f4627479 | handed 583 #5dc7f06f",
+		"wall_panel seed 3, a man on wall_panel_3/panel/c14/w0/05": "0 of 314 broken, 0 held by their bond: load 1304413.078378934 #18ec1264 | utilisation 3.428273020 #47639510 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #d4b43a51 | ground 174036.976185206 | falling 0 #f4627479 | handed 592 #2f3162a9",
+		"wall_panel seed 3, a stick at its foot": "87 of 314 broken, 12 held by their bond: load 1023933.106951843 #694b3213 | utilisation 20.512027640 #d05af52c | critical_t 0.000000000 #208ccbee | mode 0.000000000 #86dc73c5 | ground 130868.557397159 | falling 0 #f4627479 | handed 414 #9c0d56eb",
+		"wall_panel seed 3, from the top": "0 of 314 broken, 0 held by their bond: load 1287313.078378934 #0019081f | utilisation 2.598184292 #0b4e0e5f | critical_t 0.000000000 #208ccbee | mode 0.000000000 #d4b43a51 | ground 172896.976185206 | falling 0 #f4627479 | handed 592 #17a5f973",
+		"wall_panel seed 3, from the top again": "87 of 314 broken, 12 held by their bond: load 1023933.106951843 #a955d78b | utilisation 20.512027640 #2159f5f9 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #86dc73c5 | ground 130868.557397159 | falling 0 #f4627479 | handed 386 #5db1f862",
+		"wall_panel seed 3, wall_panel_3/panel/c02/w0/02 out": "2 of 314 broken, 3 held by their bond: load 1300591.081134218 #81db3c92 | utilisation 5.697764801 #6b9ecd35 | critical_t 0.000000000 #208ccbee | mode 0.000000000 #d1856685 | ground 172939.687931269 | falling 0 #f4627479 | handed 588 #65c5c764"
+	}
+}

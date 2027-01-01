@@ -2757,23 +2757,23 @@ func record_of(id: StringName) -> LoadRecord:
 	return r
 
 
-## The members whose record the native analysis holds (LoadCore; StructuralAnalysis._hand reads a
+## The members whose record the analysis's core holds (LoadCore; StructuralAnalysis._hand reads a
 ## member straight off its node or its row and hands it over), id -> the record round it was handed
 ## in. Kept and let go by `_records`' own rules: handed again when it's been marked dirty since, or
 ## for an analysis from the top.
 var _records_core := {}
 
 
-## Whether the native analysis's record of `id` still stands (`_records`' rule).
+## Whether the core's record of `id` still stands (`_records`' rule).
 func record_held(id: StringName) -> bool:
 	return _records_core.get(id, -1) == _record_round and not _record_stale.has(id)
 
 
-## Member `id` has just been handed to the native analysis as it stands.
+## Member `id` has just been handed to the core as it stands.
 func record_read(id: StringName) -> void:
 	_records_core[id] = _record_round
 	_record_stale.erase(id)
-	_records.erase(id)  # (a script record of it from before isn't it any more)
+	_records.erase(id)  # (a whole record of it from before isn't it any more)
 
 
 ## Whether a resting row says all its record needs (a masonry structure's reads its wall by the member).
