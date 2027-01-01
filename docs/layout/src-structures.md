@@ -168,6 +168,7 @@
   that's been asked to settle, and takes its turn after. `tools/loads_time.gd -- --fall [--far]` times one and
   says what it left; `tests/test_collapse_runs_on.gd`. Trap: two falls in one game can differ by a board or two,
   by where the rubble lands (#1357); a test that holds one to another turns strikes off (`impact_toughness` INF).
+  Trap: whatever changes what a member rests on marks it dirty (`_relink`: a cut's stub): its record's kept otherwise.
   The settle queue (`SettleQueue`, src/structures/settle_queue.gd, group `settle_queue`; a FireSystem's child,
   run from its tick, or the valley's own, on its physics frame, #1128; `Structure.settle` hands an over-budget
   settle to `SettleQueue.find`, none = whole on its frame): `start_analysis` (main), the records copied a slice a frame (`prepare`,
