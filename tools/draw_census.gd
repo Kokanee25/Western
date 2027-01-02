@@ -133,7 +133,9 @@ func _run() -> void:
 		for i in warm:
 			if absf(clock.time_of_day - float(p[0])) > 0.01:
 				clock.set_time(p[0])  # (a mission that starts sets its own hour: run it with --no-missions too)
-			_look_from(eye, to)
+			# (stood still for the second half: a man on the move has the lamps by him draw their shadows again)
+			if i < warm / 2:
+				_look_from(eye, to)
 			await process_frame
 		print("  %s ready at %.0f s" % [name, Time.get_ticks_msec() / 1000.0])
 		report.places[name] = await _measure(name, b if b else _nearest(eye))
