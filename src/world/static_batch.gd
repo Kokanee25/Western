@@ -79,7 +79,7 @@ func build(root: Node3D) -> int:
 		mmi.name = "Batch%d" % batches.size()
 		mmi.multimesh = mm
 		mmi.material_override = g[1]
-		mmi.cast_shadow = g[2]
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if is_slight(g[0]) else g[2]
 		mmi.layers = g[3]
 		add_child(mmi)
 		batches[mmi] = list
@@ -157,6 +157,14 @@ func _takes(mi: MeshInstance3D, root: Node3D) -> bool:
 			return false
 		n = n.get_parent()
 	return n == root
+
+
+## Too small to show a shadow (#2220, art's): a cork, a burner, a label on its bottle, the foam on a beer. Each kind was
+## a draw in every lamp's and window's shadow, and their shadows fall within their own bottle's or are under a texel.
+static func is_slight(mesh: Mesh) -> bool:
+	var s := mesh.get_aabb().size
+	var longest := s[s.max_axis_index()]
+	return longest <= 0.07 or (longest <= 0.15 and s[s.min_axis_index()] <= 0.03)
 
 
 ## The same mesh built twice (each chair builds its own legs) counts as one kind.

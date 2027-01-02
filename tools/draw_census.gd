@@ -19,6 +19,7 @@ const PLACES := {
 	"spike": [21.5, "railroad_saloon", Vector3(5.3, 1.7, 7.9), Vector3(3.6, 1.2, 4.5), 0],
 	"spike_full": [21.5, "railroad_saloon", Vector3(5.3, 1.7, 7.9), Vector3(3.6, 1.2, 4.5), -1],
 	"bar_night": [21.5, "saloon", Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 0],
+	"bar_day": [14.0, "saloon", Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 0],
 	"occ_day": [14.0, "", Vector3(0.0, 1.7, 3.0), Vector3(12.0, 3.4, -10.0), 0],
 	"street_night": [21.5, "", Vector3(0.0, 1.7, 3.0), Vector3(60.0, 2.5, -3.0), 0],
 	"porch_night": [21.5, "", Vector3(14.0, 1.9, -8.6), Vector3(60.0, 1.9, 0.0), 0],
@@ -130,6 +131,8 @@ func _run() -> void:
 			_plain(main)
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		for i in warm:
+			if absf(clock.time_of_day - float(p[0])) > 0.01:
+				clock.set_time(p[0])  # (a mission that starts sets its own hour: run it with --no-missions too)
 			_look_from(eye, to)
 			await process_frame
 		print("  %s ready at %.0f s" % [name, Time.get_ticks_msec() / 1000.0])

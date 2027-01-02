@@ -442,6 +442,8 @@ func _tree(e: Dictionary, lot_id: String) -> void:
 		mi.scale = Vector3.ONE * k
 		mi.visibility_range_begin = part[1]
 		mi.visibility_range_end = part[2]
+		if part[0] == near.crown or part[0] == far.crown:
+			mi.layers = Layers.VIS_LEAVES
 		body.add_child(mi)
 	made.append({"what": StringName(e.tree), "at": xf.origin, "node": body})
 

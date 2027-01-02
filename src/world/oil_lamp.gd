@@ -57,6 +57,9 @@ const ROOM_MARGIN := 2.5
 ## What casts a far lamp's shadow.
 const FAR_CASTERS := Layers.VIS_WALLS
 const ALL_CASTERS := Layers.ALL_BUT_WALLS
+## The same for a lamp in a room: not the trees outside, which sway (#2220, art's: a caster that moves has the
+## whole shadow drawn again each frame).
+const ROOM_CASTERS := Layers.ROOM_CASTERS
 @export var attenuation := 1.2:
 	set(value):
 		attenuation = value
@@ -182,8 +185,10 @@ func _shadow_for_distance() -> void:
 	var slack := SHADOW_SLACK if near_now else 0.0
 	var d := at.distance_to(_light.global_position)
 	var near := d < shadow_reach + slack and (_sees_in(at, slack) or (d < NEIGHBOUR_REACH + slack and _indoors(at)))
+	var casters := (ROOM_CASTERS if _room() is FalseFrontBuilding else ALL_CASTERS) if near else FAR_CASTERS
+	if _light.shadow_caster_mask != casters:
+		_light.shadow_caster_mask = casters
 	if near != near_now:
-		_light.shadow_caster_mask = ALL_CASTERS if near else FAR_CASTERS
 		# A room's lamps light the people in it only while you're in it or at its door: everyone a
 		# light reaches is in its shadow work every frame they move, and from the street the men
 		# inside are a glimpse through the door, lit by the room's fill (2-3 ms of the street's

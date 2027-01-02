@@ -58,6 +58,11 @@ const VIS_EYES := 64
 ## Render: a street window's panes (#2305, art's StreetGlass), on this alone: a building's indoor probes leave it
 ## out of their reflections, so a pane mirrors the sky and not the room; cameras and lights see it as any other.
 const VIS_GLASS := 128
+## Render: a tree's crown (#2220, art's), on this alone: it sways every frame, and a light that casts its shadow draws
+## its whole shadow map again for it. The sun, the moon and the lamps out of doors do; a lamp in a room and RoomLight's
+## window lights, which shine in, leave it out (`ROOM_CASTERS`).
+const VIS_LEAVES := 256
+const ROOM_CASTERS := ALL_BUT_WALLS & ~VIS_LEAVES
 
 
 ## A mesh in your hands: on VIS_HELD alone, off the world's layer that world decals paint (#669).
