@@ -3,45 +3,31 @@ extends RefCounted
 
 const SpecBuilding := preload("res://src/structures/spec_building.gd")
 const Lab := preload("res://experiments/building_lab/lab.gd")
-const ANALYSIS := "res://src/structures/structural_analysis.gd"
 
 
-## One spec: built under `parent`, then its loads from the top `runs` times each way. Lines of text.
-static func run(parent: Node, spec: String, runs: int, script_too: bool) -> Array[String]:
+## One spec: built under `parent`, then its loads from the top `runs` times. Lines of text.
+static func run(parent: Node, spec: String, runs: int) -> Array[String]:
 	World.deterministic = true
-	var out: Array[String] = []
 	var b := SpecBuilding.new()
 	b.spec_path = "res://config/buildings/%s.json" % spec
 	b.structure_id = StringName(spec + "_time")
 	parent.add_child(b)
 	for i in 3:
 		await parent.get_tree().physics_frame
-	var sa: GDScript = load(ANALYSIS)
-	var has_switch := "native" in sa
-	var was: bool = sa.get("native") if has_switch else false
-	var ways: Array = [was]
-	if script_too and was:
-		ways.append(false)
-	for native: bool in ways:
-		if has_switch:
-			sa.set("native", native)
-		var best := [INF, INF, INF, INF]
-		for r in runs:
-			var t0 := Time.get_ticks_usec()
-			var a := b.start_analysis(true)
-			var t1 := Time.get_ticks_usec()
-			a.prepare(a.left())
-			var t2 := Time.get_ticks_usec()
-			a.advance(a.left())
-			var t3 := Time.get_ticks_usec()
-			var parts := [t1 - t0, t2 - t1, t3 - t2, t3 - t0]
-			if parts[3] < best[3]:
-				best = parts
-		out.append("%s: %d members, the loads from the top, %s, best of %d: %.1f ms (setting up %.1f, records %.1f, sums %.1f); ground %.2f N" % [
-				spec, b.member_count(), "native" if native else "script", runs, best[3] / 1000.0, best[0] / 1000.0, best[1] / 1000.0,
-				best[2] / 1000.0, b.last_analysis.ground_load])
-	if has_switch:
-		sa.set("native", was)
+	var best := [INF, INF, INF, INF]
+	for r in runs:
+		var t0 := Time.get_ticks_usec()
+		var a := b.start_analysis(true)
+		var t1 := Time.get_ticks_usec()
+		a.prepare(a.left())
+		var t2 := Time.get_ticks_usec()
+		a.advance(a.left())
+		var t3 := Time.get_ticks_usec()
+		var parts := [t1 - t0, t2 - t1, t3 - t2, t3 - t0]
+		if parts[3] < best[3]:
+			best = parts
+	var out: Array[String] = ["%s: %d members, the loads from the top, best of %d: %.1f ms (setting up %.1f, records %.1f, sums %.1f); ground %.2f N" % [
+			spec, b.member_count(), runs, best[3] / 1000.0, best[0] / 1000.0, best[1] / 1000.0, best[2] / 1000.0, b.last_analysis.ground_load]]
 	b.free()
 	for i in 2:
 		await parent.get_tree().physics_frame
@@ -58,37 +44,26 @@ const PARTS: Array[StringName] = [&"fire_analyse", &"bu_seeds", &"bu_closure", &
 ## queue, seeded: what the queue takes of the main thread (Prof's `settle_queue`: the setting-up, the records,
 ## waiting for the sums, each round put on the building) over the fall, a tick, and on its worst tick; the least
 ## of `runs` falls. Then what it left (over their limit, hanging), its pieces, and where the time went.
-static func fall(tree: SceneTree, spec: String, runs: int, script_too: bool, far := false) -> Array[String]:
+static func fall(tree: SceneTree, spec: String, runs: int, far := false, no_strikes := false) -> Array[String]:
 	var out: Array[String] = []
-	var sa: GDScript = load(ANALYSIS)
-	var has_switch := "native" in sa
-	var was: bool = sa.get("native") if has_switch else false
-	var ways: Array = [was]
-	if script_too and was:
-		ways.append(false)
-	for native: bool in ways:
-		var best := {}
-		var same := true
-		for r in runs:
-			if has_switch:
-				sa.set("native", native)
-			var got: Dictionary = await one_fall(tree, spec, far)
-			same = same and (best.is_empty() or got.events == best.events)
-			if best.is_empty() or got.total < best.total:
-				best = got
-		out.append("%s: %s of %d released, %s, the least of %d: the settle queue %.1f ms of the main thread over %d ticks (%.3f ms a tick; its worst tick %.1f ms); %d failures, the last on tick %d; left %d over, %d hanging; %d of %d members broken, %d pieces, the record %08x%s" % [
-				spec, "the far corner" if far else "a corner", best.released, "native" if native else "script", runs, best.total, best.ticks,
-				best.total / maxf(best.ticks, 1.0), best.worst, best.failures, best.last, best.over, best.hanging, best.failures, best.members,
-				best.pieces, hash(str(best.events)), "" if runs < 2 else ("; the same every run" if same else "; NOT the same every run")])
-		var line := "   "
-		for k: StringName in PARTS:
-			if best.parts.has(k):
-				line += " %s %.1f (worst %.1f);" % [k, best.parts[k][0], best.parts[k][1]]
-		out.append(line)
-		out.append("    ticks over 1 / 2 / 4 / 8 ms: %d / %d / %d / %d; ms by 100 ticks: %s; broken by 100 ticks: %s" % [best.overs[0], best.overs[1],
-				best.overs[2], best.overs[3], best.by_100, best.broken_by_100])
-	if has_switch:
-		sa.set("native", was)
+	var best := {}
+	var same := true
+	for r in runs:
+		var got: Dictionary = await one_fall(tree, spec, far, no_strikes)
+		same = same and (best.is_empty() or got.events == best.events)
+		if best.is_empty() or got.total < best.total:
+			best = got
+	out.append("%s: %s of %d released%s, the least of %d: the settle queue %.1f ms of the main thread over %d ticks (%.3f ms a tick; its worst tick %.1f ms); %d failures, the last on tick %d; left %d over, %d hanging; %d of %d members broken, %d pieces, the record %08x%s" % [
+			spec, "the far corner" if far else "a corner", best.released, " (no strikes)" if no_strikes else "", runs, best.total, best.ticks,
+			best.total / maxf(best.ticks, 1.0), best.worst, best.failures, best.last, best.over, best.hanging, best.failures, best.members,
+			best.pieces, hash(str(best.events)), "" if runs < 2 else ("; the same every run" if same else "; NOT the same every run")])
+	var line := "   "
+	for k: StringName in PARTS:
+		if best.parts.has(k):
+			line += " %s %.1f (worst %.1f);" % [k, best.parts[k][0], best.parts[k][1]]
+	out.append(line)
+	out.append("    ticks over 1 / 2 / 4 / 8 ms: %d / %d / %d / %d; ms by 100 ticks: %s; broken by 100 ticks: %s" % [best.overs[0], best.overs[1],
+			best.overs[2], best.overs[3], best.by_100, best.broken_by_100])
 	return out
 
 
