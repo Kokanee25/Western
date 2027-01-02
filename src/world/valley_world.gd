@@ -32,6 +32,10 @@ var doors: Doors
 var buildings := {}
 ## Which of the buildings' members are nodes just now (TownMemory, #2200); null with `-- --no-town-memory`.
 var town_memory: TownMemory
+## The buildings' walls as the renderer's occluders (#2220, art's `WallOccluders`); null with `-- --no-occluders`.
+var wall_occluders: WallOccluders
+## Rooms you're well away from: their furnishings cast no sun shadow (#2220, art's); null with `-- --no-room-shadows`.
+var room_shadows: RoomShadows
 ## The main line and its train (G3); `-- --no-railway`: the valley without them (the bench's before).
 static var railway_default := not "--no-railway" in OS.get_cmdline_user_args()
 ## The greybox markers (G4); `-- --no-markers`: the valley without them (the bench's before).
@@ -696,6 +700,16 @@ func _warm_buildings() -> void:
 
 ## A building just made is TownMemory's to rest and wake (#2200): at once, if it's far from the start.
 func _remember(b: Node) -> void:
+	if b is Structure and WallOccluders.on:  # (#2220, art's: its walls hide what's behind them; before any member rests)
+		if wall_occluders == null:
+			wall_occluders = WallOccluders.new()
+			add_child(wall_occluders)
+		wall_occluders.add(b as Structure)
+	if b is FalseFrontBuilding and RoomShadows.on:  # (#2220, art's: its rooms' furnishings cast only while you're near)
+		if room_shadows == null:
+			room_shadows = RoomShadows.new()
+			add_child(room_shadows)
+		room_shadows.add(b as FalseFrontBuilding)
 	if town_memory != null and b is Structure:
 		town_memory.add(b as Structure, true)
 

@@ -19,6 +19,9 @@ const OWNERS := [&"StreetDressing", &"StreetScenery", &"SaloonBuilding", &"False
 		&"SaloonDressing", &"Structure", &"GlassProp", &"LooseProp"]
 ## Shaders known to be opaque and to read nothing per node but the model matrix.
 const SHADERS := ["res://src/render/texel_grid.gdshader", "res://src/render/texel_grid_blocks.gdshader"]
+## Glass seen through (a bottle's): drawn back to front by batch, so its patches are a shelf's size (#2220, art's).
+const GLASS := "res://src/props/bottle_glass.gdshader"
+const GLASS_CELL := 4.0
 ## Patches of town (m): each batch covers one, so what's off screen is still culled.
 const CELL := 40.0
 
@@ -57,7 +60,7 @@ func build(root: Node3D) -> int:
 			content_of[mi.mesh] = h
 		var mesh: Mesh = by_content.get_or_add(h, mi.mesh)
 		var at := mi.global_position
-		var cell := Vector3i((at / CELL).floor())
+		var cell := Vector3i((at / (GLASS_CELL if _is_glass(mi.material_override) else CELL)).floor())
 		var key := "%s|%d|%d|%d|%s" % [h, mi.material_override.get_instance_id() if mi.material_override else 0,
 				mi.cast_shadow, mi.layers, cell]
 		var g: Array = groups.get_or_add(key, [mesh, mi.material_override, mi.cast_shadow, mi.layers, []])
@@ -79,7 +82,7 @@ func build(root: Node3D) -> int:
 		mmi.name = "Batch%d" % batches.size()
 		mmi.multimesh = mm
 		mmi.material_override = g[1]
-		mmi.cast_shadow = g[2]
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if is_slight(g[0]) else g[2]
 		mmi.layers = g[3]
 		add_child(mmi)
 		batches[mmi] = list
@@ -138,7 +141,7 @@ func _takes(mi: MeshInstance3D, root: Node3D) -> bool:
 		return false
 	if mat is ShaderMaterial:
 		var sh := (mat as ShaderMaterial).shader
-		if sh == null or not sh.resource_path in SHADERS:
+		if sh == null or not (sh.resource_path in SHADERS or sh.resource_path == GLASS):
 			return false
 	elif mat is BaseMaterial3D:
 		if (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
@@ -157,6 +160,18 @@ func _takes(mi: MeshInstance3D, root: Node3D) -> bool:
 			return false
 		n = n.get_parent()
 	return n == root
+
+
+static func _is_glass(mat: Material) -> bool:
+	return mat is ShaderMaterial and (mat as ShaderMaterial).shader.resource_path == GLASS
+
+
+## Too small to show a shadow (#2220, art's): a cork, a burner, a label on its bottle, the foam on a beer. Each kind was
+## a draw in every lamp's and window's shadow, and their shadows fall within their own bottle's or are under a texel.
+static func is_slight(mesh: Mesh) -> bool:
+	var s := mesh.get_aabb().size
+	var longest := s[s.max_axis_index()]
+	return longest <= 0.07 or (longest <= 0.15 and s[s.min_axis_index()] <= 0.03)
 
 
 ## The same mesh built twice (each chair builds its own legs) counts as one kind.

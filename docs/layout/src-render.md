@@ -514,3 +514,15 @@ renderer (OpenGL, and the fallback when Vulkan is missing, as on a bare cloud bo
 size, `PropModels.chimney_lit` a lamp's lit twin), vertex colour or MultiMesh custom data; only the shaders listed in
 `tests/test_instance_uniforms.gd` may declare one (fire, smoke, a held sleeve, a card in play), and saloon B must stay under
 80 %. perf_bench's census has `iu_instances`, `iu_slots`, `iu_by`.
+
+**Draw calls** (#2220; `tools/draw_census.gd`: a place's picture and shadow draws, `--parts` by kind, `--lights` by light; at
+`--size=96x54 --plain` a bare cloud box counts them as a GPU does). What the renderer does (tried on 4.7.2):
+- **Occlusion** (`WallOccluders`, one occluder a building, `--no-occluders`): quads by wall section over the whole
+  board walls and floors, a section's quad gone the moment a member of it is hurt, moved, burnt or freed (`member_hurt`), so what's behind
+  a fresh hole is drawn on the next frame. Things in your hands are never hidden (`Layers.hold`). The sun's shadow passes don't use it.
+- **A lamp's shadow is kept and drawn again only when something in its reach changes**: a caster that moves or is posed
+  (`set_bone_pose`, even to the same pose), one that sways in its vertex shader, the lamp's range or mask written. So nothing that
+  ticks, swings or sways may cast where a room's lamps reach: a clock's pendulum casts nothing; tree crowns are on
+  `Layers.VIS_LEAVES`, out of `ROOM_CASTERS` (a room's lamps and window lights); your legs are posed only when they move.
+- **`RoomShadows`** (`--no-room-shadows`): past 30 m from a building's walls its furnishings cast nothing and its corks and labels
+  (`StaticBatch.is_slight`) aren't drawn; its walls, doors, roof and porch always cast.

@@ -261,7 +261,17 @@ float rnd(float seed, float i) {
 	return hash11(seed * 9173.0 + i * 37.0 + 1.0) * 2.0 - 1.0;
 }
 
+// `v` turned by the quaternion `q`.
+vec3 turned(vec4 q, vec3 v) {
+	return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+}
+
 void vertex() {
+	// Boards of many furnishings joined in one mesh (#2220, PropBatch): each vertex carries its own board's turn in
+	// CUSTOM3 (a quaternion), so it's bowed, cupped and grained along its board and not along the mesh. Nothing
+	// there (any other mesh) is no turn.
+	vec4 turn = dot(CUSTOM3, CUSTOM3) > 0.25 ? CUSTOM3 : vec4(0.0, 0.0, 0.0, 1.0);
+	NORMAL = turned(vec4(-turn.xyz, turn.w), NORMAL);
 	float seed = CUSTOM0.x;
 	vec4 c1 = CUSTOM1;
 	vec4 c2 = CUSTOM2;
@@ -301,8 +311,7 @@ void vertex() {
 	}
 	// (raw wood: how deep in the board's thickness, carried in v_cover's x: the varyings are at the limit, 32)
 	float raw_depth = c1.z * 0.5 - abs(VERTEX.z);
-	VERTEX.z += dz;
-	VERTEX.y += dy;
+	VERTEX += turned(turn, vec3(0.0, dy, dz));
 	// The long faces' normals from the displacement's slope (z = f(x, y)); a shaped board keeps its own.
 	v_shaped = step(9.5, c2.w);
 	if (CUSTOM0.w < 0.5 && v_shaped < 0.5 && !raw_cut) {
@@ -314,15 +323,16 @@ void vertex() {
 	if (raw_cut) {
 		t = abs(NORMAL.x) > 0.7 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
 	}
-	TANGENT = t;
-	BINORMAL = cross(NORMAL, t);
+	NORMAL = turned(turn, NORMAL);
+	TANGENT = turned(turn, t);
+	BINORMAL = cross(NORMAL, TANGENT);
 	v_seed = seed;
 	v_face = CUSTOM0.w;
 	v_m = UV;
 	v_across = w;
 	v_width = W;
-	v_axis = normalize((MODEL_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
-	v_yaxis = normalize((MODEL_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	v_axis = normalize((MODEL_MATRIX * vec4(turned(turn, vec3(1.0, 0.0, 0.0)), 0.0)).xyz);
+	v_yaxis = normalize((MODEL_MATRIX * vec4(turned(turn, vec3(0.0, 1.0, 0.0)), 0.0)).xyz);
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wnormal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	v_ground = c2.z;

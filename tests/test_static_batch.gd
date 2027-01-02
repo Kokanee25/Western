@@ -79,3 +79,36 @@ func test_a_freed_part_stops_drawing_and_a_released_one_draws_itself() -> void:
 	batch.release(b)
 	check(kept.visible, "released: it draws itself again")
 	check(not batch._of.has(kept), "and the batch lets it go")
+
+
+## (#2220) A shelf's bottles of one colour are one draw; a lamp's chimney isn't taken (it's lit and put out).
+func test_bottles_glass_is_batched_a_shelf_at_a_time() -> void:
+	for x in [0.5, 0.7, 0.9, 30.0]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = MemberMesh.box(Vector3(0.08, 0.3, 0.08))
+		mi.material_override = PropModels.tinted_glass("amber")
+		world.add_child(mi)
+		mi.position = Vector3(x, 1.0, 0.5)
+	for x in [0.5, 0.7]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = MemberMesh.box(Vector3(0.05, 0.2, 0.05))
+		mi.material_override = PropModels.chimney_glass()
+		world.add_child(mi)
+		mi.position = Vector3(x, 1.0, 1.5)
+	check_eq(batch.build(world), 3, "the shelf's three, not the one down the room nor the chimneys")
+	check_eq(batch.batches.size(), 1, "in one draw")
+
+
+func test_slight_parts_cast_nothing() -> void:
+	check(StaticBatch.is_slight(MemberMesh.box(Vector3(0.02, 0.03, 0.02))), "a cork")
+	check(StaticBatch.is_slight(MemberMesh.box(Vector3(0.1, 0.12, 0.005))), "a label")
+	check(not StaticBatch.is_slight(MemberMesh.box(Vector3(0.08, 0.3, 0.08))), "not a bottle")
+	check(not StaticBatch.is_slight(MemberMesh.box(Vector3(0.6, 0.02, 0.02))), "nor a rail")
+	for x in [0.0, 0.3]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = MemberMesh.box(Vector3(0.02, 0.03, 0.02))
+		mi.material_override = _shared_mat()
+		world.add_child(mi)
+		mi.position = Vector3(x, 1.0, 0.5)
+	batch.build(world)
+	check_eq((batch.batches.keys()[0] as MultiMeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "drawn, casting nothing")

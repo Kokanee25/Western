@@ -574,6 +574,8 @@ func _multi(parent: Node3D, mesh: Mesh, list: Array, from: float, to: float, d: 
 			mm.set_instance_custom_data(i, Color(0.85 + v * 0.3, 0.9 + v * 0.15, 0.85 + (1.0 - v) * 0.25, v))
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
+	if crown:
+		mi.layers = Layers.VIS_LEAVES
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows and bool(d.get("shadows", false)) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_begin = from
 	mi.visibility_range_end = to

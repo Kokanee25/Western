@@ -14,15 +14,18 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The New Occidental's front** (#2305, #2306, #2313; awnings #2312, unseen burning till #1129). Next: the
   horses' coats, #2332. Stills: `look_cost.gd -- --stills --places= --place=NAME:HOUR:eye:target`
   (`--stage=` awnings torn, alight); cost: `--no-people`.
-  Traps: a shadow caster costs ~40 draws; a full-frame quad goes on `VIS_AIR`. Moved `door_x`: run
+  Traps: a full-frame quad goes on `VIS_AIR`. Moved `door_x`: run
   `town_streets`, `strangers_valley`, `manners_valley`, `card_game`, `valley_ground`.
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
   "src/render"): passing woods R1, C1, F2; the approved paints, `floor_fir_worn` FL1 (#825), `furniture_oak` FN1 and
-  `furniture_painted_pine` FN2 are the library's (each with its ages); `furniture_walnut` FN3 parked. Buildings take finishes by name.
+  `furniture_painted_pine` FN2 are the library's (each with its ages). 
 - **Our own sky** (#918; LAYOUT "src/render" "The real sky"): `RealSky`, dials `config/looks/real_sky.json`. Weather (#947) after the slice.
-- **The look audit** (#2132; `critic.py bible`): merged. Trap: under the real look `RealSky` sets the ambient (DayCycle's dials don't reach it).
+- **The look audit**: `critic.py bible`. Trap: under the real look `RealSky` sets the ambient, not DayCycle's dials.
 - **The light, the Fable pass** (#2163): RoomLight by day (#2176; `shadow_set`: the shadow atlas holds 64); hole shafts film's way in dusty air (the `hole_*` dials); the rig `tools/lighting_bakeoff/`. Each building's **lighting plan** is in its plan (`lighting.plan`; cinematography.md §4): all six pass by day, fail by night (#2250). **The street**: the twilight and the low sun (`sky.twilight_*`, `stars_few`, `light.dust_*`: the street's dust, gone indoors by `RealLook.indoors`). **Rooms**: a room has its own fill where its spec names it (`light.fills`: a probe each of the atlas's 64; the doctor's three lit rooms); windows hold through the twilight (`day_window_dusk`). **The funeral at dawn** (film 3): `tools/films/funeral.gd` (`--place --stills`: a region's stills), `GraveDressing`; failed both critic rounds (judge `2026-12-29_light_funeral`: the sun's shadows have no penumbra, the dawn one amber hue; #2250, 17). A day window's cone is never squeezed (`day_window_axis_max`, `day_steep`). **Next**: #2132's other films (Sean's calls, #2250); what the cone's critic left (judge `2026-12-29_light_cone`). Traps: a shut door gives no daylight; a lamp that casts no shadow lights through floors and walls; a dressing lamp's `light` is a height; the grain is `finish.mid_dip` till Sean picks; the pencils' dust is Sean's (#2250, 15); a man costs 0.5 GB in a region: name a moment's men (`--region-men`).
-- **Over budget:** saloon B at night (#1799, GPU: bar room 4.36, gallery 4.60 at Sean's); the undertaker's embalming_shelves 9.6-11.8 (GPU).
+- **Draw calls** (#2220; LAYOUT "src/render"; `tools/draw_census.gd`): occluders by wall section, joined shadows, lamps
+  redrawn only when something in reach moves. Part B (structures' batches) open, its GPU table too (#2336).
+  Trap: nothing that ticks, swings or sways may cast where a room's lamps reach.
+- **Over budget** (GPU, before #2220): saloon B at night (#1799: 4.36-4.60); the undertaker's embalming_shelves 9.6-11.8.
 - **The golden gate** (#2163; `docs/briefs/golden-gate.md`): nineteen views, each at its own frame of a fixed step. Approve view by view. A lot's Godot may sit idle at exit once its views are saved: stop it by id.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
   `docs/concept/judge/MATERIAL.md`): a swatch passes at "game" or better with no tile tell. Cheap judge
@@ -47,10 +50,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
 - **The undertaker's** (#1174, `undertaker/` README): **plan B dressed and blind-reviewed** (#1857, #1864, #1897; leftovers #1904, after slice); `replan/` (walker, film, dress check). Painted letters: `tools/textures/painted_letters.py` (free). Traps: a dressing `tilt` leaves a kit prop's footing on its old bottom (`stood_up`); racks one coffin a column; door-kind members don't carry each other (load path).
-- **The barber's** (#2049, #2105, #2118, `barber/` README): on lot 13, dressed. Front 5,155 draws, 4.08-4.30 ms at Sean's,
-  shop 3,334 (README "The wood's shadows joined"; `Structure.wood_shadows`, `--shadow-ab-wood`). Traps: a PropBatch cell
-  builds whole (~250 ms): a late join hitches; `Stair.build`'s posts short on a sloped stringer; no shadows on a lamp lit
-  all day; a view ~50 min a process.
+- **The barber's** (#2049, #2105, #2118, `barber/` README): on lot 13, dressed. Costs: README "The wood's shadows
+  joined". Traps: a PropBatch cell builds whole (~250 ms): a late join hitches; `Stair.build`'s posts short on a sloped stringer; no shadows on a lamp lit all day.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).
@@ -61,7 +62,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (#695). Traps: RECIPE "A two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short.
   **Built as A2** (#1917, #1912; `replan_a2.py`, traps in walk/README "A2 as built"). S5 (#1030) waits.
   **At night** (#1768, #1786; README "At night"): pools round the lamps, the hung lamps' shadows in two passes
-  (`OilLamp.shadow_halves`); the corner doors' lamps no dimmer than 0.8 (the barkeep's hail). Over budget: #1799.
+  (`OilLamp.shadow_halves`); the corner doors' lamps no dimmer than 0.8 (the barkeep's hail).
 - **The two shared systems** (#953; `docs/briefs/bounce-light.md`, `material-layers.md`): RoomLight's bounce on for good
   (B4, #1638; `--room-light=off` the before; every spec with `light` fills from its own lamps); wear layers M1-M3 merged
   (`WearContext`, `wl_walls`, `wl_floor`, `--wear-m3=off`), floors r3 (#1834), footfall baked by `tools/footfall.sh`
@@ -72,7 +73,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Joints shut** (#1725): `joint_close`. Trap: a gap over 4 mm brings the moiré back (valley only).
 - **The daylight look** (#1639, its dials in `real_dials.json`). Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
 - **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"). Traps: judge on the GPU runner; the tone curve bleaches a bright beam white; `--sun-dust-parts=debug3` for depth.
-- **Instance uniforms** (#1260; LAYOUT "src/render"): only the shaders in `test_instance_uniforms.gd` may declare one. GL crash: #1634.
+- **Instance uniforms** (#1260; LAYOUT "src/render"). GL crash: #1634.
 
 ## Traps
 - **The drawn smoke's memory** (#1788): the drawn valley peaks ~17.5 GB under lavapipe on CI (~7 GB llvmpipe's JIT'd shader

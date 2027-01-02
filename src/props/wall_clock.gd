@@ -88,8 +88,10 @@ func _pivot(node_name: String, at: Vector3, model: String, parts: Array, mat: Ma
 		mi.mesh = mesh
 		mi.material_override = mat
 		mi.position = -at
-		# Hands a few mm over a dial: their shadow is the dial's own business.
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if node_name != "Pendulum" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		# Hands a few mm over a dial: their shadow is the dial's own business. The pendulum's falls inside its case,
+		# and a swinging caster has every lamp and window that reaches the clock draw its whole shadow again each
+		# frame (#2220: saloon B by day, its twenty windows, ~3,000 draws for this).
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		p.add_child(mi)
 	return p
 
