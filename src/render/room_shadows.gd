@@ -68,6 +68,11 @@ func is_held(b: FalseFrontBuilding) -> bool:
 func _hold(b: FalseFrontBuilding) -> void:
 	var list: Array = []
 	for g: GeometryInstance3D in _inside(b):
+		# A cork, a label, a lamp's burner: under two pixels from here, and a draw a kind in every room.
+		if g is MultiMeshInstance3D and StaticBatch.is_slight((g as MultiMeshInstance3D).multimesh.mesh):
+			RenderingServer.instance_set_visible(g.get_instance(), false)
+			list.append(g)
+			continue
 		# (A far lamp's shadow meshes, Layers.VIS_WALLS, aren't the sun's: its pool on the street keeps its shape.)
 		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or g.layers & Layers.ALL_BUT_WALLS == 0:
 			continue

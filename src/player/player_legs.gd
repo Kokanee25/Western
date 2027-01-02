@@ -20,6 +20,9 @@ var _knee_pivot: Node3D
 ## Bone rests (leg space): thigh, shin, foot.
 var _rests: Array[Transform3D] = []
 var _knee_at := Vector3.ZERO
+## What they were last posed to (none yet: a scale of 0).
+var _thigh_was := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+var _knee_was := Transform3D.IDENTITY
 
 static var _sources := {}
 
@@ -120,6 +123,12 @@ func pose() -> void:
 	var a := Transform3D(Basis(Vector3.RIGHT, _thigh_pivot.rotation.x), Vector3.ZERO)
 	var kb := Basis(Vector3.RIGHT, _knee_pivot.rotation.x if _knee_pivot else 0.0)
 	var k := Transform3D(kb, _knee_at - kb * _knee_at)
+	# Standing still they aren't posed again (#2220, art's): a posed caster has every lamp and window light that
+	# reaches it draw its whole shadow again (saloon B by day: ~1,300 draws a frame for two legs at rest).
+	if a.is_equal_approx(_thigh_was) and k.is_equal_approx(_knee_was):
+		return
+	_thigh_was = a
+	_knee_was = k
 	_skel.set_bone_pose(0, a * _rests[0])
 	_skel.set_bone_pose(1, a * k * _rests[1])
 	_skel.set_bone_pose(2, a * k * _rests[2])

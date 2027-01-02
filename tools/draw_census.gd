@@ -453,6 +453,8 @@ func _spike() -> Node3D:
 		for st: Node in b.find_children("*", "", true, false) + [b]:
 			if st.get_script() and st.has_signal(&"member_hurt"):
 				valley.wall_occluders.add(st)
+	if valley.get(&"room_shadows"):
+		valley.room_shadows.add(b)
 	await _frames(10)
 	return b
 

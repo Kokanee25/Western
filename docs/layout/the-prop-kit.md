@@ -45,7 +45,11 @@
   CUSTOM0). Any other's shadow joins (#2105): the cell's shadow-only mesh a layer and cull (positions
   and normals), the prop's own mesh drawn with `cast_shadow` off till it leaves; only where the material
   can't change the shadow (`PropBatch.shadow_cull`: nothing see-through, cut out, holed or moved in its
-  vertex shader, so not `scan_wood`'s warped boards). A GlassProp or LooseProp joins when it rests and
+  vertex shader). **Since #2220:** one joined shadow a cell for everything in it whatever its material
+  (keys `s<cull>|<layers>`), carrying the far lamps' layer too where it's the prop's whole shadow; `scan_wood`'s boards join as
+  well (keys `w…`): each board's turn goes into the joined mesh as a quaternion in `CUSTOM3`, and the shader turns
+  the grain, the warp and the normal by it (zero or none: the mesh's own axes). A building's props have a cell of
+  their own a storey (`cell_of`; `cells_in(building)`), apart from the street's. A GlassProp or LooseProp joins when it rests and
   leaves on `rouse`, `shatter`, `set_litres`, moved or hidden (out of the dressing's StaticBatch with
   it). Off in Compatibility and with `-- --no-prop-batch`. **Props wait for their event** (#1535):
   a KitProp or GlassProp footed and still (not seated, swinging on a hook, loose, held) stops its own tick
