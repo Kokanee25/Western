@@ -246,7 +246,7 @@ func _movers() -> Dictionary:
 		if part == "lights":
 			continue
 		for g: Variant in sets[part]:
-			if not is_instance_valid(g) or not g.is_visible_in_tree() or g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			if not is_instance_valid(g) or not g.is_inside_tree() or not g.is_visible_in_tree() or g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				continue
 			at[g] = g.global_transform
 			var mats := [g.material_override]

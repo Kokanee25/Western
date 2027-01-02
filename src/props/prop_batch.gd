@@ -11,12 +11,11 @@ extends Node3D
 ##
 ## Only materials that look the same in any mesh's space are joined: the texel grid's UV and world
 ## mappings, the weathering layer only where the mesh doesn't carry it (CUSTOM0/1, read in the
-## mesh's space); anything else stays the prop's own. Its shadow is joined all the same (#2105: a
-## shadow has no material): the cell's shadow mesh takes it (positions and normals, on its layers,
-## culled as its material culls) and the prop's own mesh draws without casting until it leaves,
-## when its stretch is zeroed as the rest are. Only where the material can't change the shadow
-## (`shadow_cull`): nothing see-through, cut out or moved in its shader. The barber's front was
-## ~2,200 draws of his furnishings' own shadows, each in the sun's splits and six window spots.
+## mesh's space); anything else stays the prop's own. Every shadow is joined, whatever its material (#2105,
+## #2220: a shadow has none): a cell's props cast one mesh of their corners alone, for the sun, each window, the lamps
+## near and far; the meshes drawn cast nothing until their prop leaves. Only where the material can't
+## change the shadow (`shadow_cull`): nothing see-through, cut out or moved in its shader. By material, the furnishings
+## of saloon B's bar room were 30 draws in each of its twenty windows' shadows.
 ## The scanned wood (scan_wood.gdshader) is bowed and grained along each board in its own mesh's space,
 ## so a prop drew it a mesh a way its boards lie (a counter four). In a cell each vertex carries its board's
 ## turn (CUSTOM3, a quaternion) and the shader works in that: one mesh a wood (#2220: the store's, saloon's
@@ -34,14 +33,17 @@ const BOARD := Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1 | Mesh.ARRA
 const BOARD_FLOATS := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
 		| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
 		| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+## Keys whose meshes are put together here and not by SurfaceTool: boards ("w") and shadows ("s").
+const BY_HAND := ["w", "s"]
 ## Cells in a building: y from here, by storey (a patch of town's are its own place).
 const INDOORS := 1000
 const TEXEL_SHADERS := ["res://src/render/texel_grid.gdshader", "res://src/render/texel_grid_blocks.gdshader"]
 
 ## Vector3i -> {key -> MeshInstance3D}
 var _cells := {}
-## The prop (a KitProp, a GlassProp or LooseProp) -> {"cell": Vector3i, "parts": [[key, its mesh (a shadow part: its shared shadow copy), Transform3D, its own MeshInstance3D,
-## its cast_shadow (it draws, not casting, while joined), or -1 (hidden while joined), that copy's key in `_flats` ("" none)]], "gone"}
+## The prop (a KitProp, a GlassProp or LooseProp) -> {"cell": Vector3i, "parts": [[key ("" none: nothing of it in the
+## cell's meshes), its mesh, Transform3D, its own MeshInstance3D (null: a shadow beside a part already listed),
+## its cast_shadow (it draws, not casting, while joined), or -1 (hidden while joined)]], "gone"}
 var _props := {}
 ## Vector3i -> {key -> [the prop, first vertex, count] in mesh order}
 var _ranges := {}
@@ -51,12 +53,6 @@ var _queued := false
 var _inside := PackedInt64Array()  # the buildings with cells, in order (a cell's x)
 ## key -> [material or null (the shadow), cast_shadow, layers]
 var _keys := {}
-## The shadow copies (`_shadow_flat`) of meshes props share, made once a mesh while any joined prop holds
-## one: a GlassProp's or LooseProp's model is one mesh for every lamp or bottle of it. (Build 8002: a
-## de-indexed copy a part, and cells of them, were 7.7 MB of the hotel's dressing, 0.5 KB a member over
-## test_member_memory's 20; a part now holds its own mesh and a cell keeps the index.)
-## "<mesh id>|<its vertices>" -> [ArrayMesh, how many parts hold it]
-var _flats := {}
 
 ## Off (`-- --no-prop-batch`: the bench's before): every prop draws its own.
 static var enabled := not "--no-prop-batch" in OS.get_cmdline_user_args()
@@ -89,35 +85,45 @@ func join(prop: Node3D) -> void:
 	if _props.has(prop) or not prop.is_inside_tree():
 		return
 	var parts := []
+	var shadows := []  # [cull, layers, mesh, transform]
+	var far: Array[MeshInstance3D] = []
+	var covered := true  # every shadow it casts is in the cell's
 	var inv := global_transform.affine_inverse()
 	for mi: MeshInstance3D in prop.call(&"batch_nodes"):
 		if not mi.mesh is ArrayMesh or not mi.visible or mi.mesh.get_surface_count() == 0 or not _plain(mi):
+			covered = covered and (not mi.visible or mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 			continue
-		var shadow := mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			far.append(mi)
+			continue
+		var at := inv * mi.global_transform
 		var mat := mi.material_override
-		if not shadow and joins_boards(mat, mi.mesh) and is_rigid((inv * mi.global_transform).basis):
-			var bk := "w%d|%d|%d" % [mat.get_instance_id(), mi.cast_shadow, mi.layers]
-			if not _keys.has(bk):
-				_keys[bk] = [mat, mi.cast_shadow, mi.layers]
-			parts.append([bk, mi.mesh, inv * mi.global_transform, mi, -1, ""])
-			continue
-		if not shadow and not joins(mat, mi.mesh):
-			# Drawn by itself; its shadow in the cell's (#2105).
-			var cull := shadow_cull(mi)
-			if cull < 0:
-				continue
-			var sk := "s%d|%d" % [cull, mi.layers]
-			if not _keys.has(sk):
-				_keys[sk] = [_cull_material(cull), GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, mi.layers]
-			parts.append([sk, _flat_of(mi.mesh), inv * mi.global_transform, mi, mi.cast_shadow, _flat_key(mi.mesh)])
-			continue
-		var key := "%d|%d|%d" % [0 if shadow else mat.get_instance_id(), mi.cast_shadow, mi.layers]
-		if not _keys.has(key):
-			_keys[key] = [null if shadow else mat, mi.cast_shadow, mi.layers]
-		parts.append([key, mi.mesh, inv * mi.global_transform, mi, -1, ""])
+		var cull := shadow_cull(mi)
+		if cull >= 0:
+			shadows.append([cull, mi.layers, mi.mesh, at])
+		elif mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			covered = false
+		var boards := joins_boards(mat, mi.mesh) and is_rigid(at.basis)
+		if boards or joins(mat, mi.mesh):
+			var casts := int(mi.cast_shadow) if cull < 0 else 0
+			var key := "%s%d|%d|%d" % ["w" if boards else "", mat.get_instance_id(), casts, mi.layers]
+			if not _keys.has(key):
+				_keys[key] = [mat, casts, mi.layers]
+			parts.append([key, mi.mesh, at, mi, -1])
+		elif cull >= 0:
+			parts.append(["", null, at, mi, mi.cast_shadow])  # (drawn by itself; its shadow in the cell's)
+	# A kit prop's own far lamps' shadow mesh is the same wood again: where all it casts is in the cell's shadow, that
+	# one serves the far lamps too.
+	var walls := Layers.VIS_WALLS if covered and not far.is_empty() else 0
+	for e: Array in shadows:
+		parts.append([_shadow_key(e[0], int(e[1]) | walls), e[2], e[3], null, 0])
+	for mi in far:
+		parts.append(["" if walls else _shadow_key(BaseMaterial3D.CULL_BACK, mi.layers), mi.mesh, inv * mi.global_transform, mi, -1])
 	if parts.is_empty():
 		return
 	for p: Array in parts:
+		if p[3] == null:
+			continue
 		if int(p[4]) < 0:
 			(p[3] as MeshInstance3D).visible = false
 		else:
@@ -167,8 +173,7 @@ func leave(prop: Node3D) -> void:
 	if prop.tree_exiting.is_connected(e.gone):
 		prop.tree_exiting.disconnect(e.gone)
 	for p: Array in e.parts:
-		_let_go(p[5])
-		if is_instance_valid(p[3]):
+		if p[3] != null and is_instance_valid(p[3]):
 			if int(p[4]) < 0:
 				(p[3] as MeshInstance3D).visible = true
 			else:
@@ -358,7 +363,10 @@ static func shadow_cull(mi: MeshInstance3D) -> int:
 		var sm := mat as ShaderMaterial
 		if sm.shader == null:
 			return -1
-		if sm.shader.resource_path in TEXEL_SHADERS:
+		if sm.shader.resource_path == SCAN_SHADER:
+			# (It bows each board a few millimetres: under what a shadow shows.)
+			cull = BaseMaterial3D.CULL_BACK if joins_boards(mat, mi.mesh) else -1
+		elif sm.shader.resource_path in TEXEL_SHADERS:
 			# Its one `discard` cuts its holes (`hole_count`); it moves no vertex and culls back faces.
 			var holes: Variant = sm.get_shader_parameter(&"hole_count")
 			if holes != null and int(holes) > 0:
@@ -430,46 +438,39 @@ static func _cull_material(cull: int) -> Material:
 	return _culls[cull]
 
 
-static func _flat_key(mesh: ArrayMesh) -> String:
-	return "%d|%d" % [mesh.get_instance_id(), mesh.surface_get_array_len(0)]
+func _shadow_key(cull: int, on_layers: int) -> String:
+	var key := "s%d|%d" % [cull, on_layers]
+	if not _keys.has(key):
+		_keys[key] = [_cull_material(cull), GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, on_layers]
+	return key
 
 
-## The mesh's shadow copy, shared by every part holding that mesh.
-func _flat_of(mesh: ArrayMesh) -> ArrayMesh:
-	var k := _flat_key(mesh)
-	var e: Array = _flats.get(k, [])
-	if e.is_empty():
-		e = [_shadow_flat(mesh), 0]
-		_flats[k] = e
-	e[1] = int(e[1]) + 1
-	return e[0]
-
-
-func _let_go(k: String) -> void:
-	if k == "":
-		return
-	var e: Array = _flats.get(k, [])
-	if e.is_empty():
-		return
-	e[1] = int(e[1]) - 1
-	if int(e[1]) <= 0:
-		_flats.erase(k)
-
-
-## Its first surface's positions and normals alone (and its index): what a shadow is drawn from.
-static func _shadow_flat(mesh: ArrayMesh) -> ArrayMesh:
-	var a := mesh.surface_get_arrays(0)
+## Meshes [mesh, transform] as one shadow: their corners and triangles alone.
+static func _shadows(parts: Array) -> ArrayMesh:
+	var read := {}  # mesh -> [its corners, its index] (every glass of a kind is one mesh)
+	var v := PackedVector3Array()
+	var index := PackedInt32Array()
+	for p: Array in parts:
+		if not read.has(p[0]):
+			var a := (p[0] as ArrayMesh).surface_get_arrays(0)
+			var own := PackedInt32Array()
+			if a[Mesh.ARRAY_INDEX] is PackedInt32Array:
+				own = a[Mesh.ARRAY_INDEX]
+			if own.is_empty():
+				own = PackedInt32Array(range((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
+			read[p[0]] = [a[Mesh.ARRAY_VERTEX], own]
+		var m: Array = read[p[0]]
+		var base := v.size()
+		v.append_array((p[1] as Transform3D) * (m[0] as PackedVector3Array))
+		for i: int in m[1]:
+			index.append(i + base)
 	var out := []
 	out.resize(Mesh.ARRAY_MAX)
-	out[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX]
-	var n: Variant = a[Mesh.ARRAY_NORMAL]
-	if n is PackedVector3Array and (n as PackedVector3Array).size() == (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
-		out[Mesh.ARRAY_NORMAL] = n
-	if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
-		out[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX]
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
-	return m
+	out[Mesh.ARRAY_VERTEX] = v
+	out[Mesh.ARRAY_INDEX] = index
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	return mesh
 
 
 ## The mesh's first surface without its index (each triangle its own three vertices): for a cell's key
@@ -493,7 +494,7 @@ func _rebuild() -> void:
 
 func _build(cell: Vector3i) -> void:
 	var tools := {}  # key -> SurfaceTool
-	var boards := {}  # key -> [[mesh, transform]] (`_boards`)
+	var boards := {}  # key -> [[mesh, transform]] (`_boards`, `_shadows`)
 	var ranges := {}
 	var counts := {}
 	var indexed := {}  # key -> whether every part's mesh is indexed (then its cell's is too)
@@ -501,6 +502,8 @@ func _build(cell: Vector3i) -> void:
 		var e: Dictionary = _props[prop]
 		if e.cell == cell and is_instance_valid(prop):
 			for p: Array in e.parts:
+				if p[0] == "" or String(p[0])[0] in BY_HAND:
+					continue
 				indexed[p[0]] = bool(indexed.get(p[0], true)) and (p[1] as ArrayMesh).surface_get_array_index_len(0) > 0
 	for prop: Variant in _props:
 		var e: Dictionary = _props[prop]
@@ -508,7 +511,9 @@ func _build(cell: Vector3i) -> void:
 			continue
 		for p: Array in e.parts:
 			var key: String = p[0]
-			if key.begins_with("w"):
+			if key == "":
+				continue
+			if key[0] in BY_HAND:
 				boards.get_or_add(key, []).append([p[1], p[2]])
 				var held := (p[1] as ArrayMesh).surface_get_array_len(0)
 				ranges.get_or_add(key, []).append([prop, int(counts.get(key, 0)), held])
@@ -539,7 +544,10 @@ func _build(cell: Vector3i) -> void:
 			mi.cast_shadow = k[1]
 			mi.layers = k[2]
 			add_child(mi)
-		mi.mesh = _boards(tools[key]) if tools[key] is Array else (tools[key] as SurfaceTool).commit()
+		if key[0] in BY_HAND:
+			mi.mesh = _boards(tools[key]) if key[0] == "w" else _shadows(tools[key])
+		else:
+			mi.mesh = (tools[key] as SurfaceTool).commit()
 		now[key] = mi
 	if now.is_empty():
 		_cells.erase(cell)
