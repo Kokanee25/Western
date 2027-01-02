@@ -1,0 +1,14 @@
+{
+ "ok": false,
+ "started": "2027-01-02T04:26:12+00:00",
+ "month_spend_before": null,
+ "month_cap": 44.0,
+ "error": "Runpod's billing couldn't be read, so the month's spend is unknown: no pod started (try again later)",
+ "refused": "Runpod's billing couldn't be read, so the month's spend is unknown: no pod started (try again later)",
+ "run": "678",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/53245583631",
+ "branch": "claude/gpu-occidental-gate11-4f67faf",
+ "request": "requests/render/occidental-gate11-4f67faf.txt",
+ "sha": "dcdc7e17a1f2c689d35b094029e984fc2466a678",
+ "published": "2027-01-02T04:26:15+00:00"
+}
